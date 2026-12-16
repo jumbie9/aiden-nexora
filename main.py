@@ -1,0 +1,214 @@
+from contextlib import asynccontextmanager
+import os, secrets, threading, tempfile, subprocess, sys, uuid, time
+from pathlib import Path
+from fastapi import FastAPI, Depends, HTTPException, Request
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.security import HTTPBasic, HTTPBasicCredentials
+from pydantic import BaseModel, Field
+from nexora import config, store, research, engine, evolution, scenario, image_studio, creative_studio, autonomy
+stop=threading.Event()
+def worker():
+    while not stop.is_set():
+        try:
+            topics=store.setting("topics",["artificial intelligence","renewable energy","astronomy"])
+            if config.ONLINE and not store.setting("paused",False) and topics:
+                topic=research.next_topic(topics,time.time())
+                research.mark_attempt(topic,topics,time.time())
+                research.research(topic)
+        except Exception as e: store.log("research worker error",type(e).__name__)
+        stop.wait(config.INTERVAL)
+@asynccontextmanager
+async def lifespan(app):
+    store.init(); stop.clear(); creative_studio.disable()
+    thread=threading.Thread(target=worker,daemon=True); thread.start()
+    auto_thread=threading.Thread(target=autonomy.worker,args=(stop,),daemon=True); auto_thread.start()
+    yield
+    stop.set(); thread.join(timeout=2); auto_thread.join(timeout=2)
+app=FastAPI(title="Aiden Nexora 2.5",lifespan=lifespan,docs_url=None,redoc_url=None,openapi_url=None)
+basic=HTTPBasic()
+def auth(c:HTTPBasicCredentials=Depends(basic)):
+    if not secrets.compare_digest(c.username.encode(),b"admin") or not secrets.compare_digest(c.password.encode(),config.PASSWORD.encode()):
+        raise HTTPException(401,"Incorrect credentials",headers={"WWW-Authenticate":"Basic"})
+def change(request:Request):
+    if request.headers.get("x-nexora-request")!="1": raise HTTPException(403,"Missing request header")
+@app.middleware("http")
+async def headers(request,call_next):
+    r=await call_next(request)
+    r.headers["Cache-Control"]="no-store"
+    r.headers["X-Content-Type-Options"]="nosniff"
+    r.headers["X-Frame-Options"]="DENY"
+    r.headers["Content-Security-Policy"]="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'"
+    return r
+@app.exception_handler(ValueError)
+async def values(request,exc): return JSONResponse({"detail":str(exc)[:500]},status_code=400)
+@app.get("/healthz")
+def health(): return {"status":"ok"}
+@app.get("/",dependencies=[Depends(auth)])
+def home(): return FileResponse(config.ROOT/"static/index.html")
+@app.get("/static/{name}",dependencies=[Depends(auth)])
+def static(name:str):
+    if name not in {"app.js","style.css","studio.js","creative_studio.js","autonomy.js"}: raise HTTPException(404)
+    return FileResponse(config.ROOT/"static"/name)
+class Question(BaseModel): question:str=Field(min_length=1,max_length=2000)
+class Topics(BaseModel): topics:list[str]=Field(max_length=20)
+class Pause(BaseModel): paused:bool
+class Candidate(BaseModel): source:str=Field(max_length=1000)
+class Approval(BaseModel): sha256:str=Field(min_length=64,max_length=64)
+class Option(BaseModel):
+    name:str=Field(min_length=1,max_length=100)
+    probability:float=Field(ge=0,le=1,allow_inf_nan=False)
+    success:float=Field(ge=-1e10,le=1e10,allow_inf_nan=False)
+    failure:float=Field(ge=-1e10,le=1e10,allow_inf_nan=False)
+class Options(BaseModel): options:list[Option]=Field(min_length=2,max_length=10)
+D=[Depends(auth),Depends(change)]
+@app.post("/api/chat",dependencies=D)
+def chat(q:Question):
+    try: return engine.chat(q.question)
+    except Exception as e:
+        store.log("inference error",type(e).__name__)
+        raise HTTPException(503,"Model response unavailable. Check provider, model, and server settings.")
+@app.get("/api/history",dependencies=[Depends(auth)])
+def history(): return store.history()
+@app.get("/api/status",dependencies=[Depends(auth)])
+def status():
+    return {**store.status(),"provider":config.PROVIDER,"model":config.MODEL,"web_enabled":config.ONLINE,"paused":store.setting("paused",False),"topics":store.setting("topics",["artificial intelligence","renewable energy","astronomy"]),"images":config.IMAGE_ENABLED,"proposal":evolution.get(),"ranking":evolution.tuning.source()}
+@app.post("/api/pause",dependencies=D)
+def pause(p:Pause): store.set_setting("paused",p.paused); return {"paused":p.paused}
+@app.post("/api/topics",dependencies=D)
+def topics(t:Topics):
+    clean=[x.strip()[:100] for x in t.topics if x.strip()]
+    store.set_setting("topics",clean); return {"topics":clean}
+@app.post("/api/research",dependencies=D)
+def learn(q:Question):
+    items,errors=research.research(q.question)
+    return {"sources":research.evidence(items),"errors":errors}
+@app.post("/api/scenario",dependencies=D)
+def simulate(o:Options): return scenario.compare([x.model_dump() for x in o.options])
+@app.post("/api/propose",dependencies=D)
+def propose(q:Question):
+    try: return evolution.propose(q.question)
+    except ValueError: raise
+    except Exception: raise HTTPException(503,"Model unavailable or invalid proposal")
+@app.post("/api/candidate",dependencies=D)
+def candidate(c:Candidate): return evolution.submit(c.source)
+@app.post("/api/test",dependencies=D)
+def test(): return evolution.test()
+@app.post("/api/apply",dependencies=D)
+def apply(a:Approval): return evolution.apply(a.sha256)
+@app.post("/api/rollback",dependencies=D)
+def rollback(): return autonomy.manual_rollback()
+@app.get("/api/backup",dependencies=[Depends(auth)])
+def backup():
+    from starlette.background import BackgroundTask
+    fd,path=tempfile.mkstemp(suffix=".sqlite3"); os.close(fd)
+    store.backup(path)
+    return FileResponse(path,filename="nexora-backup.sqlite3",background=BackgroundTask(os.unlink,path))
+class ImageOffline(BaseModel): offline:bool
+class ImageModel(BaseModel): model:str
+def image_operation(fn):
+    try: return fn()
+    except RuntimeError as e: raise HTTPException(503,str(e))
+@app.get("/api/studio/status",dependencies=[Depends(auth)])
+def studio_status(): return image_studio.status()
+@app.get("/api/studio/history",dependencies=[Depends(auth)])
+def studio_history(): return image_studio.history()
+@app.get("/api/studio/job/{ident}",dependencies=[Depends(auth)])
+def studio_job(ident:str, request:Request):
+    r=image_studio.job(ident)
+    if r is None: raise HTTPException(404,"Job not found; image history survives restart")
+    if r.get("private"): require_creative(request)
+    return r
+@app.post("/api/studio/offline",dependencies=D)
+def studio_offline(q:ImageOffline):
+    store.set_setting("image_offline",q.offline)
+    return {"offline":image_studio.offline()}
+@app.post("/api/studio/chat-model",dependencies=D)
+def chat_image_model(q:ImageModel):
+    if q.model not in image_studio.MODELS: raise ValueError("Unknown model")
+    store.set_setting("chat_image_model",q.model)
+    return {"model":q.model}
+@app.post("/api/studio/download",dependencies=D)
+def studio_download(q:ImageModel): return image_operation(lambda:image_studio.download(q.model))
+@app.post("/api/studio/generate",dependencies=D)
+def studio_generate(q:image_studio.ImageRequest): 
+    return image_operation(lambda:image_studio.start("generate",image_studio.options(q)))
+@app.post("/api/image",dependencies=D)
+def image(q:Question):
+    return image_operation(lambda:image_studio.start("generate",image_studio.options(image_studio.ImageRequest(prompt=q.question, model=store.setting("chat_image_model","turbo")))))
+@app.get("/api/images/{name}",dependencies=[Depends(auth)])
+def images(name:str):
+    import re
+    if not re.fullmatch(r"[a-f0-9]{32}\.png",name) or not (config.IMAGES/name).is_file() or (config.IMAGES/name).is_symlink(): raise HTTPException(404)
+    return FileResponse(config.IMAGES/name,media_type="image/png")
+class CreativeConfirmation(BaseModel): confirmed:bool
+class CreativeArtRequest(BaseModel):
+    preset:str=Field(max_length=40)
+    model:str=Field(default="turbo",max_length=10)
+    seed:int|None=Field(default=None,ge=0,le=4294967295)
+def client_host(request):
+    return request.client.host if request.client else ""
+def require_creative(request):
+    try: creative_studio.require(client_host(request))
+    except PermissionError as e: raise HTTPException(403,str(e))
+@app.get("/api/studio/creative/status",dependencies=[Depends(auth)])
+def creative_status(request:Request): return creative_studio.status(client_host(request))
+@app.post("/api/studio/creative/enable",dependencies=D)
+def creative_enable(q:CreativeConfirmation,request:Request):
+    try: return creative_studio.enable(client_host(request),q.confirmed)
+    except PermissionError as e: raise HTTPException(403,str(e))
+@app.post("/api/studio/creative/disable",dependencies=D)
+def creative_disable(request:Request):
+    if not creative_studio.available(client_host(request)): raise HTTPException(403,"Local launcher required")
+    creative_studio.disable()
+    return creative_studio.status(client_host(request))
+@app.get("/api/studio/private/history",dependencies=[Depends(auth)])
+def private_history(request:Request):
+    require_creative(request)
+    return image_studio.history(private=True)
+@app.post("/api/studio/creative/generate",dependencies=D)
+def creative_generate(q:CreativeArtRequest,request:Request):
+    require_creative(request)
+    if q.preset not in creative_studio.PRESETS: raise ValueError("Choose an approved artistic preset")
+    if q.model not in image_studio.MODELS: raise ValueError("Unknown model")
+    opts=image_studio.options(image_studio.ImageRequest(prompt=creative_studio.PRESETS[q.preset]["prompt"],model=q.model,seed=q.seed))
+    opts["private"]=True
+    return image_operation(lambda:image_studio.start("generate",opts))
+@app.get("/api/studio/private/image/{name}",dependencies=[Depends(auth)])
+def private_image(name:str,request:Request):
+    require_creative(request)
+    import re
+    p=image_studio.PRIVATE/name
+    if not re.fullmatch(r"[a-f0-9]{32}\.png",name) or not p.is_file() or p.is_symlink(): raise HTTPException(404)
+    return FileResponse(p,media_type="image/png")
+@app.post("/api/studio/private/delete/{ident}",dependencies=D)
+def private_delete(ident:str,request:Request):
+    require_creative(request)
+    if not image_studio.ID.fullmatch(ident): raise HTTPException(404)
+    p=image_studio.PRIVATE/(ident+".png")
+    if not p.is_file() or p.is_symlink(): raise HTTPException(404)
+    p.unlink()
+    p.with_suffix(".json").unlink(missing_ok=True)
+    return {"deleted":True}
+class AutoSetting(BaseModel): enabled:bool
+class Feedback(BaseModel):
+    chat_id:int=Field(gt=0)
+    source_id:int=Field(gt=0)
+    useful:bool
+@app.get("/api/autonomy/status",dependencies=[Depends(auth)])
+def auto_status(): return autonomy.status()
+@app.post("/api/autonomy/configure",dependencies=D)
+def auto_configure(q:AutoSetting): return autonomy.configure(q.enabled)
+@app.post("/api/autonomy/run",dependencies=D)
+def auto_run():
+    if not autonomy.enabled(): raise HTTPException(409,"Enable automatic improvement first")
+    if autonomy.RUN_LOCK.locked(): raise HTTPException(409,"Cycle already running")
+    threading.Thread(target=autonomy.cycle,daemon=True).start()
+    return {"started":True}
+@app.post("/api/feedback",dependencies=D)
+def feedback(q:Feedback):
+    store.rate_source(q.chat_id,q.source_id,q.useful)
+    return {"saved":True}
+if __name__=="__main__":
+    import uvicorn
+    print("Aiden Nexora • admin login. Password is in data/password.txt unless set via environment.")
+    uvicorn.run(app, host=os.getenv("HOST","127.0.0.1"), port=int(os.getenv("PORT","8000")))

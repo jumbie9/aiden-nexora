@@ -1,0 +1,53 @@
+# Aiden Nexora 2.5 — The Machine
+An original, local-first Python personal intelligence system. Inspired by the idea of a fictional autonomous research assistant, not a recreation of Person of Interest or its proprietary assets.
+
+## Autonomous learning and code evolution
+See AUTONOMOUS_LEARNING.md. The new opt-in local scheduler generates, benchmark-tests, Docker-tests, deploys and rolls back a restricted ranking function. Rate sources in chat to supply relevance feedback.
+
+## Creative Studio
+Optional local-only, opt-in private artwork workspace with curated nonsexual presets. Read CREATIVE_STUDIO.md for activation, controls, privacy boundaries and limitations.
+
+## Image Studio upgrade
+See IMAGE_STUDIO_SETUP.md for full local image configuration, model manager, quality controls, offline mode, LoRA selection, GPU metrics, image editing and history.
+
+## Start here
+If upgrading an existing installation, read UPGRADE_AND_REBRAND.md first. The database migration preserves the old file.
+Read COMPLETE_INSTALLATION_GUIDE.md for a complete step-by-step Windows installation, GPU setup, model downloads, diagnostics, startup, voice, research, backup and recovery. For a full installation, use install_complete.bat and start_machine.bat.
+1. Extract this ZIP into a normal folder on your HP OMEN laptop, e.g. C:\AidenNexora.
+2. Read SETUP_WINDOWS.md. Install the free software prerequisites, then double-click install.bat. The core web app is Python (FastAPI); the browser uses HTML/CSS/JavaScript.
+3. Double-click start.bat. Open http://127.0.0.1:8000 and use username admin and the printed password.
+4. Ask a question. Enter sends; Shift+Enter inserts a line. Public research runs alongside the saved library by default; pause it from Admin Lab for private questions. Turn on Speak replies for a local system voice.
+5. For GPU image generation, install the optional dependencies and use start_with_images.bat. For ranking-code experiments, prepare Docker separately.
+
+## What this release actually implements
+- Local inference through Ollama by default, with optional OpenRouter cloud provider for online server testing.
+- SQLite chat history, related conversation lookup, a deduplicated source library and activity trail. Runtime files are written to data/ (or NEXORA_DATA). No model-weight retraining occurs.
+- Parallel research via two fixed public APIs, Wikipedia and arXiv, plus saved-library retrieval; timed background topic research with pause/resume. Source failures don't prevent inference if the model is working.
+- Evidence provenance checking (trusted endpoint shape, nonempty records, URL deduplication). Retrieved records include source links and are given to the model with instructions to acknowledge uncertainty. This does NOT establish truth, independent corroboration, or paper peer review. Source results are snippets/abstracts only; models can miscite or hallucinate.
+- Admin Lab: provider configuration display, history/knowledge counts, research topics, pause/resume, manual research, activity, SQLite backup download, controlled ranking-code review/test/apply/rollback.
+- Local voice via supported browser speech synthesis voices marked localService; animated original face responds to speech start/end. This is not phoneme-perfect lip sync or microphone recognition.
+- Local optional text-to-image worker using Diffusers with SDXL Turbo and SDXL Base (selectable resolution and settings). Model files and software download separately. It serializes image inference against Ollama requests and asks Ollama to unload weights after each chat.
+- Scenario comparison with user-specified outcome values and probabilities, expected value and sensitivity to ±10 percentage points. It cannot predict future events.
+- Code improvement limited to a one-return arithmetic Python retrieval-ranking function. AI proposal or manual candidate, restricted AST checks, deterministic math tests, Docker isolation, explicit approval, one-revision rollback. No arbitrary self-rewrites, no host command execution, no general-purpose coding agent.
+- Authenticated browser app, loopback-only Windows start, no cross-origin API access, request-header check on state-changing endpoints. Not audited for production or multi-user use.
+
+## Project map
+main.py — authenticated web API / scheduler
+nexora/config.py — environment settings and generated password
+nexora/store.py — SQLite store, matching, backup
+nexora/research.py — fixed source adapters and evidence checks
+nexora/engine.py — model providers, retrieval and context
+nexora/tuning.py — restricted ranking implementation
+nexora/evolution.py — proposal, sandbox and rollback
+nexora/scenario.py — expected value analysis
+tools/generate_image.py — local GPU worker
+nexora/image_studio.py — model cache, job manager, configuration and history
+static/ — original responsive UI, face animation and speech
+tests/ — automated regression tests
+Dockerfile — optional cloud app deployment
+install*.bat, start*.bat — Windows helpers
+
+## Privacy and scope
+Default research sends each chat query to public research APIs and fetches topics on a schedule while running. Do not enter passwords, personal records, or confidential work data with public research enabled. Pause in Admin Lab or set NEXORA_WEB=0 before starting for offline operation. Local inference and stored data remain on your machine unless you opt into a remote provider or cloud host. Data is not encrypted by this application; use Windows account security and disk encryption. Do not expose the laptop directly to the internet. This assistant does not monitor people, cameras, telecoms or private accounts.
+
+Aiden Nexora improves retrieval and grows its library, but it is not conscious, self-training, unrestricted autonomous superintelligence, or an accurate future predictor.
