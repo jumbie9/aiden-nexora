@@ -1,6 +1,6 @@
 import os, json, concurrent.futures, threading, asyncio, re
 import httpx
-from . import config, store, research
+from . import config, store, research, weather
 GPU_LOCK=threading.Lock()
 class InferenceError(RuntimeError):
     """Safe operator-facing message, never raw upstream content."""
@@ -60,6 +60,19 @@ def chat(q, use_web=True):
         answer="Hello! I’m Aiden Aether. How can I help you today?"
         chat_id=store.remember(q,answer,[])
         return {"chat_id":chat_id,"answer":answer,"sources":[],"research_errors":[],"evidence_status":"Conversational greeting; no research required."}
+    location=weather.intent(q)
+    if location is not None:
+        data=None
+        if not location:answer="Which city or location would you like the weather for? Include the state or country."
+        else:
+            try:
+                data=weather.report(location)
+                answer=weather.answer(data)
+            except weather.WeatherError as e:answer=str(e)
+        chat_id=store.remember(q,answer,[])
+        result={"chat_id":chat_id,"answer":answer,"sources":[],"research_errors":[],"evidence_status":"Dedicated weather service."}
+        if data:result["weather"]=data;result["weather_query"]=location
+        return result
     with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
         cached=pool.submit(store.search,q)
         live=pool.submit(research.research,q) if use_web else None

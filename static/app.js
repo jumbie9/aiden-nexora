@@ -18,8 +18,8 @@ async function api(path,data,timeout=0){
     throw e;
   }finally{if(timer)clearTimeout(timer)}
 }
-function view(id){for(const v of ['chat','studio','sim','admin']){$(v+'View').hidden=v!==id;$(v+'Tab').classList.toggle('selected',v===id)}if(id==='admin'){refresh();autoRefresh();crawlRefresh()};if(id==='studio')studioRefresh();if(id==='studio'||id==='admin')creativeRefresh()}
-for(const v of ['chat','studio','sim','admin'])$(v+'Tab').onclick=()=>view(v);
+function view(id){for(const v of ['chat','weather','studio','sim','admin']){$(v+'View').hidden=v!==id;$(v+'Tab').classList.toggle('selected',v===id)}if(id==='admin'){refresh();autoRefresh();crawlRefresh()};if(id==='studio')studioRefresh();if(id==='studio'||id==='admin')creativeRefresh()}
+for(const v of ['chat','weather','studio','sim','admin'])$(v+'Tab').onclick=()=>view(v);
 function bubble(who,text,sources=[],errors=[],image,chatId){document.querySelector('.welcome')?.remove();const b=document.createElement('div');b.className='bubble '+(who==='You'?'user':'assistant');const label=document.createElement('strong');label.textContent=who;b.append(label,document.createTextNode(text));if(image){const im=document.createElement('img');im.src=image;im.alt='Locally generated image';b.append(im)}if(sources.length||errors.length){const s=document.createElement('div');s.className='sources';const t=document.createElement('span');t.textContent='Retrieved evidence (not independently verified)';s.append(t);for(const x of sources){try{const u=new URL(x.url);if(u.protocol!=='https:'||u.username||u.password)continue}catch{continue}const a=document.createElement('a');a.href=x.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=(x.id?'['+x.id+'] ':'')+x.title+' — '+x.publisher;s.append(a);if(chatId&&x.rank_features){const r=document.createElement("div");r.className="source-rating";for(const useful of [true,false]){const b=document.createElement("button");b.className="quiet";b.textContent=useful?"Useful":"Not useful";b.onclick=async()=>{try{await api("feedback",{chat_id:chatId,source_id:x.id,useful});for(const peer of r.querySelectorAll("button"))peer.classList.remove("rated");b.classList.add("rated");notice("Source feedback saved")}catch(e){notice(e.message)}};r.append(b)}s.append(r)}}if(errors.length){const e=document.createElement('p');e.textContent=errors.join('; ');s.append(e)}b.append(s)}$('messages').append(b);$('messages').scrollTop=$('messages').scrollHeight}
 let voiceGeneration=0,lastSpoken='',activeUtterance=null;
 const canSpeak=()=>('speechSynthesis'in window)&&('SpeechSynthesisUtterance'in window);
@@ -62,7 +62,7 @@ async function send(image=false){
   const ticking=setInterval(()=>$('presence').textContent=label+'… '+Math.floor((Date.now()-started)/1000)+'s',1000);
   try{
     if(image){const job=await api('image',{question:q});const r=await waitImageJob(job.id);bubble('Aiden','Generated locally',[],[],r.url);speak('Your image is ready.')}
-    else{const r=await api('chat',{question:q},state.provider==='ollama'?240000:75000);if(typeof r.answer!=='string'||!r.answer.trim())throw Error('The AI returned an empty response. Try another model.');bubble('Aiden',r.answer,r.sources||[],r.research_errors||[],undefined,r.chat_id);speak(r.answer)}
+    else{const r=await api('chat',{question:q},state.provider==='ollama'?240000:75000);if(typeof r.answer!=='string'||!r.answer.trim())throw Error('The AI returned an empty response. Try another model.');bubble('Aiden',r.answer,r.sources||[],r.research_errors||[],undefined,r.chat_id);if(r.weather)attachWeather(r.weather,r.weather_query);speak(r.answer)}
   }catch(e){bubble('Aiden',e.message);speak(e.message);if(!$('question').value)$('question').value=q}
   finally{clearInterval(ticking);busy=false;$('send').disabled=$('image').disabled=false;$('presence').textContent='Ready';$('question').focus()}
 }

@@ -45,12 +45,20 @@ test_research_mock_sources (test_nexora.Tests.test_research_mock_sources) ... ok
 test_static (test_nexora.Tests.test_static) ... ok
 test_brand_visible_in_interface (test_rebrand.RebrandTests.test_brand_visible_in_interface) ... ok
 test_database_migration_preserves_original (test_rebrand.RebrandTests.test_database_migration_preserves_original) ... ok
+test_ambiguity (test_weather.WeatherTests.test_ambiguity) ... ok
+test_chat_routes_weather_without_model (test_weather.WeatherTests.test_chat_routes_weather_without_model) ... ok
+test_geo_and_regional_forecast (test_weather.WeatherTests.test_geo_and_regional_forecast) ... ok
+test_intent (test_weather.WeatherTests.test_intent) ... ok
+test_live_failure_is_not_fabricated (test_weather.WeatherTests.test_live_failure_is_not_fabricated) ... ok
+test_missing_data (test_weather.WeatherTests.test_missing_data) ... ok
+test_route_auth_and_offline (test_weather.WeatherTests.test_route_auth_and_offline) ... ok
 
 ----------------------------------------------------------------------
-Ran 45 tests in 0.434s
+Ran 52 tests in 0.378s
 
 OK
 
 PASS: simulated DOM/speech test — auto speech, replay, test voice, error speech, retry restored.
+PASS: simulated weather canvas — geographic projection, temperature/precipitation markers, approved basemap origin.
 
-Live crawl and actual audio/portrait/browser/Render/GPU remain unverified. Mock external services and Docker.
+Network, rendered browser map, audible speech, and Render deployment not verified. External weather data and sandbox tested with mocks.

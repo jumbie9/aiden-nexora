@@ -5,7 +5,7 @@ from fastapi import FastAPI, Depends, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from pydantic import BaseModel, Field
-from nexora import config, store, research, engine, evolution, scenario, image_studio, creative_studio, autonomy, crawler, lexicon
+from nexora import config, store, research, engine, evolution, scenario, image_studio, creative_studio, autonomy, crawler, lexicon, weather
 stop=threading.Event()
 def worker():
     while not stop.is_set():
@@ -29,7 +29,7 @@ async def lifespan(app):
     crawl_thread=threading.Thread(target=crawler.worker,args=(stop,),daemon=True); crawl_thread.start()
     yield
     stop.set(); thread.join(timeout=2); auto_thread.join(timeout=2); crawl_thread.join(timeout=2)
-app=FastAPI(title="Aiden Aether 2.7",lifespan=lifespan,docs_url=None,redoc_url=None,openapi_url=None)
+app=FastAPI(title="Aiden Aether 2.8",lifespan=lifespan,docs_url=None,redoc_url=None,openapi_url=None)
 basic=HTTPBasic()
 def auth(c:HTTPBasicCredentials=Depends(basic)):
     if not secrets.compare_digest(c.username.encode(),b"admin") or not secrets.compare_digest(c.password.encode(),config.PASSWORD.encode()):
@@ -42,7 +42,7 @@ async def headers(request,call_next):
     r.headers["Cache-Control"]="no-store"
     r.headers["X-Content-Type-Options"]="nosniff"
     r.headers["X-Frame-Options"]="DENY"
-    r.headers["Content-Security-Policy"]="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'"
+    r.headers["Content-Security-Policy"]="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://tile.openstreetmap.org; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'"
     return r
 @app.exception_handler(ValueError)
 async def values(request,exc): return JSONResponse({"detail":str(exc)[:500]},status_code=400)
@@ -52,7 +52,7 @@ def health(): return {"status":"ok"}
 def home(): return FileResponse(config.ROOT/"static/index.html")
 @app.get("/static/{name}",dependencies=[Depends(auth)])
 def static(name:str):
-    if name not in {"app.js","style.css","studio.js","creative_studio.js","autonomy.js","crawler_ui.js"}: raise HTTPException(404)
+    if name not in {"app.js","style.css","studio.js","creative_studio.js","autonomy.js","crawler_ui.js","weather_ui.js"}: raise HTTPException(404)
     return FileResponse(config.ROOT/"static"/name)
 class Question(BaseModel): question:str=Field(min_length=1,max_length=2000)
 class Topics(BaseModel): topics:list[str]=Field(max_length=20)
@@ -66,6 +66,11 @@ class Option(BaseModel):
     failure:float=Field(ge=-1e10,le=1e10,allow_inf_nan=False)
 class Options(BaseModel): options:list[Option]=Field(min_length=2,max_length=10)
 D=[Depends(auth),Depends(change)]
+class WeatherLocation(BaseModel): location:str=Field(min_length=1,max_length=120)
+@app.post("/api/weather",dependencies=D)
+def weather_report(q:WeatherLocation):
+    try:return weather.report(q.location)
+    except weather.WeatherError as e:raise HTTPException(503,str(e)) from None
 @app.post("/api/chat",dependencies=D)
 def chat(q:Question):
     try: return engine.chat(q.question)

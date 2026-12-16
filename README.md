@@ -1,4 +1,4 @@
-# Aiden Aether 2.7 — The Machine
+# Aiden Aether 2.8 — The Machine
 An original, local-first Python personal intelligence system. Inspired by the idea of a fictional autonomous research assistant, not a recreation of Person of Interest or its proprietary assets.
 
 ## Autonomous learning and code evolution
@@ -54,3 +54,6 @@ Aiden Aether improves retrieval and grows its library, but it is not conscious, 
 
 ## New in 2.7
 See AETHER_2.7_GUIDE.md for crawler controls, private portrait, lexicon, legacy settings and test limitations.
+
+## New in 2.8
+Direct live weather, 7-day forecast and regional weather map in chat and the Weather tab. See LIVE_WEATHER_SETUP.md.
