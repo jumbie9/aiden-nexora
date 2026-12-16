@@ -1,7 +1,7 @@
 # Browser-only cloud test — Render
 The hosted app can test the interface, memory, knowledge and scenario logic without installing software on your work computer. A hosted app does not run on your laptop. Cloud inference sends questions and retrieved context to the configured model provider. Provider usage may cost money; set spending limits.
 
-1. Extract the ZIP on a computer where extraction is permitted. Create a private GitHub repository and upload the contents of the Aiden_Nexora_2.6 directory (Dockerfile must be at repository root). Do not upload data/, .venv/ or credentials.
+1. Extract the ZIP on a computer where extraction is permitted. Create a private GitHub repository and upload the contents of the Aiden_Aether_2.7 directory (Dockerfile must be at repository root). Do not upload data/, .venv/ or credentials.
 2. In Render dashboard create a Web Service, connect the private repo and select Docker runtime. See https://render.com/docs/web-services. The Dockerfile listens on 0.0.0.0 and respects PORT. Choose a plan available to you; free availability/quotas may change. No GPU is assumed.
 3. Add environment variables in Render:
    NEXORA_PASSWORD = long random unique password, at least 12 characters
@@ -23,11 +23,11 @@ If deployment fails: examine Render logs; check model ID and provider key; confi
 - Diffusers SDXL Turbo: https://huggingface.co/docs/diffusers/en/using-diffusers/sdxl_turbo
 - Render web services/disks: https://render.com/docs/web-services and https://render.com/docs/disks
 
-## Updating an existing Render deployment from 2.5
+## Updating an existing Render deployment from 2.6
 1. Download the database backup from Admin Lab before deployment (ephemeral disks may be reset).
-2. Extract version 2.6 and replace the existing repository source files with the files in the Aiden_Nexora_2.6 folder. Preserve the root layout and your existing Render Environment values. Do not upload your local data directory or API key.
+2. Extract version 2.7 and replace the existing repository source files with the files in the Aiden_Aether_2.7 folder. Preserve the root layout and your existing Render Environment values. Do not upload your local data directory or API key.
 3. Commit and push to the connected branch. In Render select Manual Deploy > Deploy latest commit if auto-deploy is disabled.
-4. Refresh the deployed site when the build is live. Confirm the header displays 2.6.
+4. Refresh the deployed site when the build is live. Confirm the header displays 2.7.
 5. Send hello. A greeting is served locally without the AI provider or public research. Then ask a substantive question such as Explain gravity in two sentences to test the real OpenRouter model.
 6. Chat speaks replies automatically if browser speech works. Test voice and Replay last reply provide user-gesture playback. Stop voice interrupts the current reply. Local voices are preferred. Browser-default voices can use online services; avoid sensitive material.
 7. Research has an eight-second collection deadline; completed sources and cached knowledge remain usable. OpenRouter has a 45-second request deadline, with explicit safe errors for invalid credentials, limits, unavailable models and connectivity. The browser also has a chat deadline. The exact real-world speed depends on the provider and service. A failed request is not retried automatically.

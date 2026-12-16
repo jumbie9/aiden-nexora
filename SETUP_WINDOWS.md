@@ -16,7 +16,7 @@ Target: Ryzen 9 8940HX, 32 GB RAM, RTX 5060 laptop GPU, 1 TB storage. No extra h
 - Run only one app process. Stop with Ctrl+C in its terminal. The scheduler only runs while the app is running and the machine is awake.
 
 ## Phase 2: locally generated images
-For Aiden Nexora 2.6, follow IMAGE_STUDIO_SETUP.md for the expanded model manager and Image Studio controls.
+For Aiden Aether 2.7, follow IMAGE_STUDIO_SETUP.md for the expanded model manager and Image Studio controls.
 1. Read SDXL Turbo terms at https://huggingface.co/stabilityai/sdxl-turbo and check intended-use restrictions. Allow several GB for model weights, caches and PyTorch (reserve at least 30 GB of free space for all components as a planning buffer).
 2. Run install_images.bat. It tries CUDA 12.8 PyTorch wheels, which are suitable candidates for recent NVIDIA GPUs, then optional Diffusers dependencies. If that fails, use the current selector at https://pytorch.org/get-started/locally/ to select compatible Windows/Pip/CUDA packages and install into .venv. Check: .venv\Scripts\python.exe -c "import torch;print(torch.cuda.is_available(),torch.version.cuda)"
 3. Stop the core server. Run start_with_images.bat. In chat, type "Generate an image of a tree in a misty forest" or enter a prompt and click Generate image. First run downloads model weights. Ensure model access and license compliance. Local generation itself does not send the prompt to a cloud service.

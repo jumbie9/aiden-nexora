@@ -1,5 +1,8 @@
 from pathlib import Path
 import os, secrets
+for _k,_v in list(os.environ.items()):
+    if _k.startswith("AETHER_"):
+        os.environ["NEXORA_"+_k[7:]]=_v
 ROOT = Path(__file__).resolve().parents[1]
 DATA = Path(os.getenv("NEXORA_DATA", str(ROOT / "data"))).resolve()
 DATA.mkdir(parents=True, exist_ok=True)

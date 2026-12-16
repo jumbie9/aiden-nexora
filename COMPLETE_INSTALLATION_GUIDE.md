@@ -1,4 +1,4 @@
-# Aiden Nexora 2.6 — The Machine
+# Aiden Aether 2.7 — The Machine
 ## Complete Windows 11 installation and operating guide
 
 This guide installs an original, local-first research assistant, with conversational AI, memory, public-source research, a voice-responsive face, standard Image Studio, private Creative Studio, Scenario Lab and Admin Lab. It is not the fictional Machine's original code, a self-training neural network, or an unrestricted surveillance system.
@@ -19,7 +19,7 @@ The ZIP contains the application source, scripts, documentation and tests, not t
 If updating the 2.4 installation, see UPGRADE_AND_REBRAND.md for safe migration and the new environment variable prefix.
 1. Download the complete ZIP from ChatGPT to the laptop.
 2. In File Explorer, right-click the ZIP > Extract All.
-3. Choose a simple destination, e.g. C:\AidenNexora25. Locate the folder containing main.py, install_complete.bat, start_machine.bat, and README.md. Do not run scripts from inside the ZIP. If the extraction adds another nested Aiden_Nexora_2.6 folder, open that inner folder.
+3. Choose a simple destination, e.g. C:\AidenAether27. Locate the folder containing main.py, install_complete.bat, start_machine.bat, and README.md. Do not run scripts from inside the ZIP. If the extraction adds another nested Aiden_Aether_2.7 folder, open that inner folder.
 4. In Explorer select View > Show > File name extensions, so .bat files are visible.
 5. To open Command Prompt in the application folder, click the Explorer address bar, type cmd, and press Enter. All commands in this guide use Command Prompt unless otherwise stated.
 6. If upgrading a prior installation, shut it down using Ctrl+C in its server window. Copy the old data directory to a safe backup, then copy it into the new app folder (or point NEXORA_DATA to the intended existing data directory). Never overwrite your only backup. Do not copy the old .venv; recreate it using the installer.

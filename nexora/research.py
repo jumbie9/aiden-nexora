@@ -4,8 +4,8 @@ import xml.etree.ElementTree as ET
 from urllib.parse import quote, urlencode
 import httpx
 from .config import ONLINE
-from . import store
-HEADERS={"User-Agent":"AidenNexora/2.6 (personal research; contact local administrator)"}
+from . import store, crawler
+HEADERS={"User-Agent":"AidenAether/2.7 (personal research; contact local administrator)"}
 def clean(s):
     return re.sub(r"\s+"," ",html.unescape(re.sub(r"<[^>]*>"," ",s or ""))).strip()[:1800]
 def get(url,params=None):
@@ -56,8 +56,11 @@ def evidence(items):
     for x in items:
         if x["url"] in seen: continue
         seen.add(x["url"])
-        if x["url"].startswith(("https://en.wikipedia.org/wiki/","https://arxiv.org/abs/")) and x["body"].strip():
-            good.append(x)
+        valid=x["url"].startswith(("https://en.wikipedia.org/wiki/","https://arxiv.org/abs/"))
+        if x.get("publisher","").startswith("Public web · "):
+            try:valid=crawler.canonical(x["url"])==x["url"]
+            except ValueError:valid=False
+        if valid and x["body"].strip():good.append(x)
     return good[:8]
 
 

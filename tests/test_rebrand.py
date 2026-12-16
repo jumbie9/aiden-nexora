@@ -15,5 +15,5 @@ class RebrandTests(unittest.TestCase):
     def test_brand_visible_in_interface(self):
         with TestClient(app) as c:
             r=c.get("/",auth=AUTH);self.assertEqual(r.status_code,200)
-            self.assertIn("Aiden Nexora",r.text)
+            self.assertIn("Aiden Aether",r.text)
             self.assertNotIn("Synapse",r.text)

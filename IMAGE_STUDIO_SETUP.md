@@ -1,4 +1,4 @@
-# Aiden Nexora 2.6 — Local Image Studio
+# Aiden Aether 2.7 — Local Image Studio
 ## Target
 Your HP OMEN Ryzen 9 8940HX, 32 GB RAM, RTX 5060 laptop, 1 TB storage. No new hardware or commercial inference API is required for the intended local workflow. GPU compatibility and performance have not been verified on your actual device.
 

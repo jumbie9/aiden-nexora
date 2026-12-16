@@ -1,4 +1,4 @@
-# Aiden Nexora 2.6 — The Machine
+# Aiden Aether 2.7 — The Machine
 An original, local-first Python personal intelligence system. Inspired by the idea of a fictional autonomous research assistant, not a recreation of Person of Interest or its proprietary assets.
 
 ## Autonomous learning and code evolution
@@ -13,7 +13,7 @@ See IMAGE_STUDIO_SETUP.md for full local image configuration, model manager, qua
 ## Start here
 If upgrading an existing installation, read UPGRADE_AND_REBRAND.md first. The database migration preserves the old file.
 Read COMPLETE_INSTALLATION_GUIDE.md for a complete step-by-step Windows installation, GPU setup, model downloads, diagnostics, startup, voice, research, backup and recovery. For a full installation, use install_complete.bat and start_machine.bat.
-1. Extract this ZIP into a normal folder on your HP OMEN laptop, e.g. C:\AidenNexora.
+1. Extract this ZIP into a normal folder on your HP OMEN laptop, e.g. C:\AidenAether.
 2. Read SETUP_WINDOWS.md. Install the free software prerequisites, then double-click install.bat. The core web app is Python (FastAPI); the browser uses HTML/CSS/JavaScript.
 3. Double-click start.bat. Open http://127.0.0.1:8000 and use username admin and the printed password.
 4. Ask a question. Enter sends; Shift+Enter inserts a line. Public research runs alongside the saved library by default; pause it from Admin Lab for private questions. Replies are spoken automatically; use Test voice or Replay last reply if your browser blocks audio.
@@ -50,4 +50,7 @@ install*.bat, start*.bat — Windows helpers
 ## Privacy and scope
 Default research sends each chat query to public research APIs and fetches topics on a schedule while running. Do not enter passwords, personal records, or confidential work data with public research enabled. Pause in Admin Lab or set NEXORA_WEB=0 before starting for offline operation. Local inference and stored data remain on your machine unless you opt into a remote provider or cloud host. Data is not encrypted by this application; use Windows account security and disk encryption. Do not expose the laptop directly to the internet. This assistant does not monitor people, cameras, telecoms or private accounts.
 
-Aiden Nexora improves retrieval and grows its library, but it is not conscious, self-training, unrestricted autonomous superintelligence, or an accurate future predictor.
+Aiden Aether improves retrieval and grows its library, but it is not conscious, self-training, unrestricted autonomous superintelligence, or an accurate future predictor.
+
+## New in 2.7
+See AETHER_2.7_GUIDE.md for crawler controls, private portrait, lexicon, legacy settings and test limitations.

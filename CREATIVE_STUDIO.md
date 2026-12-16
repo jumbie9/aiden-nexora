@@ -1,4 +1,4 @@
-# Aiden Nexora 2.6 — Creative Studio
+# Aiden Aether 2.7 — Creative Studio
 This release adds an opt-in, local-only private art workspace. It does not disable model safeguards, add a pornographic model, or provide a mechanism for generating explicit sexual imagery.
 
 ## Start

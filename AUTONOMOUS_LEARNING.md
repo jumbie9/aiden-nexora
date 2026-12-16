@@ -1,4 +1,4 @@
-# Aiden Nexora 2.6 — Autonomous learning and code evolution
+# Aiden Aether 2.7 — Autonomous learning and code evolution
 
 This upgrade gives the Machine a continuous local feedback loop. It is not a general autonomous software developer, AGI or model-weight training system.
 

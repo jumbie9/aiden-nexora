@@ -5,7 +5,7 @@ from fastapi import FastAPI, Depends, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from pydantic import BaseModel, Field
-from nexora import config, store, research, engine, evolution, scenario, image_studio, creative_studio, autonomy
+from nexora import config, store, research, engine, evolution, scenario, image_studio, creative_studio, autonomy, crawler, lexicon
 stop=threading.Event()
 def worker():
     while not stop.is_set():
@@ -14,17 +14,22 @@ def worker():
             if config.ONLINE and not store.setting("paused",False) and topics:
                 topic=research.next_topic(topics,time.time())
                 research.mark_attempt(topic,topics,time.time())
-                research.research(topic)
+                records,_=research.research(topic)
+                if crawler.enabled():
+                    for record in records:
+                        try:crawler.enqueue(record["url"])
+                        except ValueError:pass
         except Exception as e: store.log("research worker error",type(e).__name__)
         stop.wait(config.INTERVAL)
 @asynccontextmanager
 async def lifespan(app):
-    store.init(); stop.clear(); creative_studio.disable()
+    store.init(); crawler.init(); stop.clear(); creative_studio.disable()
     thread=threading.Thread(target=worker,daemon=True); thread.start()
     auto_thread=threading.Thread(target=autonomy.worker,args=(stop,),daemon=True); auto_thread.start()
+    crawl_thread=threading.Thread(target=crawler.worker,args=(stop,),daemon=True); crawl_thread.start()
     yield
-    stop.set(); thread.join(timeout=2); auto_thread.join(timeout=2)
-app=FastAPI(title="Aiden Nexora 2.6",lifespan=lifespan,docs_url=None,redoc_url=None,openapi_url=None)
+    stop.set(); thread.join(timeout=2); auto_thread.join(timeout=2); crawl_thread.join(timeout=2)
+app=FastAPI(title="Aiden Aether 2.7",lifespan=lifespan,docs_url=None,redoc_url=None,openapi_url=None)
 basic=HTTPBasic()
 def auth(c:HTTPBasicCredentials=Depends(basic)):
     if not secrets.compare_digest(c.username.encode(),b"admin") or not secrets.compare_digest(c.password.encode(),config.PASSWORD.encode()):
@@ -47,7 +52,7 @@ def health(): return {"status":"ok"}
 def home(): return FileResponse(config.ROOT/"static/index.html")
 @app.get("/static/{name}",dependencies=[Depends(auth)])
 def static(name:str):
-    if name not in {"app.js","style.css","studio.js","creative_studio.js","autonomy.js"}: raise HTTPException(404)
+    if name not in {"app.js","style.css","studio.js","creative_studio.js","autonomy.js","crawler_ui.js"}: raise HTTPException(404)
     return FileResponse(config.ROOT/"static"/name)
 class Question(BaseModel): question:str=Field(min_length=1,max_length=2000)
 class Topics(BaseModel): topics:list[str]=Field(max_length=20)
@@ -70,6 +75,16 @@ def chat(q:Question):
     except Exception as e:
         store.log("inference error",type(e).__name__)
         raise HTTPException(503,"Model response unavailable. Check provider, model, and server settings.") from None
+class CrawlSwitch(BaseModel): enabled:bool
+class CrawlSeed(BaseModel): url:str=Field(min_length=1,max_length=1800)
+@app.get("/api/crawler",dependencies=[Depends(auth)])
+def crawl_status(): return crawler.status()
+@app.post("/api/crawler/configure",dependencies=D)
+def crawl_config(q:CrawlSwitch): return crawler.configure(q.enabled)
+@app.post("/api/crawler/seed",dependencies=D)
+def crawl_seed(q:CrawlSeed): return {"added":crawler.enqueue(q.url),**crawler.status()}
+@app.get("/api/lexicon",dependencies=[Depends(auth)])
+def lexicon_status(): return lexicon.vocabulary()
 @app.get("/api/history",dependencies=[Depends(auth)])
 def history(): return store.history()
 @app.get("/api/status",dependencies=[Depends(auth)])
@@ -213,5 +228,5 @@ def feedback(q:Feedback):
     return {"saved":True}
 if __name__=="__main__":
     import uvicorn
-    print("Aiden Nexora • admin login. Password is in data/password.txt unless set via environment.")
+    print("Aiden Aether • admin login. Password is in data/password.txt unless set via environment.")
     uvicorn.run(app, host=os.getenv("HOST","127.0.0.1"), port=int(os.getenv("PORT","8000")))
