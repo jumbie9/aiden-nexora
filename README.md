@@ -1,4 +1,4 @@
-# Aiden Aether 2.8 — The Machine
+# Aiden Aether 3.0 — The Machine
 An original, local-first Python personal intelligence system. Inspired by the idea of a fictional autonomous research assistant, not a recreation of Person of Interest or its proprietary assets.
 
 ## Autonomous learning and code evolution
@@ -57,3 +57,9 @@ See AETHER_2.7_GUIDE.md for crawler controls, private portrait, lexicon, legacy 
 
 ## New in 2.8
 Direct live weather, 7-day forecast and regional weather map in chat and the Weather tab. See LIVE_WEATHER_SETUP.md.
+
+## New in 2.9
+Independent public topic discovery, prioritization, research and persistent investigation history. Enabled by default while internet access is on and research is not paused. See INDEPENDENT_LEARNING_SETUP.md.
+
+## New in 3.0
+Weather provider failover and diagnostics. US Census lookup and NOAA/NWS hourly/daily forecasts are backup pathways. See WEATHER_FAILOVER_FIX.md.

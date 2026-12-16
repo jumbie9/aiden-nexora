@@ -8,7 +8,7 @@ class ResponsivenessTests(unittest.TestCase):
         with TestClient(app) as c, patch.object(engine,"infer") as infer, patch.object(research,"research") as live:
             r=c.post("/api/chat",auth=AUTH,headers=HEAD,json={"question":"Hello!"})
             self.assertEqual(r.status_code,200)
-            self.assertIn("How can I help",r.json()["answer"])
+            self.assertIn("How's your day going",r.json()["answer"])
             self.assertEqual(r.json()["sources"],[])
             infer.assert_not_called();live.assert_not_called()
     def test_cloud_provider_errors_and_empty_response(self):

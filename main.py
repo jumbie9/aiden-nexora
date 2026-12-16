@@ -5,31 +5,23 @@ from fastapi import FastAPI, Depends, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from pydantic import BaseModel, Field
-from nexora import config, store, research, engine, evolution, scenario, image_studio, creative_studio, autonomy, crawler, lexicon, weather
+from nexora import config, store, research, engine, evolution, scenario, image_studio, creative_studio, autonomy, crawler, lexicon, weather, discovery
 stop=threading.Event()
 def worker():
     while not stop.is_set():
         try:
-            topics=store.setting("topics",["artificial intelligence","renewable energy","astronomy"])
-            if config.ONLINE and not store.setting("paused",False) and topics:
-                topic=research.next_topic(topics,time.time())
-                research.mark_attempt(topic,topics,time.time())
-                records,_=research.research(topic)
-                if crawler.enabled():
-                    for record in records:
-                        try:crawler.enqueue(record["url"])
-                        except ValueError:pass
-        except Exception as e: store.log("research worker error",type(e).__name__)
+            if discovery.enabled():discovery.cycle()
+        except Exception as e:store.log("research worker error",type(e).__name__)
         stop.wait(config.INTERVAL)
 @asynccontextmanager
 async def lifespan(app):
-    store.init(); crawler.init(); stop.clear(); creative_studio.disable()
+    store.init(); crawler.init(); discovery.init(); stop.clear(); creative_studio.disable()
     thread=threading.Thread(target=worker,daemon=True); thread.start()
     auto_thread=threading.Thread(target=autonomy.worker,args=(stop,),daemon=True); auto_thread.start()
     crawl_thread=threading.Thread(target=crawler.worker,args=(stop,),daemon=True); crawl_thread.start()
     yield
     stop.set(); thread.join(timeout=2); auto_thread.join(timeout=2); crawl_thread.join(timeout=2)
-app=FastAPI(title="Aiden Aether 2.8",lifespan=lifespan,docs_url=None,redoc_url=None,openapi_url=None)
+app=FastAPI(title="Aiden Aether 3.0",lifespan=lifespan,docs_url=None,redoc_url=None,openapi_url=None)
 basic=HTTPBasic()
 def auth(c:HTTPBasicCredentials=Depends(basic)):
     if not secrets.compare_digest(c.username.encode(),b"admin") or not secrets.compare_digest(c.password.encode(),config.PASSWORD.encode()):
@@ -52,7 +44,7 @@ def health(): return {"status":"ok"}
 def home(): return FileResponse(config.ROOT/"static/index.html")
 @app.get("/static/{name}",dependencies=[Depends(auth)])
 def static(name:str):
-    if name not in {"app.js","style.css","studio.js","creative_studio.js","autonomy.js","crawler_ui.js","weather_ui.js"}: raise HTTPException(404)
+    if name not in {"app.js","style.css","studio.js","creative_studio.js","autonomy.js","crawler_ui.js","weather_ui.js","discovery_ui.js"}: raise HTTPException(404)
     return FileResponse(config.ROOT/"static"/name)
 class Question(BaseModel): question:str=Field(min_length=1,max_length=2000)
 class Topics(BaseModel): topics:list[str]=Field(max_length=20)
@@ -69,8 +61,12 @@ D=[Depends(auth),Depends(change)]
 class WeatherLocation(BaseModel): location:str=Field(min_length=1,max_length=120)
 @app.post("/api/weather",dependencies=D)
 def weather_report(q:WeatherLocation):
-    try:return weather.report(q.location)
-    except weather.WeatherError as e:raise HTTPException(503,str(e)) from None
+    try:
+        data=weather.report(q.location)
+        if data.get("diagnostics"):store.log("weather fallback","; ".join(data["diagnostics"]))
+        return data
+    except weather.WeatherError as e:
+        store.log("weather provider",str(e));raise HTTPException(503,str(e)) from None
 @app.post("/api/chat",dependencies=D)
 def chat(q:Question):
     try: return engine.chat(q.question)
@@ -90,11 +86,18 @@ def crawl_config(q:CrawlSwitch): return crawler.configure(q.enabled)
 def crawl_seed(q:CrawlSeed): return {"added":crawler.enqueue(q.url),**crawler.status()}
 @app.get("/api/lexicon",dependencies=[Depends(auth)])
 def lexicon_status(): return lexicon.vocabulary()
+class DiscoverySwitch(BaseModel): enabled:bool
+@app.get("/api/discovery",dependencies=[Depends(auth)])
+def discovery_status():return discovery.status()
+@app.post("/api/discovery/configure",dependencies=D)
+def discovery_config(q:DiscoverySwitch):return discovery.configure(q.enabled)
+@app.post("/api/discovery/run",dependencies=D)
+def discovery_run():return discovery.cycle()
 @app.get("/api/history",dependencies=[Depends(auth)])
 def history(): return store.history()
 @app.get("/api/status",dependencies=[Depends(auth)])
 def status():
-    return {**store.status(),"provider":config.PROVIDER,"model":config.MODEL,"web_enabled":config.ONLINE,"paused":store.setting("paused",False),"topics":store.setting("topics",["artificial intelligence","renewable energy","astronomy"]),"images":config.IMAGE_ENABLED,"proposal":evolution.get(),"ranking":evolution.tuning.source()}
+    return {**store.status(),"provider":config.PROVIDER,"model":config.MODEL,"web_enabled":config.ONLINE,"paused":store.setting("paused",False),"topics":store.setting("topics",[]),"images":config.IMAGE_ENABLED,"proposal":evolution.get(),"ranking":evolution.tuning.source()}
 @app.post("/api/pause",dependencies=D)
 def pause(p:Pause): store.set_setting("paused",p.paused); return {"paused":p.paused}
 @app.post("/api/topics",dependencies=D)

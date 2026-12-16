@@ -28,6 +28,12 @@ test_expiry_and_lock (test_creative_studio.CreativeTests.test_expiry_and_lock) .
 test_local_launcher_and_adult_confirmation (test_creative_studio.CreativeTests.test_local_launcher_and_adult_confirmation) ... ok
 test_private_gallery_and_job_separation (test_creative_studio.CreativeTests.test_private_gallery_and_job_separation) ... ok
 test_creative_ui_ids_and_routes (test_creative_ui.CreativeUITests.test_creative_ui_ids_and_routes) ... ok
+test_article_extract (test_discovery.DiscoveryTests.test_article_extract) ... ok
+test_automatic_no_user_subjects (test_discovery.DiscoveryTests.test_automatic_no_user_subjects) ... ok
+test_backup_persistent_rows_and_routes (test_discovery.DiscoveryTests.test_backup_persistent_rows_and_routes) ... ok
+test_discovery_dedup_and_no_repeat (test_discovery.DiscoveryTests.test_discovery_dedup_and_no_repeat) ... ok
+test_discovery_public_api (test_discovery.DiscoveryTests.test_discovery_public_api) ... ok
+test_pause_prevents_network (test_discovery.DiscoveryTests.test_pause_prevents_network) ... ok
 test_download_and_chat_model (test_image_studio.StudioTests.test_download_and_chat_model) ... ok
 test_generate_gallery_edit_mocked (test_image_studio.StudioTests.test_generate_gallery_edit_mocked) ... ok
 test_invalid_source (test_image_studio.StudioTests.test_invalid_source) ... ok
@@ -52,13 +58,19 @@ test_intent (test_weather.WeatherTests.test_intent) ... ok
 test_live_failure_is_not_fabricated (test_weather.WeatherTests.test_live_failure_is_not_fabricated) ... ok
 test_missing_data (test_weather.WeatherTests.test_missing_data) ... ok
 test_route_auth_and_offline (test_weather.WeatherTests.test_route_auth_and_offline) ... ok
+test_all_providers_fail_is_explicit (test_weather_failover.FailoverTests.test_all_providers_fail_is_explicit) ... ok
+test_forecast_only_failure_uses_noaa (test_weather_failover.FailoverTests.test_forecast_only_failure_uses_noaa) ... ok
+test_non_us_no_us_fallback (test_weather_failover.FailoverTests.test_non_us_no_us_fallback) ... ok
+test_refuses_untrusted_nws_link (test_weather_failover.FailoverTests.test_refuses_untrusted_nws_link) ... ok
+test_salisbury_both_open_meteo_endpoints_fail (test_weather_failover.FailoverTests.test_salisbury_both_open_meteo_endpoints_fail) ... ok
+test_single_point_retry_if_multi_bad (test_weather_failover.FailoverTests.test_single_point_retry_if_multi_bad) ... ok
 
 ----------------------------------------------------------------------
-Ran 52 tests in 0.378s
+Ran 64 tests in 0.480s
 
 OK
 
 PASS: simulated DOM/speech test — auto speech, replay, test voice, error speech, retry restored.
 PASS: simulated weather canvas — geographic projection, temperature/precipitation markers, approved basemap origin.
 
-Network, rendered browser map, audible speech, and Render deployment not verified. External weather data and sandbox tested with mocks.
+Live weather, Render, actual map tiles and voice still unverified. All provider failover tests mocked.

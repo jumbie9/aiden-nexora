@@ -5,7 +5,7 @@ from urllib.parse import quote, urlencode
 import httpx
 from .config import ONLINE
 from . import store, crawler
-HEADERS={"User-Agent":"AidenAether/2.7 (personal research; contact local administrator)"}
+HEADERS={"User-Agent":"AidenAether/2.9 (personal research; contact local administrator)"}
 def clean(s):
     return re.sub(r"\s+"," ",html.unescape(re.sub(r"<[^>]*>"," ",s or ""))).strip()[:1800]
 def get(url,params=None):

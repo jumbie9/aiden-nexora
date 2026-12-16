@@ -27,8 +27,8 @@ function drawWeatherMap(canvas,data,mode){
   for(let i=data.points.length-1;i>=0;i--){
    const p=data.points[i], [px,py]=mapWorld(p.lat,p.lon,z);
    const x=W/2+wrapDelta(px-cx,n),y=py-oy;
-   const value=mode==='rain'?p.precipitation:p.temperature;
-   const label=mode==='rain'?wxFmt(value,' in',2):wxFmt(value,'°F');
+   const probability=data.precipitation_mode==='probability';const value=mode==='rain'?(probability?p.rain_chance:p.precipitation):p.temperature;
+   const label=mode==='rain'?(probability?wxFmt(value,'%'):wxFmt(value,' in',2)):wxFmt(value,'°F');
    const hue=mode==='rain'?(value===null?215:value>0?205:155):Math.max(0,Math.min(235,235-(Number(value)-5)*2.5));
    ctx.beginPath();ctx.roundRect(x-36,y-18,72,36,8);
    ctx.fillStyle=value===null?'#364454':'hsl('+hue+' 67% 25%)';ctx.fill();
@@ -52,31 +52,31 @@ function createWeather(container,data,query){
  const stats=wxEl('div',undefined,'wx-stats'), forecast=wxEl('div',undefined,'wx-days');
  const mapWrap=wxEl('div',undefined,'wx-map-wrap'),mapHead=wxEl('div',undefined,'wx-top');
  const temp=wxEl('button','Temperature','quiet'),rain=wxEl('button','Precipitation','quiet');temp.type=rain.type='button';
- const canvas=wxEl('canvas');canvas.setAttribute('role','img');canvas.setAttribute('aria-label','Regional map showing current modeled weather at nine geographic locations');
+ const canvas=wxEl('canvas');canvas.setAttribute('role','img');canvas.setAttribute('aria-label','Weather data map');
  const legend=wxEl('p',undefined,'wx-legend'),credits=wxEl('div',undefined,'wx-credits');
- credits.append(wxLink('© OpenStreetMap contributors','https://www.openstreetmap.org/copyright'),document.createTextNode(' · '),wxLink('Open-Meteo weather data','https://open-meteo.com/'),document.createTextNode(' · '),wxLink('Report map issue','https://www.openstreetmap.org/fixthemap'));
+ credits.append(wxLink('© OpenStreetMap contributors','https://www.openstreetmap.org/copyright'),document.createTextNode(' · '),wxEl('span','Weather provider'),document.createTextNode(' · '),wxLink('Report map issue','https://www.openstreetmap.org/fixthemap'));
  const radar=wxEl('div',undefined,'wx-credits');
  const heading=wxEl('h3','Regional weather map');const btns=wxEl('div',undefined,'wx-actions');btns.append(temp,rain);mapHead.append(heading,btns);
  mapWrap.append(mapHead,canvas,legend,credits,radar);
  actions.append(refresh);top.append(title,actions);card.append(top,status,stats,mapWrap,wxEl('h3','7-day forecast'),forecast);container.append(card);
  function render(){
   const c=current.current,p=current.location;
-  title.replaceChildren(wxEl('h2',p.name),wxEl('p',c.condition+' · current model estimate'));
-  status.textContent='Model time '+c.time.replace('T',' ')+' · '+p.timezone+' | Retrieved '+new Date(current.fetched_at).toLocaleString();
+  title.replaceChildren(wxEl('h2',p.name),wxEl('p',c.condition+' · '+(current.data_kind||'Current model estimate')));
+  status.textContent=current.source+' · Data time '+c.time.replace('T',' ')+' · '+p.timezone+' | Retrieved '+new Date(current.fetched_at).toLocaleString()+(current.diagnostics?.length?' | Alternate lookup used: '+current.diagnostics.join(' '):'');
   stats.replaceChildren();
-  for(const [name,value] of [['Temperature',wxFmt(c.temperature,'°F')],['Feels like',wxFmt(c.feels_like,'°F')],['Humidity',wxFmt(c.humidity,'%')],['Wind',wxFmt(c.wind,' mph')],['Precipitation',wxFmt(c.precipitation,' in',2)]]){
+  for(const [name,value] of [['Temperature',wxFmt(c.temperature,'°F')],['Feels like',wxFmt(c.feels_like,'°F')],['Humidity',wxFmt(c.humidity,'%')],['Wind',wxFmt(c.wind,' mph')],[current.precipitation_mode==='probability'?'Rain chance':'Precipitation',current.precipitation_mode==='probability'?wxFmt(c.rain_chance,'%'):wxFmt(c.precipitation,' in',2)]]){
    const el=wxEl('div',undefined,'wx-stat');el.append(wxEl('small',name),wxEl('strong',value));stats.append(el)
   }
   forecast.replaceChildren();for(const day of current.daily){const el=wxEl('div',undefined,'wx-day');el.append(wxEl('strong',day.date),wxEl('span',day.condition),wxEl('span',wxFmt(day.high,'°')+' / '+wxFmt(day.low,'°')+' F'),wxEl('small','Precip. chance '+wxFmt(day.rain_chance,'%')));forecast.append(el)}
   temp.classList.toggle('wx-selected',mode==='temp');rain.classList.toggle('wx-selected',mode==='rain');
-  const interval=c.interval_seconds;
-  legend.textContent=mode==='temp'?'Temperature (°F) · outlined center = selected city · modeled data':('Precipitation (inches'+(interval?' per '+Math.round(interval/60)+' min':' per model interval')+') · not radar imagery');
-  radar.replaceChildren();if(p.country_code==='US')radar.append(wxLink('Open official NOAA / NWS live radar','https://radar.weather.gov/'));
+  const interval=c.interval_seconds;rain.textContent=current.precipitation_mode==='probability'?'Rain chance':'Precipitation';
+  legend.textContent=(mode==='temp'?'Temperature (°F)':current.precipitation_mode==='probability'?'Chance of precipitation (%)':('Precipitation (inches'+(interval?' per '+Math.round(interval/60)+' min':' per model interval')+')'))+' · '+current.map_type;
+  credits.replaceChildren(wxLink('© OpenStreetMap contributors','https://www.openstreetmap.org/copyright'),document.createTextNode(' · '),wxLink(current.source,current.source?.startsWith('NOAA')?'https://www.weather.gov/':'https://open-meteo.com/'),document.createTextNode(' · '),wxLink('Report map issue','https://www.openstreetmap.org/fixthemap'));radar.replaceChildren();if(p.country_code==='US')radar.append(wxLink('Open official NOAA / NWS live radar','https://radar.weather.gov/'));
   drawWeatherMap(canvas,current,mode)
  }
  async function reload(){
   if(loading)return;loading=true;refresh.disabled=true;status.textContent='Refreshing latest data…';
-  try{current=await api('weather',{location:query},35000);render()}
+  try{current=await api('weather',{location:query},65000);render()}
   catch(e){status.textContent='Refresh failed: '+e.message+' Showing previous data from '+current.current.time.replace('T',' ')+'.'}
   finally{loading=false;refresh.disabled=false}
  }
@@ -87,7 +87,7 @@ function attachWeather(data,query){const target=$('messages').lastElementChild;i
 $('weatherForm').onsubmit=async e=>{
  e.preventDefault();const q=$('weatherLocation').value.trim();if(!q)return;
  $('weatherSubmit').disabled=true;$('weatherStatus').textContent='Getting live weather…';
- try{const data=await api('weather',{location:q},35000);$('weatherPanel').replaceChildren();createWeather($('weatherPanel'),data,q);$('weatherStatus').textContent=''}
+ try{const data=await api('weather',{location:q},65000);$('weatherPanel').replaceChildren();createWeather($('weatherPanel'),data,q);$('weatherStatus').textContent=''}
  catch(e){$('weatherStatus').textContent=e.message}
  finally{$('weatherSubmit').disabled=false}
 };
