@@ -1,4 +1,4 @@
-# Aiden Nexora 2.5 — The Machine
+# Aiden Nexora 2.6 — The Machine
 ## Complete Windows 11 installation and operating guide
 
 This guide installs an original, local-first research assistant, with conversational AI, memory, public-source research, a voice-responsive face, standard Image Studio, private Creative Studio, Scenario Lab and Admin Lab. It is not the fictional Machine's original code, a self-training neural network, or an unrestricted surveillance system.
@@ -19,7 +19,7 @@ The ZIP contains the application source, scripts, documentation and tests, not t
 If updating the 2.4 installation, see UPGRADE_AND_REBRAND.md for safe migration and the new environment variable prefix.
 1. Download the complete ZIP from ChatGPT to the laptop.
 2. In File Explorer, right-click the ZIP > Extract All.
-3. Choose a simple destination, e.g. C:\AidenNexora25. Locate the folder containing main.py, install_complete.bat, start_machine.bat, and README.md. Do not run scripts from inside the ZIP. If the extraction adds another nested Aiden_Nexora_2.5 folder, open that inner folder.
+3. Choose a simple destination, e.g. C:\AidenNexora25. Locate the folder containing main.py, install_complete.bat, start_machine.bat, and README.md. Do not run scripts from inside the ZIP. If the extraction adds another nested Aiden_Nexora_2.6 folder, open that inner folder.
 4. In Explorer select View > Show > File name extensions, so .bat files are visible.
 5. To open Command Prompt in the application folder, click the Explorer address bar, type cmd, and press Enter. All commands in this guide use Command Prompt unless otherwise stated.
 6. If upgrading a prior installation, shut it down using Ctrl+C in its server window. Copy the old data directory to a safe backup, then copy it into the new app folder (or point NEXORA_DATA to the intended existing data directory). Never overwrite your only backup. Do not copy the old .venv; recreate it using the installer.
@@ -89,7 +89,7 @@ If the correct CUDA wheel is installed, the second printed value should be True.
 1. In Chat, type "Hello, explain how artificial intelligence models work." Press Enter.
 2. An answer should appear. Shift+Enter inserts a new line. The displayed provider should be ollama and model qwen2.5:7b.
 3. Ask a follow-up, close/reopen the page and check that conversation history remains.
-4. Turn on Speak replies and send "Please introduce yourself in two sentences." The browser should play a locally installed voice, and the face should move while speaking.
+4. Speech is automatic. Send "Please introduce yourself in two sentences." The browser should play a locally installed voice, and the face should move while speaking.
 5. If no local voice is found, use Windows Settings > Time & language > Speech to add a language voice, restart Edge/Chrome, and try again. Voice availability depends on browser support; the face is a speech-responsive animation, not a photorealistic phoneme generator. Stop voice cancels playback.
 6. If chat fails, test Ollama independently with ollama run qwen2.5:7b and inspect the server window.
 
@@ -185,7 +185,7 @@ First download Ollama model(s), image dependencies and desired image weights. St
 | GPU out of memory | Close GPU-heavy apps, use Turbo 512×512, avoid parallel workload. Image and chat requests share a GPU lock. |
 | Model download incomplete | Check disk space, model terms/access, internet and offline toggle. Restart app. Move aside only confirmed incomplete cache folders after stopping server. |
 | Creative Studio locked | Start with local machine launcher, sign in, enable in Admin Lab. It expires in 30 minutes. |
-| No speech | Install local Windows speech voice, try Edge or Chrome, enable Speak replies. |
+| No speech | Install local Windows speech voice, try Edge or Chrome, click Test voice or Replay last reply. |
 | Knowledge remains empty | Check web switch, pause state, public API availability, and Admin Lab activity. Live source requests can fail or be rate-limited. |
 | Sandbox test fails | Start Docker Desktop with Linux containers, pull python:3.12-slim via prepare_sandbox.bat. Review error. |
 | Cloud deployment | See CLOUD_TESTING.md; GPU generation and Creative Studio are disabled by default on hosted server. |

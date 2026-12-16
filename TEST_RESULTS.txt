@@ -1,3 +1,5 @@
+Aiden Nexora 2.6 — verification
+
 /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
   from starlette.testclient import TestClient as TestClient  # noqa
 test_automatic_code_rewrite (test_autonomy.AutoTests.test_automatic_code_rewrite) ... ok
@@ -10,6 +12,11 @@ test_persistent_research_order (test_autonomy.AutoTests.test_persistent_research
 test_sandbox_harness_compiles (test_autonomy.AutoTests.test_sandbox_harness_compiles) ... ok
 test_selection_and_holdout (test_autonomy.AutoTests.test_selection_and_holdout) ... ok
 test_unavailable_on_cloud (test_autonomy.AutoTests.test_unavailable_on_cloud) ... ok
+test_cloud_provider_errors_and_empty_response (test_chat_responsiveness.ResponsivenessTests.test_cloud_provider_errors_and_empty_response) ... ok
+test_greeting_without_external_calls (test_chat_responsiveness.ResponsivenessTests.test_greeting_without_external_calls) ... ok
+test_provider_timeout (test_chat_responsiveness.ResponsivenessTests.test_provider_timeout) ... ok
+test_research_deadline_keeps_successful_source (test_chat_responsiveness.ResponsivenessTests.test_research_deadline_keeps_successful_source) ... ok
+test_safe_error_display (test_chat_responsiveness.ResponsivenessTests.test_safe_error_display) ... ok
 test_cloud_and_remote_disallowed (test_creative_studio.CreativeTests.test_cloud_and_remote_disallowed) ... ok
 test_expiry_and_lock (test_creative_studio.CreativeTests.test_expiry_and_lock) ... ok
 test_local_launcher_and_adult_confirmation (test_creative_studio.CreativeTests.test_local_launcher_and_adult_confirmation) ... ok
@@ -34,8 +41,10 @@ test_brand_visible_in_interface (test_rebrand.RebrandTests.test_brand_visible_in
 test_database_migration_preserves_original (test_rebrand.RebrandTests.test_database_migration_preserves_original) ... ok
 
 ----------------------------------------------------------------------
-Ran 32 tests in 0.357s
+Ran 37 tests in 0.358s
 
 OK
 
-32 tests passed under Linux/Python 3.12, including branding and legacy database copy migration. Python compileall and all JavaScript syntax checks passed. Existing data migration was verified using a synthetic SQLite database, not the user's actual data. Inference, Docker and GPU workers were mocked; physical Windows/GPU and browser visual tests remain outstanding.
+PASS: simulated DOM/speech test — auto speech, replay, test voice, error speech, retry restored.
+
+JavaScript syntax check passed. Real browser launch unavailable in this environment (Chromium binary missing). Speech output, Render deployment, live cloud provider, Windows GPU and real Docker sandbox remain unverified. Existing sandbox and provider tests use mocks.

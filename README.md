@@ -1,4 +1,4 @@
-# Aiden Nexora 2.5 — The Machine
+# Aiden Nexora 2.6 — The Machine
 An original, local-first Python personal intelligence system. Inspired by the idea of a fictional autonomous research assistant, not a recreation of Person of Interest or its proprietary assets.
 
 ## Autonomous learning and code evolution
@@ -16,7 +16,7 @@ Read COMPLETE_INSTALLATION_GUIDE.md for a complete step-by-step Windows installa
 1. Extract this ZIP into a normal folder on your HP OMEN laptop, e.g. C:\AidenNexora.
 2. Read SETUP_WINDOWS.md. Install the free software prerequisites, then double-click install.bat. The core web app is Python (FastAPI); the browser uses HTML/CSS/JavaScript.
 3. Double-click start.bat. Open http://127.0.0.1:8000 and use username admin and the printed password.
-4. Ask a question. Enter sends; Shift+Enter inserts a line. Public research runs alongside the saved library by default; pause it from Admin Lab for private questions. Turn on Speak replies for a local system voice.
+4. Ask a question. Enter sends; Shift+Enter inserts a line. Public research runs alongside the saved library by default; pause it from Admin Lab for private questions. Replies are spoken automatically; use Test voice or Replay last reply if your browser blocks audio.
 5. For GPU image generation, install the optional dependencies and use start_with_images.bat. For ranking-code experiments, prepare Docker separately.
 
 ## What this release actually implements
@@ -25,7 +25,7 @@ Read COMPLETE_INSTALLATION_GUIDE.md for a complete step-by-step Windows installa
 - Parallel research via two fixed public APIs, Wikipedia and arXiv, plus saved-library retrieval; timed background topic research with pause/resume. Source failures don't prevent inference if the model is working.
 - Evidence provenance checking (trusted endpoint shape, nonempty records, URL deduplication). Retrieved records include source links and are given to the model with instructions to acknowledge uncertainty. This does NOT establish truth, independent corroboration, or paper peer review. Source results are snippets/abstracts only; models can miscite or hallucinate.
 - Admin Lab: provider configuration display, history/knowledge counts, research topics, pause/resume, manual research, activity, SQLite backup download, controlled ranking-code review/test/apply/rollback.
-- Local voice via supported browser speech synthesis voices marked localService; animated original face responds to speech start/end. This is not phoneme-perfect lip sync or microphone recognition.
+- Automatic browser speech synthesis, preferring voices marked localService; other browser voices may use an online service; animated original face responds to speech start/end. This is not phoneme-perfect lip sync or microphone recognition.
 - Local optional text-to-image worker using Diffusers with SDXL Turbo and SDXL Base (selectable resolution and settings). Model files and software download separately. It serializes image inference against Ollama requests and asks Ollama to unload weights after each chat.
 - Scenario comparison with user-specified outcome values and probabilities, expected value and sensitivity to ±10 percentage points. It cannot predict future events.
 - Code improvement limited to a one-return arithmetic Python retrieval-ranking function. AI proposal or manual candidate, restricted AST checks, deterministic math tests, Docker isolation, explicit approval, one-revision rollback. No arbitrary self-rewrites, no host command execution, no general-purpose coding agent.

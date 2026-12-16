@@ -24,7 +24,7 @@ async def lifespan(app):
     auto_thread=threading.Thread(target=autonomy.worker,args=(stop,),daemon=True); auto_thread.start()
     yield
     stop.set(); thread.join(timeout=2); auto_thread.join(timeout=2)
-app=FastAPI(title="Aiden Nexora 2.5",lifespan=lifespan,docs_url=None,redoc_url=None,openapi_url=None)
+app=FastAPI(title="Aiden Nexora 2.6",lifespan=lifespan,docs_url=None,redoc_url=None,openapi_url=None)
 basic=HTTPBasic()
 def auth(c:HTTPBasicCredentials=Depends(basic)):
     if not secrets.compare_digest(c.username.encode(),b"admin") or not secrets.compare_digest(c.password.encode(),config.PASSWORD.encode()):
@@ -64,9 +64,12 @@ D=[Depends(auth),Depends(change)]
 @app.post("/api/chat",dependencies=D)
 def chat(q:Question):
     try: return engine.chat(q.question)
+    except engine.InferenceError as e:
+        store.log("inference error",str(e))
+        raise HTTPException(503,str(e)) from None
     except Exception as e:
         store.log("inference error",type(e).__name__)
-        raise HTTPException(503,"Model response unavailable. Check provider, model, and server settings.")
+        raise HTTPException(503,"Model response unavailable. Check provider, model, and server settings.") from None
 @app.get("/api/history",dependencies=[Depends(auth)])
 def history(): return store.history()
 @app.get("/api/status",dependencies=[Depends(auth)])

@@ -1,7 +1,7 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-echo === Aiden Nexora 2.5 - The Machine ===
+echo === Aiden Nexora 2.6 - The Machine ===
 echo Prerequisites: Python 3.12 x64, Ollama running, current NVIDIA driver.
 echo This downloads packages and model weights. Internet required.
 set NEXORA_UNATTENDED=1

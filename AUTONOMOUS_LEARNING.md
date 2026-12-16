@@ -1,9 +1,9 @@
-# Aiden Nexora 2.5 — Autonomous learning and code evolution
+# Aiden Nexora 2.6 — Autonomous learning and code evolution
 
 This upgrade gives the Machine a continuous local feedback loop. It is not a general autonomous software developer, AGI or model-weight training system.
 
 ## Setup for an existing installation
-1. Stop the previous version. Back up its entire data folder. Extract 2.5 to a new folder and copy the backup data into the new application directory if desired. Do not overwrite your only backup. Install using install_complete.bat as described in COMPLETE_INSTALLATION_GUIDE.md. Existing database tables migrate automatically.
+1. Stop the previous version. Back up its entire data folder. Extract 2.6 to a new folder and copy the backup data into the new application directory if desired. Do not overwrite your only backup. Install using install_complete.bat as described in COMPLETE_INSTALLATION_GUIDE.md. Existing database tables migrate automatically.
 2. Install Docker Desktop with Linux containers following the setup guide. Start Docker and run prepare_sandbox.bat (pulls python:3.12-slim). The sandbox needs no network when testing a candidate.
 3. Run start_machine.bat and sign in at http://127.0.0.1:8000. Go to Admin Lab > Autonomous improvement.
 4. Click Enable automatic updates and confirm the scope. Default: disabled until you authorize it once. The setting persists in SQLite; it is only active through the local Machine launcher and local Ollama configuration.

@@ -1,4 +1,4 @@
-# Aiden Nexora 2.5 — upgrade
+# Aiden Nexora 2.6 — upgrade
 Aiden Nexora is the new identity of the autonomous Machine. The name combines the idea of a technological nexus with the futuristic feel of a new era. This release is a rebrand of the 2.4 functionality, not a new model or a new intelligence claim.
 
 ## Fresh installation

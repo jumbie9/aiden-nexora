@@ -5,11 +5,11 @@ from urllib.parse import quote, urlencode
 import httpx
 from .config import ONLINE
 from . import store
-HEADERS={"User-Agent":"AidenNexora/2.5 (personal research; contact local administrator)"}
+HEADERS={"User-Agent":"AidenNexora/2.6 (personal research; contact local administrator)"}
 def clean(s):
     return re.sub(r"\s+"," ",html.unescape(re.sub(r"<[^>]*>"," ",s or ""))).strip()[:1800]
 def get(url,params=None):
-    with httpx.Client(timeout=12, follow_redirects=False, headers=HEADERS) as c:
+    with httpx.Client(timeout=httpx.Timeout(5,connect=3), follow_redirects=False, headers=HEADERS) as c:
         with c.stream("GET",url,params=params) as resp:
             resp.raise_for_status()
             buf=bytearray()
@@ -33,11 +33,20 @@ def arxiv(q):
 def research(q):
     if not ONLINE or store.setting("paused",False): return [],["Research disabled or paused"]
     items=[]; errors=[]
-    with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
-        futures={pool.submit(fn,q):name for name,fn in (("wiki",wiki),("arxiv",arxiv))}
-        for f,name in futures.items():
-            try: items.extend(x for x in f.result() if x["body"] and x["title"])
-            except Exception as e: errors.append(name+": "+type(e).__name__)
+    pool=concurrent.futures.ThreadPoolExecutor(max_workers=2)
+    futures={pool.submit(fn,q):name for name,fn in (("wiki",wiki),("arxiv",arxiv))}
+    try:
+        done,pending=concurrent.futures.wait(futures,timeout=8)
+        for f in futures:
+            name=futures[f]
+            if f in pending:
+                errors.append(name+": research deadline reached; continuing with available knowledge")
+                f.cancel()
+            else:
+                try: items.extend(x for x in f.result() if x["body"] and x["title"])
+                except Exception as e: errors.append(name+": "+type(e).__name__)
+    finally:
+        pool.shutdown(wait=False,cancel_futures=True)
     store.add(items,q)
     store.log("research",f"{len(items)} source records; "+", ".join(errors))
     return items,errors
