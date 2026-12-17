@@ -5,7 +5,7 @@ from fastapi import FastAPI, Depends, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from pydantic import BaseModel, Field
-from nexora import config, store, research, engine, evolution, scenario, image_studio, creative_studio, autonomy, crawler, lexicon, weather, discovery
+from nexora import config, store, research, engine, evolution, scenario, image_studio, creative_studio, autonomy, crawler, lexicon, weather, discovery, cloud_image
 stop=threading.Event()
 def worker():
     while not stop.is_set():
@@ -21,7 +21,7 @@ async def lifespan(app):
     crawl_thread=threading.Thread(target=crawler.worker,args=(stop,),daemon=True); crawl_thread.start()
     yield
     stop.set(); thread.join(timeout=2); auto_thread.join(timeout=2); crawl_thread.join(timeout=2)
-app=FastAPI(title="Aiden Aether 3.0",lifespan=lifespan,docs_url=None,redoc_url=None,openapi_url=None)
+app=FastAPI(title="Aiden Aether 3.3",lifespan=lifespan,docs_url=None,redoc_url=None,openapi_url=None)
 basic=HTTPBasic()
 def auth(c:HTTPBasicCredentials=Depends(basic)):
     if not secrets.compare_digest(c.username.encode(),b"admin") or not secrets.compare_digest(c.password.encode(),config.PASSWORD.encode()):
@@ -97,7 +97,7 @@ def discovery_run():return discovery.cycle()
 def history(): return store.history()
 @app.get("/api/status",dependencies=[Depends(auth)])
 def status():
-    return {**store.status(),"provider":config.PROVIDER,"model":config.MODEL,"web_enabled":config.ONLINE,"paused":store.setting("paused",False),"topics":store.setting("topics",[]),"images":config.IMAGE_ENABLED,"proposal":evolution.get(),"ranking":evolution.tuning.source()}
+    return {**store.status(),"provider":config.PROVIDER,"model":config.MODEL,"web_enabled":config.ONLINE,"paused":store.setting("paused",False),"topics":store.setting("topics",[]),"images":config.IMAGE_ENABLED,"cloud_images":cloud_image.available() and not image_studio.offline(),"proposal":evolution.get(),"ranking":evolution.tuning.source()}
 @app.post("/api/pause",dependencies=D)
 def pause(p:Pause): store.set_setting("paused",p.paused); return {"paused":p.paused}
 @app.post("/api/topics",dependencies=D)
@@ -158,9 +158,30 @@ def studio_download(q:ImageModel): return image_operation(lambda:image_studio.do
 @app.post("/api/studio/generate",dependencies=D)
 def studio_generate(q:image_studio.ImageRequest): 
     return image_operation(lambda:image_studio.start("generate",image_studio.options(q)))
+class CloudImageRequest(BaseModel):
+    question: str = Field(min_length=1,max_length=2000)
+    confirm_cloud: bool = False
+
+def start_cloud_image(q:CloudImageRequest):
+    if image_studio.offline():
+        raise HTTPException(503,"Cloud image generation is disabled in offline image mode.")
+    if not cloud_image.available():
+        raise HTTPException(503,"Cloud image generator is not configured. Check AETHER_IMAGE_PROVIDER, AETHER_IMAGE_MODEL and OPENROUTER_API_KEY.")
+    if not q.confirm_cloud:
+        raise HTTPException(400,"Confirm cloud image generation and possible provider charges. If no confirmation appears, update static/app.js and static/studio.js to version 3.3.")
+    return image_operation(lambda:image_studio.start("cloud",{"prompt":q.question}))
+
+@app.post("/api/studio/cloud",dependencies=D)
+def studio_cloud(q:CloudImageRequest):
+    return start_cloud_image(q)
+
 @app.post("/api/image",dependencies=D)
-def image(q:Question):
-    return image_operation(lambda:image_studio.start("generate",image_studio.options(image_studio.ImageRequest(prompt=q.question, model=store.setting("chat_image_model","turbo")))))
+def image(q:CloudImageRequest):
+    if config.IMAGE_ENABLED:
+        return image_operation(lambda:image_studio.start("generate",image_studio.options(image_studio.ImageRequest(prompt=q.question,model=store.setting("chat_image_model","turbo")))))
+    if cloud_image.configured():
+        return start_cloud_image(q)
+    raise HTTPException(503,"Image engine disabled. On Render set AETHER_IMAGE_PROVIDER=openrouter, AETHER_IMAGE_MODEL and OPENROUTER_API_KEY; on your laptop run start_with_images.bat.")
 @app.get("/api/images/{name}",dependencies=[Depends(auth)])
 def images(name:str):
     import re
