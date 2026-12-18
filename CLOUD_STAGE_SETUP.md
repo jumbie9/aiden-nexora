@@ -1,4 +1,4 @@
-# Aiden Aether 4.2 — cloud testing now, self-hosting later
+# Aiden Aether 4.3 — cloud testing now, self-hosting later
 
 This release has one Python source tree and two deployment profiles. Render provides a temporary browser-accessible test server; OpenRouter performs chat inference remotely. The home launchers use local model weights and native inference without requiring Ollama or OpenRouter. Local models, runtime packages and GPU drivers are not included in this ZIP; the native installer downloads supported packages and model weights on first use. OS-specific native binaries cannot be identical on Windows, Mac and Linux.
 
@@ -6,9 +6,9 @@ This release has one Python source tree and two deployment profiles. Render prov
 Before changing GitHub, open your current Render site, sign in as admin and download the database backup from Admin Lab. Download images separately if needed. Save these files privately. Do not commit passwords, API keys, backups, data directories, your son's photo or the PRIVATE_AVATAR_DO_NOT_UPLOAD folder.
 
 ## 2. Update GitHub
-1. Extract the ZIP. Open the inner Aiden_Aether_4.2 directory.
-2. Use your existing repository (jumbie9/aiden-nexora), preferably private.
-3. Replace the old source with **all contents** of the inner directory, including Dockerfile, requirements.txt, main.py, portable_ops.py, nexora/, static/, tools/, and hidden ignore files. Do not create an extra nested directory. Remove stale source files only after a backup. Do not upload the separate private avatar directory.
+1. Extract the ZIP. Use the extracted directory containing Dockerfile and main.py.
+2. Use your existing repository (jumbie9/aidens-atlas-cloud), preferably private.
+3. Replace the old source with **all contents** of the extracted source directory, including Dockerfile, requirements.txt, main.py, portable_ops.py, nexora/, static/, tools/, and hidden ignore files. Do not create an extra nested directory. Remove stale source files only after a backup. Do not upload the separate private avatar directory.
 4. Commit to the branch connected to Render. Do not include secrets or test data.
 
 ## 3. Configure Render (existing service)
@@ -27,7 +27,7 @@ Open Dashboard > existing Aiden service > Environment. Keep the existing OpenRou
 | AETHER_IMAGE_OFFLINE | 0 |
 | AETHER_STORAGE_MODE | ephemeral |
 
-AETHER_ variables override equivalent NEXORA_ legacy variables. Remove conflicting old settings when possible. Do not set PORT yourself unless needed; Render supplies the port. Set runtime Docker, repository branch main (or your branch), root directory blank for source at root, health check path /healthz. Save and manually deploy the latest commit. If cache causes a mismatch use Clear build cache & deploy. Docker installer includes Pillow. Wait for the service to report Live. Visit https://YOUR-SERVICE.onrender.com/healthz; expected status ok, version 4.2, profile cloud. This verifies server startup only, not remote inference.
+AETHER_ variables override equivalent NEXORA_ legacy variables. Remove conflicting old settings when possible. Do not set PORT yourself unless needed; Render supplies the port. Set runtime Docker, repository branch main (or your branch), root directory blank for source at root, health check path /healthz. Save and manually deploy the latest commit. If cache causes a mismatch use Clear build cache & deploy. Docker installer includes Pillow. Wait for the service to report Live. Visit https://YOUR-SERVICE.onrender.com/healthz; expected status ok, version 4.3, profile cloud. This verifies server startup only, not remote inference.
 
 For a new service instead, choose Web Service with Docker or optionally use render.yaml as a Blueprint (creates a separate test service). The blueprint requests the free plan; no disk or paid service is requested. Enter secrets in Render, never GitHub.
 

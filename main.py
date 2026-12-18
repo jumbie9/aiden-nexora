@@ -6,7 +6,7 @@ from fastapi import FastAPI, Depends, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from pydantic import BaseModel, Field
-from nexora import config, store, research, engine, evolution, scenario, image_studio, creative_studio, autonomy, crawler, lexicon, weather, discovery, cloud_image, gallery, native
+from nexora import config, store, research, engine, evolution, scenario, image_studio, creative_studio, autonomy, crawler, lexicon, weather, discovery, cloud_image, gallery, native, assistant_tools, personal_memory
 stop=threading.Event()
 def worker():
     while not stop.is_set():
@@ -18,7 +18,7 @@ def worker():
 async def lifespan(app):
     lock=session_lock(config.ROOT/".aiden-server.lock") if os.getenv("NEXORA_PORTABLE_SESSION")=="1" else nullcontext()
     with lock:
-        store.init(); crawler.init(); discovery.init(); stop.clear(); creative_studio.disable()
+        store.init(); personal_memory.init(); crawler.init(); discovery.init(); stop.clear(); creative_studio.disable()
         thread=threading.Thread(target=worker,daemon=True); thread.start()
         auto_thread=threading.Thread(target=autonomy.worker,args=(stop,),daemon=True); auto_thread.start()
         crawl_thread=threading.Thread(target=crawler.worker,args=(stop,),daemon=True); crawl_thread.start()
@@ -101,7 +101,7 @@ def discovery_run():return discovery.cycle()
 def history(): return store.history()
 @app.get("/api/status",dependencies=[Depends(auth)])
 def status():
-    return {"deployment":{"version":config.VERSION,"profile":config.PROFILE,"storage":config.STORAGE_MODE,"background_research":config.BACKGROUND_RESEARCH,"provider_configured":bool(os.getenv("OPENROUTER_API_KEY") and config.MODEL) if config.PROVIDER=="openrouter" else None,"code_changes_local_only":config.CLOUD},**store.status(),"provider":config.PROVIDER,"model":config.MODEL,"web_enabled":config.ONLINE,"paused":store.setting("paused",False),"topics":store.setting("topics",[]),"images":config.IMAGE_ENABLED,"cloud_images":cloud_image.available() and not image_studio.offline(),"host":gallery.host(),"native":native.status() if config.PROVIDER=="native" else None,"proposal":evolution.get(),"ranking":evolution.tuning.source()}
+    return {"capabilities":assistant_tools.status(),"deployment":{"version":config.VERSION,"profile":config.PROFILE,"storage":config.STORAGE_MODE,"background_research":config.BACKGROUND_RESEARCH,"provider_configured":bool(os.getenv("OPENROUTER_API_KEY") and config.MODEL) if config.PROVIDER=="openrouter" else None,"code_changes_local_only":config.CLOUD},**store.status(),"provider":config.PROVIDER,"model":config.MODEL,"web_enabled":config.ONLINE,"paused":store.setting("paused",False),"topics":store.setting("topics",[]),"images":config.IMAGE_ENABLED,"cloud_images":cloud_image.available() and not image_studio.offline(),"host":gallery.host(),"native":native.status() if config.PROVIDER=="native" else None,"proposal":evolution.get(),"ranking":evolution.tuning.source()}
 @app.post("/api/voice/transcribe",dependencies=D)
 async def voice_transcribe(request:Request):
     if config.PROVIDER!="native":raise HTTPException(503,"Local speech recognition requires native mode.")

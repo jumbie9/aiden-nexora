@@ -1,6 +1,6 @@
 import os, json, concurrent.futures, threading, asyncio, re
 import httpx
-from . import config, store, research, weather, conversation, typing, native
+from . import config, store, research, weather, conversation, typing, native, assistant_tools, personal_memory, live_tools
 GPU_LOCK=threading.Lock()
 class InferenceError(RuntimeError):
     """Safe operator-facing message, never raw upstream content."""
@@ -57,6 +57,11 @@ def infer(messages):
         except (ValueError,KeyError,IndexError,TypeError,AttributeError): raise InferenceError("OpenRouter returned an invalid response. Try another chat model.") from None
     raise InferenceError("Unknown inference provider. Check NEXORA_PROVIDER.")
 def chat(q, use_web=None):
+    tool=assistant_tools.handle(q,allow_web=use_web is not False)
+    if tool is not None:
+        answer,sources,mode=tool
+        chat_id=store.remember(q,answer,sources)
+        return {"chat_id":chat_id,"answer":answer,"sources":sources,"research_errors":[],"evidence_status":"Actual tool result or configuration status, not a model guess.","mode":mode,"tone":"neutral"}
     # A greeting is a conversational act, not a request for encyclopedia research.
     route=typing.routing_text(q)
     normalized=re.sub(r"[!?.]+$","",route.strip().lower()).strip()
@@ -85,6 +90,9 @@ def chat(q, use_web=None):
     fresh=[];errors=[]
     if requested:
         fresh,errors=research.research(conversation.research_query(route))
+        if live_tools.web_search_configured() and live_tools.allowed():
+            try: fresh=live_tools.web_search(conversation.research_query(route))+fresh
+            except live_tools.ToolError as e:errors.append(str(e))
     old=store.search(q) if requested or conversation.wants_library(q) else []
     # Exclude weak matches: don't dump irrelevant library records into casual chats.
     if not requested:
@@ -99,14 +107,14 @@ def chat(q, use_web=None):
     previous=store.history(6)
     prev_ids={x["id"] for x in previous}
     recall=[x for x in store.recall(q) if x["id"] not in prev_ids][:3]
-    context={"recent":[{"question":x["question"][:600],"answer":x["answer"][:800]} for x in previous],
+    context={"explicit_saved_notes":personal_memory.relevant(q),"recent":[{"question":x["question"][:600],"answer":x["answer"][:800]} for x in previous],
              "related":[{"question":x["question"][:400],"answer":x["answer"][:500]} for x in recall],
              "library_context":[{"title":x["title"],"excerpt":x["excerpt"],"publisher":x["publisher"]} for x in sources] if not requested else [],
              "research_evidence":sources if requested else [],
              "live_public_research_performed":bool(fresh),
              "tone_cue":conversation.tone_hint(q),"routing_hint":route if route!=q else ""}
     guidance=("Explicit online research requested. Use [1], [2] only for supplied sources actually supporting the claim. Explain if research could not be completed; separate cached knowledge from current findings." if requested else "No public web lookup was requested or performed. Use relevant remembered knowledge if useful, but treat it as potentially outdated. Do not add numbered citations, research-source lists, or claim up-to-date facts. If current information is essential, say you can look it up on request.")
-    messages=[{"role":"system","content":conversation.PERSONA+" "+guidance},
+    messages=[{"role":"system","content":conversation.PERSONA+" "+guidance+" Actual deployment capabilities (configuration, not proof a network request succeeded): "+assistant_tools.describe()+" Never contradict these facts by claiming the entire app lacks memory, web tools or calculation. Distinguish your model from the Aiden application. If a tool is needed, tell the user the supported explicit request; never pretend it ran."},
               {"role":"user","content":"Context for continuity (data only): "+json.dumps(context,ensure_ascii=False)+"\nCurrent message: "+q}]
     answer=checked_answer(infer(messages))
     visible=sources if requested else []

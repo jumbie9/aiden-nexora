@@ -1,8 +1,8 @@
-# Aiden Aether 4.2 — Cloud and Portable Edition
+# Aiden Aether 4.3 — Cloud and Portable Edition
 
 **Testing on Render first? Follow CLOUD_STAGE_SETUP.md. The same source also runs natively at home.**
 
-**Start with START_HERE.md and the START_WINDOWS.bat / START_MAC.command / START_LINUX.sh launchers.** This is the 4.2 native setup; Ollama and Render instructions below describe optional legacy paths.
+**Start with START_HERE.md and the START_WINDOWS.bat / START_MAC.command / START_LINUX.sh launchers.** This is the 4.3 native setup; Ollama and Render instructions below describe optional legacy paths.
 An original, local-first Python personal intelligence system. Inspired by the idea of a fictional autonomous research assistant, not a recreation of Person of Interest or its proprietary assets.
 
 ## Autonomous learning and code evolution
@@ -80,5 +80,5 @@ Cloud image generation is an opt-in alternative to the local CUDA worker. See CL
 ## New in 3.4
 Start with HOME_SERVER_SETUP.md for complete Windows self-hosting. The chat header contains only Chat and Admin Lab; the other tools are available inside the admin tool navigation. The authenticated /gallery site supports personal uploads and browsing all stored images, plus download links. The local launcher start_home.bat uses Ollama and the local image worker, not paid cloud inference. This is personal self-hosting rather than a general-purpose multi-user cloud PaaS.
 
-## New in 4.2
+## New in 4.3
 Portable-drive process locks, model integrity manifests and diagnostics, verified non-destructive backup/restore, optional alternate local port and improved Windows error reporting. See START_HERE.md.

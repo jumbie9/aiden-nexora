@@ -8,7 +8,7 @@ def main():
     password=os.getenv("AETHER_TEST_PASSWORD") or getpass.getpass("Admin password: ")
     with httpx.Client(base_url=args.url.rstrip("/"),timeout=100,auth=("admin",password),headers={"X-Nexora-Request":"1"}) as c:
         r=c.get("/healthz");r.raise_for_status();h=r.json()
-        print("Health:",h);assert h["version"]=="4.2"
+        print("Health:",h);assert h["version"]=="4.3"
         r=c.get("/api/status");r.raise_for_status();print("Deployment:",r.json()["deployment"])
         r=c.post("/api/chat",json={"question":"hello"});r.raise_for_status();print("Greeting:",r.json()["answer"])
         if args.chat:

@@ -1,7 +1,7 @@
-Aiden Aether 4.2 — 2026-12-18
-PASS: 99 Python unit/integration tests, including prior functionality, cloud default settings, cloud password requirement, code application restrictions, export authentication, image archive restore and busy-image export protection.
-PASS: 3 JavaScript test scripts — speech timing and fallbacks, voice controls, map rendering.
-PASS: Real Linux HTTP server smoke using cloud profile, temporary database and test password: health endpoint, login protection, admin status, greeting, informative missing-key failure, valid export ZIP.
-PASS: Python syntax compilation.
-NOT TESTED: Actual Render deployment, Docker build (Docker unavailable in test environment), real OpenRouter inference and image generation, external weather/research services, audio from physical speakers, HP OMEN NVIDIA GPU, Windows/Mac native installation or cross-machine portability.
-Cloud testing is not equivalent to neural training, consciousness, or validated unrestricted code rewriting. Automatic improvement is bounded to the retrieval-ranking module in the local profile with testing/rollback.
+Aiden Aether 4.3 — Connected tools release
+PASS: 107 Python tests (99 inherited + 8 new assistant-tools tests), including capability status without inference, exact arithmetic and rejected unsafe syntax, memory across client restarts, note removal, external-key omission from outputs, mocked RSS and dated quote responses, optional web search routing, privacy and offline handling.
+PASS: 3 JavaScript scripts (speech timing, voice controls and weather map).
+PASS: Real Linux HTTP server in cloud profile: health 4.3, protected status, explicit memory save/recall, deterministic capability reply, exact calculation and numeric Python, no-network error reporting, valid backup ZIP.
+PASS: Python compilation.
+UNVERIFIED LIVE: Render build/deployment; BBC RSS live connectivity; Alpha Vantage key/plan/quote results; Brave search key/charges; live model inference, weather and image generation in this release; physical voice playback; native GPU and Windows/macOS installation. Provider integrations were tested with mocked responses, not actual paid requests.
+No neural-weight training, genuine consciousness, unrestricted external actions or general arbitrary Python runtime have been added.
