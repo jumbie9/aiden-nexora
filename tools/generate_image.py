@@ -22,15 +22,18 @@ def main():
             if stage.exists(): shutil.rmtree(stage,ignore_errors=True)
         del pipe
     if args["action"]=="download": return
-    if not torch.cuda.is_available(): raise RuntimeError("CUDA unavailable")
+    device="cuda" if torch.cuda.is_available() else "mps" if getattr(torch.backends,"mps",None) and torch.backends.mps.is_available() else "cpu"
+    if device=="cpu" and os.getenv("NEXORA_ALLOW_CPU_IMAGES")!="1":raise RuntimeError("No CUDA/MPS GPU. Enable CPU image mode explicitly; it can be very slow.")
+    dtype=torch.float16 if device=="cuda" else torch.float32
     editing=bool(args.get("source"))
     cls=AutoPipelineForImage2Image if editing else AutoPipelineForText2Image
-    pipe=cls.from_pretrained(str(cache),torch_dtype=torch.float16,variant="fp16",use_safetensors=True,local_files_only=True)
+    pipe=cls.from_pretrained(str(cache),torch_dtype=dtype,variant="fp16",use_safetensors=True,local_files_only=True)
     if args.get("lora_path"):
         p=Path(args["lora_path"])
         pipe.load_lora_weights(str(p.parent),weight_name=p.name,adapter_name="local",local_files_only=True,use_safetensors=True)
         pipe.set_adapters(["local"],adapter_weights=[args["lora_scale"]])
-    pipe.enable_model_cpu_offload()
+    if device=="cuda":pipe.enable_model_cpu_offload()
+    else:pipe.to(device)
     kw={"prompt":args["prompt"],"width":args["width"],"height":args["height"],"num_inference_steps":args["steps"],"guidance_scale":args["guidance"],"generator":torch.Generator(device="cpu").manual_seed(args["seed"])}
     if args["negative"]: kw["negative_prompt"]=args["negative"]
     if editing:

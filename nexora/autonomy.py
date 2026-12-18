@@ -11,10 +11,10 @@ INTERVAL=max(300,int(os.getenv("NEXORA_EVOLUTION_SECONDS","1800")))
 TRAIN=[((3,200),(2,900)),((2,200),(2,900)),((4,1200),(3,150)),((1,100),(1,1200)),((7,1800),(6,250))]
 HOLDOUT=[((5,900),(4,100)),((3,160),(3,1400)),((2,1700),(1,100)),((4,300),(4,1750)),((6,1100),(5,200))]
 def available():
-    return os.getenv("NEXORA_AUTONOMY")=="1" and os.getenv("HOST","127.0.0.1") in {"127.0.0.1","::1","localhost"} and config.PROVIDER=="ollama"
+    return not config.CLOUD and os.getenv("NEXORA_AUTONOMY")=="1" and os.getenv("HOST","127.0.0.1") in {"127.0.0.1","::1","localhost"} and config.PROVIDER in {"ollama","native"}
 def enabled(): return available() and store.setting("autonomy_enabled",False)
 def configure(on):
-    if on and not available(): raise ValueError("Use the local Machine launcher with Ollama")
+    if on and not available(): raise ValueError("Use a local launcher with native inference or Ollama")
     with evolution.LOCK: store.set_setting("autonomy_enabled",bool(on))
     return status()
 def status():

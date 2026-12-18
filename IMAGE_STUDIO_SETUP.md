@@ -1,4 +1,4 @@
-# Aiden Aether 2.7 — Local Image Studio
+# Aiden Aether 3.3 — Local Image Studio
 ## Target
 Your HP OMEN Ryzen 9 8940HX, 32 GB RAM, RTX 5060 laptop, 1 TB storage. No new hardware or commercial inference API is required for the intended local workflow. GPU compatibility and performance have not been verified on your actual device.
 
@@ -42,7 +42,7 @@ Use the Ollama provider rather than OpenRouter for local chat. Image prompts are
 - Local inference provides flexibility for legitimate creative work; the app does not disable built-in model protections or guarantee moderation of outputs. Use lawful, consensual content and do not expose this personal server to the public.
 
 ## Cloud test
-Deploy the existing Dockerfile using CLOUD_TESTING.md. GPU generation is disabled by default on cloud hosts. Browsing the studio and its controls is possible; actual image jobs require a CUDA-equipped environment. The source package is not a running cloud deployment.
+Deploy the existing Dockerfile using CLOUD_TESTING.md. GPU generation is disabled by default on cloud hosts. For optional cloud image generation see CLOUD_IMAGE_SETUP.md. The source package is not a running cloud deployment.
 
 ## Developer verification
 The automated tests use mock image workers, not actual GPU synthesis. They verify parameter constraints, authentication, offline controls, selection, download job handling, image history, editing request flow and existing chat functionality. Browser rendering, CUDA, model downloads, LoRA model compatibility and Windows scripts need testing on the laptop. The underlying SDXL model weights remain third-party.

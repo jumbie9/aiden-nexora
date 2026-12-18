@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: aiden-aether-test
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /healthz
+    envVars:
+      - key: AETHER_PROFILE
+        value: cloud
+      - key: AETHER_PROVIDER
+        value: openrouter
+      - key: AETHER_MODEL
+        value: openrouter/free
+      - key: AETHER_PASSWORD
+        sync: false
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: AETHER_BACKGROUND_RESEARCH
+        value: "0"
+      - key: AETHER_WEB
+        value: "1"
+      - key: AETHER_IMAGE_PROVIDER
+        value: local
+      - key: AETHER_STORAGE_MODE
+        value: ephemeral

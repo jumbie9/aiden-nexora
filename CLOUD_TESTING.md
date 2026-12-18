@@ -1,7 +1,7 @@
 # Browser-only cloud test — Render
 The hosted app can test the interface, memory, knowledge and scenario logic without installing software on your work computer. A hosted app does not run on your laptop. Cloud inference sends questions and retrieved context to the configured model provider. Provider usage may cost money; set spending limits.
 
-1. Extract the ZIP on a computer where extraction is permitted. Create a private GitHub repository and upload the contents of the Aiden_Aether_2.7 directory (Dockerfile must be at repository root). Do not upload data/, .venv/ or credentials.
+1. Extract the ZIP on a computer where extraction is permitted. Create a private GitHub repository and upload the contents of the Aiden_Aether_3.3 directory (Dockerfile must be at repository root). Do not upload data/, .venv/ or credentials.
 2. In Render dashboard create a Web Service, connect the private repo and select Docker runtime. See https://render.com/docs/web-services. The Dockerfile listens on 0.0.0.0 and respects PORT. Choose a plan available to you; free availability/quotas may change. No GPU is assumed.
 3. Add environment variables in Render:
    NEXORA_PASSWORD = long random unique password, at least 12 characters
@@ -31,3 +31,5 @@ If deployment fails: examine Render logs; check model ID and provider key; confi
 5. Send hello. A greeting is served locally without the AI provider or public research. Then ask a substantive question such as Explain gravity in two sentences to test the real OpenRouter model.
 6. Chat speaks replies automatically if browser speech works. Test voice and Replay last reply provide user-gesture playback. Stop voice interrupts the current reply. Local voices are preferred. Browser-default voices can use online services; avoid sensitive material.
 7. Research has an eight-second collection deadline; completed sources and cached knowledge remain usable. OpenRouter has a 45-second request deadline, with explicit safe errors for invalid credentials, limits, unavailable models and connectivity. The browser also has a chat deadline. The exact real-world speed depends on the provider and service. A failed request is not retried automatically.
+
+For the current 3.3 upgrade and optional cloud image provider, use CLOUD_IMAGE_SETUP.md instead of the historical 2.6 upgrade steps above.

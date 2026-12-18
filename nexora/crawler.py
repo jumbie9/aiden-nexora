@@ -94,7 +94,7 @@ def enqueue(url,depth=0):
     with store.connect() as c:
         if c.execute("SELECT COUNT(*) FROM crawl_queue").fetchone()[0]>=MAX_QUEUE:return False
         return bool(c.execute("INSERT OR IGNORE INTO crawl_queue(url,state,depth) VALUES (?,'queued',?)",(url,depth)).rowcount)
-def enabled():return config.ONLINE and store.setting("crawler_enabled",False) and not store.setting("paused",False)
+def enabled():return config.BACKGROUND_RESEARCH and config.ONLINE and store.setting("crawler_enabled",False) and not store.setting("paused",False)
 def status():
     with store.connect() as c:
         counts={r[0]:r[1] for r in c.execute("SELECT state,COUNT(*) FROM crawl_queue GROUP BY state")}
@@ -102,6 +102,7 @@ def status():
         recent=[dict(r) for r in c.execute("SELECT url,state,detail FROM crawl_queue WHERE state NOT IN ('queued','running') ORDER BY rowid DESC LIMIT 8")]
     return {"enabled":enabled(),"configured":store.setting("crawler_enabled",False),"online":config.ONLINE,"counts":counts,"daily_attempts":row[0] if row else 0,"daily_limit":LIMIT,"recent":recent}
 def configure(on):
+    if on and not config.BACKGROUND_RESEARCH:raise ValueError("Set AETHER_BACKGROUND_RESEARCH=1 in server configuration first.")
     if on and not config.ONLINE:raise ValueError("Web access is disabled in server configuration")
     store.set_setting("crawler_enabled",bool(on))
     if on:

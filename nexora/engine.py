@@ -1,6 +1,6 @@
 import os, json, concurrent.futures, threading, asyncio, re
 import httpx
-from . import config, store, research, weather, conversation, typing
+from . import config, store, research, weather, conversation, typing, native
 GPU_LOCK=threading.Lock()
 class InferenceError(RuntimeError):
     """Safe operator-facing message, never raw upstream content."""
@@ -26,6 +26,10 @@ def cloud_status(code):
     }.get(code, f"OpenRouter returned HTTP {code}. Try again or check provider status.")
 
 def infer(messages):
+    if config.PROVIDER=="native":
+        try:
+            with GPU_LOCK:return checked_answer(native.run("chat",{"messages":messages}))
+        except RuntimeError as e:raise InferenceError(str(e)) from None
     if config.PROVIDER=="ollama":
         try:
             with GPU_LOCK:

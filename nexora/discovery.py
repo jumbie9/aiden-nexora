@@ -23,7 +23,7 @@ def init():
         discovered REAL NOT NULL, attempted REAL NOT NULL DEFAULT 0, documents INTEGER NOT NULL DEFAULT 0, details TEXT NOT NULL DEFAULT '')""")
         c.execute("UPDATE discovered_topics SET state='queued' WHERE state='running'")
 def enabled():
-    return config.ONLINE and not store.setting("paused",False) and store.setting("discovery_enabled",True)
+    return config.BACKGROUND_RESEARCH and config.ONLINE and not store.setting("paused",False) and store.setting("discovery_enabled",True)
 def add(titles,origin):
     count=0
     with store.connect() as c:
@@ -78,6 +78,7 @@ def status():
         rows=[dict(r) for r in c.execute("SELECT title,origin,state,attempted,documents,details FROM discovered_topics WHERE attempted>0 ORDER BY attempted DESC LIMIT 20")]
     return {"enabled":enabled(),"configured":store.setting("discovery_enabled",True),"online":config.ONLINE,"running":LOCK.locked(),"counts":counts,"interval_seconds":config.INTERVAL,"recent":rows,"last":store.setting("discovery_last",{})}
 def configure(on):
+    if on and not config.BACKGROUND_RESEARCH:raise ValueError("Set AETHER_BACKGROUND_RESEARCH=1 in server configuration first.")
     if on and not config.ONLINE:raise ValueError("Enable internet access in server configuration first.")
     store.set_setting("discovery_enabled",bool(on))
     return status()

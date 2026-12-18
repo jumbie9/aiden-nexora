@@ -1,4 +1,8 @@
-# Aiden Aether 3.0 — The Machine
+# Aiden Aether 4.2 — Cloud and Portable Edition
+
+**Testing on Render first? Follow CLOUD_STAGE_SETUP.md. The same source also runs natively at home.**
+
+**Start with START_HERE.md and the START_WINDOWS.bat / START_MAC.command / START_LINUX.sh launchers.** This is the 4.2 native setup; Ollama and Render instructions below describe optional legacy paths.
 An original, local-first Python personal intelligence system. Inspired by the idea of a fictional autonomous research assistant, not a recreation of Person of Interest or its proprietary assets.
 
 ## Autonomous learning and code evolution
@@ -16,7 +20,7 @@ Read COMPLETE_INSTALLATION_GUIDE.md for a complete step-by-step Windows installa
 1. Extract this ZIP into a normal folder on your HP OMEN laptop, e.g. C:\AidenAether.
 2. Read SETUP_WINDOWS.md. Install the free software prerequisites, then double-click install.bat. The core web app is Python (FastAPI); the browser uses HTML/CSS/JavaScript.
 3. Double-click start.bat. Open http://127.0.0.1:8000 and use username admin and the printed password.
-4. Ask a question. Enter sends; Shift+Enter inserts a line. Public research runs alongside the saved library by default; pause it from Admin Lab for private questions. Replies are spoken automatically; use Test voice or Replay last reply if your browser blocks audio.
+4. Ask a question. Enter sends; Shift+Enter inserts a line. Normal chat uses the AI model, memory and optionally relevant saved knowledge. Public research occurs only when explicitly requested; independent background learning is separate. Replies are spoken automatically; use Test voice or Replay last reply if your browser blocks audio.
 5. For GPU image generation, install the optional dependencies and use start_with_images.bat. For ranking-code experiments, prepare Docker separately.
 
 ## What this release actually implements
@@ -63,3 +67,18 @@ Independent public topic discovery, prioritization, research and persistent inve
 
 ## New in 3.0
 Weather provider failover and diagnostics. US Census lookup and NOAA/NWS hourly/daily forecasts are backup pathways. See WEATHER_FAILOVER_FIX.md.
+
+## New in 3.1
+Natural conversation, explicit web-lookup routing, tone-aware reply guidance, continuity and critical-reasoning guidance. See CONVERSATION_MODE_GUIDE.md.
+
+## New in 3.2
+Typo-tolerant intent routing, fuzzy location matching with clarification, and speech-synchronized progressive chat text. See SPEECH_AND_TYPO_GUIDE.md.
+
+## New in 3.3
+Cloud image generation is an opt-in alternative to the local CUDA worker. See CLOUD_IMAGE_SETUP.md for Render configuration, provider charges and verification limits. All previous conversation, weather, learning and local image controls are retained.
+
+## New in 3.4
+Start with HOME_SERVER_SETUP.md for complete Windows self-hosting. The chat header contains only Chat and Admin Lab; the other tools are available inside the admin tool navigation. The authenticated /gallery site supports personal uploads and browsing all stored images, plus download links. The local launcher start_home.bat uses Ollama and the local image worker, not paid cloud inference. This is personal self-hosting rather than a general-purpose multi-user cloud PaaS.
+
+## New in 4.2
+Portable-drive process locks, model integrity manifests and diagnostics, verified non-destructive backup/restore, optional alternate local port and improved Windows error reporting. See START_HERE.md.

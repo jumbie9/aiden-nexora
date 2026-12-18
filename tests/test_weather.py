@@ -26,7 +26,7 @@ class WeatherTests(unittest.TestCase):
     def test_ambiguity(self):
         other={**GEO["results"][0],"admin1":"California"}
         with patch.object(weather,"get",return_value={"results":[GEO["results"][0],other]}):
-            with self.assertRaisesRegex(weather.WeatherError,"Which location"):weather.locate("Concord")
+            with self.assertRaisesRegex(weather.WeatherError,"Did you mean"):weather.locate("Concord")
     def test_missing_data(self):
         with patch.object(weather,"get",return_value=[{}]*9):
             with self.assertRaisesRegex(weather.WeatherError,"unavailable"):weather.forecast(PLACE)

@@ -5,7 +5,7 @@ const elements=new Map(), spoken=[], bubbles=[], messages=[];
 function $(id){if(!elements.has(id))elements.set(id,{value:'',disabled:false,textContent:'',focus(){},classList:{add(){},remove(){}}});return elements.get(id)}
 let providerFailure=false;
 const synth={getVoices:()=>[],cancel(){},resume(){},addEventListener(){},speak(u){spoken.push(u.text);u.onstart?.();u.onend?.()}};
-const sandbox={$,window:{speechSynthesis:synth,SpeechSynthesisUtterance:function(){}},SpeechSynthesisUtterance:function(text){this.text=text},document:{documentElement:{lang:'en'}},busy:false,state:{provider:'openrouter'},setInterval,clearInterval,notice(s){messages.push(s)},bubble(...args){bubbles.push(args)},api:async()=>{if(providerFailure)throw Error('OpenRouter is rate limited.');return {answer:'Hello! How can I help?',sources:[],research_errors:[]}}};
+const sandbox={$,window:{speechSynthesis:synth,SpeechSynthesisUtterance:function(){}},SpeechSynthesisUtterance:function(text){this.text=text},document:{documentElement:{lang:'en'}},busy:false,state:{provider:'openrouter'},setInterval,clearInterval,setTimeout,clearTimeout,notice(s){messages.push(s)},bubble(...args){bubbles.push(args)},api:async()=>{if(providerFailure)throw Error('OpenRouter is rate limited.');return {answer:'Hello! How can I help?',sources:[],research_errors:[]}}};
 vm.createContext(sandbox);vm.runInContext(source,sandbox);
 (async()=>{
   $('question').value='hello';await sandbox.send();

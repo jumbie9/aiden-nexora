@@ -12,7 +12,7 @@ DURATION=30*60
 LOCK=threading.RLock()
 _until=0.0
 def available(host):
-    if os.getenv("NEXORA_CREATIVE_STUDIO")!="1" or os.getenv("HOST","127.0.0.1") not in ("127.0.0.1","::1","localhost"): return False
+    if config.CLOUD or os.getenv("NEXORA_CREATIVE_STUDIO")!="1" or os.getenv("HOST","127.0.0.1") not in ("127.0.0.1","::1","localhost"): return False
     try: return ipaddress.ip_address(host).is_loopback
     except ValueError: return False
 def status(host):
