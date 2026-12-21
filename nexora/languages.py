@@ -369,6 +369,25 @@ def learning_request(q):
     else:answer+="I'll study it alongside other languages as resources allow. "
     return answer+"I'll report actual reference retrieval separately; queuing a language does not mean I can speak it yet."
 
+def study_report(q):
+    """Local, dated report on a specific catalog language, not model inference."""
+    m=re.fullmatch(r"(?:show (?:my |your )?language study notes (?:on|about)|what have you learned about|show language study progress (?:on|for)) (.{1,140})",normalized(q))
+    if not m:return None
+    rows=resolve_target(m[1])
+    if len(rows)!=1:return None
+    r=rows[0]
+    label="Guyanese Creole (Creolese / Guyanese patwa, ISO 639-3: gyn)" if r["id"]=="gyn" else r["name"]
+    parts=[f"My recorded study of {label}: {r['state']}; {r['attempts']} reference retrieval attempt(s)."]
+    sources=[]
+    if r["excerpt"] and r["url"]:
+        parts.append(f"Saved reference excerpt ({r['updated']}): "+r["excerpt"][:900])
+        sources=[{"id":1,"title":r["name"],"url":r["url"],"publisher":"Wikipedia","excerpt":r["excerpt"][:900],"origin":"saved language reference"}]
+    else:parts.append("I have not retrieved a matching reference yet.")
+    if r["detail"]:parts.append(r["detail"]+".")
+    if r["next_due"]>time.time():parts.append("Next scheduled study no earlier than "+time.strftime("%Y-%m-%d %H:%M UTC",time.gmtime(r["next_due"]))+".")
+    parts.append("This reports stored evidence, not fluency. No new web lookup or model inference was used.")
+    return "\n\n".join(parts),sources,"language_learning"
+
 def skill_question(q):
     s=normalized(q)
     return bool(re.fullmatch(r"(?:what|which|how many) (?:human |spoken |natural |computer |coding |programming )?languages? (?:do|can|have) you (?:know|speak|learned|understand|use|code in|program in|write|write code in)(?: already)?",s) or re.fullmatch(r"(?:do you know|can you speak|can you understand) (?:any |all |other )?(?:human |spoken |computer |programming )?languages",s) or s in {"show language learning progress","language learning status","show your languages","list your languages","are you learning languages","are you on auto learning","is auto learning on","is autolearning on","are you learning on your own"})

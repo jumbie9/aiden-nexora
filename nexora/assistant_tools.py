@@ -22,13 +22,17 @@ def describe():
       +("Dedicated language study is active. " if s["language_learning_active"] else "Dedicated language study is paused or disabled. ")
       +("I independently choose public subjects and index evidence when discovery is active. " if s["independent_learning_active"] else "Independent learning is currently inactive. ")
       +("My automatic ranking-code improvement is enabled: I can generate, test, deploy and roll back a restricted arithmetic function. " if s["self_improvement_enabled"] else "Automatic ranking-code improvement is currently off; enable it in Admin Lab if available. ")
-      +"I learn by retaining public evidence and using weak retrieval-training signals and feedback; background indexing does not retrain model weights. A separately enabled local adapter trainer can update small additional neural-network weights only after fixed regression tests; it cannot train hosted OpenRouter model weights. I cannot modify my core program, run arbitrary programs or access private accounts. I can be wrong, and I simulate an empathetic conversational style rather than experience consciousness or feelings.")
+      +"Explicitly requested public subjects have a persistent study notebook with dated sources and scheduled reviews. Ask me to learn about a public topic or show my study topics. I learn by retaining public evidence and using weak retrieval-training signals and feedback; background indexing does not retrain model weights. A separately enabled local adapter trainer can update small additional neural-network weights only after fixed regression tests; it cannot train hosted OpenRouter model weights. I cannot modify my core program, run arbitrary programs or access private accounts. I can be wrong, and I simulate an empathetic conversational style rather than experience consciousness or feelings.")
 
 def handle(q,allow_web=True):
     t=q.strip();norm=t.rstrip("?! .").lower()
-    from . import languages,metacognition
+    from . import languages,metacognition,study
     requested=languages.learning_request(t)
     if requested is not None:return requested,[],"language_learning"
+    language_report=languages.study_report(t)
+    if language_report is not None:return language_report
+    directed=study.handle(t,allow_web=allow_web)
+    if directed is not None:return directed
     section=metacognition.question_section(t)
     if section=="learning":
         answer,sources=metacognition.learning_report()

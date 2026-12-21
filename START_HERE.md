@@ -1,6 +1,6 @@
-# Aiden Aether 4.17 — Cloud and Portable Edition
+# Aiden Aether 4.18 — Cloud and Portable Edition
 
-**New in 4.17: Explicit chat-based language study priorities, including Guyanese Creole (Creolese / Guyanese patwa). Priorities work without the chat model. See REQUESTED_LEARNING_4.17.md. The 4.16 website studio, parallel learning and metacognitive features are retained.**
+**New in 4.18: Directed public-topic learning notebooks, source expansion, scheduled review, and local source-backed study reports for public subjects and languages. The previous language priorities, website studio, parallel learning, and metacognitive features are retained. See DIRECTED_STUDY_4.18.md.**
 
 **Previous update 4.13: Skill-level language assessments, balanced coverage and adaptive review, with optional local-only FLORES+ evaluation import. Read LANGUAGE_COMPETENCY_4.13.md.**
 
@@ -194,3 +194,5 @@ Official references:
 - https://github.com/abetlen/llama-cpp-python
 
 **4.17 requested-language study:** See [REQUESTED_LEARNING_4.17.md](REQUESTED_LEARNING_4.17.md) for chat-based priorities, Guyanese Creole recognition, and testing.
+
+**4.18 directed public-topic study:** See [DIRECTED_STUDY_4.18.md](DIRECTED_STUDY_4.18.md) for the study notebook, review scheduling and provider-independent reports.

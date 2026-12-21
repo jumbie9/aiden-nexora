@@ -47,3 +47,19 @@ web disabled; exact prompt and local requested-target report HTTP 200,
 authenticated status retained across process restart, default batch size 8.
 NOT VERIFIED: actual Render/Docker deployment, real browser rendering,
 live public retrieval or provider availability, language proficiency.
+
+Aiden Aether 4.18 — directed public-topic study:
+PASS: 211 Python automated tests (202 previous + nine directed-study tests).
+PASS: 11 simulated JavaScript tests, Python compilation and JS static syntax.
+PASS: explicit offline provider-independent topic enrollment and local status,
+private input rejection, duplicate requests, separate language priorities,
+overview and source expansion with date-bearing evidence, directed/automatic
+discovery alternation, bounded source collection and retrieval relevance,
+saved evidence reuse without new web calls, retry/cooldown preservation,
+discarded paused/removed in-flight results, no-source report, source-backed
+Guyanese Creole study report without inference.
+PASS: real localhost cloud-profile Uvicorn 4.18 without provider key or web;
+authenticated topic and language commands, study reports, persistent queue
+after restart, database export and previous eight-target language batch.
+NOT VERIFIED: live Render/Docker deployment, real browser rendering, public
+source or OpenRouter availability, live learning rate or language proficiency.

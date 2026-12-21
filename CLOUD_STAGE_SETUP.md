@@ -1,8 +1,8 @@
-# Aiden Aether 4.17 — cloud testing now, self-hosting later
+# Aiden Aether 4.18 — cloud testing now, self-hosting later
 
 This release has one Python source tree and two deployment profiles. Render provides a temporary browser-accessible test server; OpenRouter performs chat inference remotely. The home launchers use local model weights and native inference without requiring Ollama or OpenRouter. Local models, runtime packages and GPU drivers are not included in this ZIP; the native installer downloads supported packages and model weights on first use. OS-specific native binaries cannot be identical on Windows, Mac and Linux.
 
-Existing Aiden deployment: follow REQUESTED_LEARNING_4.17.md; preserve working image settings. If upgrading from before 4.16, include the earlier website studio and startup/parallel-learning changes too.
+Existing Aiden deployment: follow DIRECTED_STUDY_4.18.md; preserve working image settings. If upgrading from before 4.16, include the earlier website studio and startup/parallel-learning changes too.
 
 ## 1. Keep your current test data
 Before changing GitHub, open your current Render site, sign in as admin and download the database backup from Admin Lab. Download images separately if needed. Save these files privately. Do not commit passwords, API keys, backups, data directories, your son's photo or the PRIVATE_AVATAR_DO_NOT_UPLOAD folder.
@@ -29,7 +29,7 @@ Open Dashboard > existing Aiden service > Environment. Keep the existing OpenRou
 | AETHER_IMAGE_OFFLINE | 0 |
 | AETHER_STORAGE_MODE | ephemeral |
 
-AETHER_ variables override equivalent NEXORA_ legacy variables. Remove conflicting old settings when possible. Do not set PORT yourself unless needed; Render supplies the port. Set runtime Docker, repository branch main (or your branch), root directory blank for source at root, health check path /healthz. Save and manually deploy the latest commit. If cache causes a mismatch use Clear build cache & deploy. Docker installer includes Pillow. Wait for the service to report Live. Visit https://YOUR-SERVICE.onrender.com/healthz; expected status ok, version 4.17, profile cloud. This verifies server startup only, not remote inference.
+AETHER_ variables override equivalent NEXORA_ legacy variables. Remove conflicting old settings when possible. Do not set PORT yourself unless needed; Render supplies the port. Set runtime Docker, repository branch main (or your branch), root directory blank for source at root, health check path /healthz. Save and manually deploy the latest commit. If cache causes a mismatch use Clear build cache & deploy. Docker installer includes Pillow. Wait for the service to report Live. Visit https://YOUR-SERVICE.onrender.com/healthz; expected status ok, version 4.18, profile cloud. This verifies server startup only, not remote inference.
 
 For a new service instead, choose Web Service with Docker or optionally use render.yaml as a Blueprint (creates a separate test service). The blueprint requests the free plan; no disk or paid service is requested. Enter secrets in Render, never GitHub.
 
@@ -62,3 +62,5 @@ Restore into a new directory (not existing data). Copy verified contents into a 
 The portable drive carries source, weights and data; first use on another OS may require a separate native environment and packages. NVIDIA GPU drivers, Apple Metal support and host permissions depend on the computer. Home public access requires additional authentication, HTTPS and networking configuration; keep loopback by default.
 
 **4.17 requested-language study:** See [REQUESTED_LEARNING_4.17.md](REQUESTED_LEARNING_4.17.md) for chat-based priorities, Guyanese Creole recognition, and testing.
+
+**4.18 directed public-topic study:** See [DIRECTED_STUDY_4.18.md](DIRECTED_STUDY_4.18.md) for the study notebook, review scheduling and provider-independent reports.

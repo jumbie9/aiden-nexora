@@ -290,11 +290,14 @@ def learning_report():
                 documents.append({"url": lesson["url"], "title": lesson["name"] + " (language reference)",
                                   "body": lesson["excerpt"], "publisher": "Wikipedia"})
     assessment = proficiency.status()
-    from . import autonomy
+    from . import autonomy, study
+    directed = study.status()
     ranking = autonomy.status()
     parts = ["Here is what I have recorded from independent study so far.",
              f"Public-topic discovery is {'active' if discovery.enabled() else 'paused or disabled'}; "
              f"language study is {'active' if languages.enabled() else 'paused or disabled'}."]
+    if directed["total"]:
+        parts.append(f"Directed public study: {directed['total']} requested subjects with {directed['evidence_records']} saved source records. Ask to show my study topics or show study notes on a topic.")
     if topics:
         listed = "; ".join(f"{t['title']} ({t['documents']} sources recorded)" for t in topics)
         parts.append(f"I have indexed evidence for {total_topics:,} public subjects. Recent subjects: {listed}.")

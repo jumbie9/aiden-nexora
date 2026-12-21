@@ -1,7 +1,7 @@
 """Self-directed public-topic discovery. Topic titles are data, not instructions."""
 import json,re,time,threading
 from urllib.parse import quote
-from . import config,store,research,crawler,cognition
+from . import config,store,research,crawler,cognition,study
 
 LOCK=threading.Lock()
 API="https://en.wikipedia.org/w/api.php"
@@ -78,7 +78,7 @@ def status():
     with store.connect() as c:
         counts={r[0]:r[1] for r in c.execute("SELECT state,COUNT(*) FROM discovered_topics GROUP BY state")}
         rows=[dict(r) for r in c.execute("SELECT title,origin,state,attempted,documents,details FROM discovered_topics WHERE attempted>0 ORDER BY attempted DESC LIMIT 20")]
-    return {"enabled":enabled(),"configured":store.setting("discovery_enabled",True),"online":config.ONLINE,"background_configured":config.BACKGROUND_RESEARCH,"running":LOCK.locked(),"counts":counts,"interval_seconds":config.INTERVAL,"recent":rows,"last":store.setting("discovery_last",{})}
+    return {"directed_study":study.status(),"enabled":enabled(),"configured":store.setting("discovery_enabled",True),"online":config.ONLINE,"background_configured":config.BACKGROUND_RESEARCH,"running":LOCK.locked(),"counts":counts,"interval_seconds":config.INTERVAL,"recent":rows,"last":store.setting("discovery_last",{})}
 def configure(on):
     if on and not config.BACKGROUND_RESEARCH:raise ValueError("Set AETHER_BACKGROUND_RESEARCH=1 in server configuration first.")
     if on and not config.ONLINE:raise ValueError("Enable internet access in server configuration first.")
@@ -89,6 +89,15 @@ def cycle():
     if not LOCK.acquire(blocking=False):return {"status":"busy"}
     row=None;forecast=None
     try:
+        # Share the existing discovery worker rather than opening an unbounded
+        # extra network lane. Alternate directed study with independent discovery.
+        directed=study.due()
+        if directed and not store.setting("discovery_last_directed",False):
+            store.set_setting("discovery_last_directed",True)
+            result=study.run_due(directed)
+            if "topic" in result:store.set_setting("discovery_last",result)
+            return result
+        store.set_setting("discovery_last_directed",False)
         # Discover more public subjects when the queue is low; keep the learning branch diverse.
         if count_state("queued")<16 or time.time()-store.setting("discovery_last_public_attempt",0)>=3600:
             store.set_setting("discovery_last_public_attempt",time.time())
