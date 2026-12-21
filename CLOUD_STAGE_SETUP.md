@@ -1,4 +1,4 @@
-# Aiden Aether 4.3 — cloud testing now, self-hosting later
+# Aiden Aether 4.5 — cloud testing now, self-hosting later
 
 This release has one Python source tree and two deployment profiles. Render provides a temporary browser-accessible test server; OpenRouter performs chat inference remotely. The home launchers use local model weights and native inference without requiring Ollama or OpenRouter. Local models, runtime packages and GPU drivers are not included in this ZIP; the native installer downloads supported packages and model weights on first use. OS-specific native binaries cannot be identical on Windows, Mac and Linux.
 
@@ -27,7 +27,7 @@ Open Dashboard > existing Aiden service > Environment. Keep the existing OpenRou
 | AETHER_IMAGE_OFFLINE | 0 |
 | AETHER_STORAGE_MODE | ephemeral |
 
-AETHER_ variables override equivalent NEXORA_ legacy variables. Remove conflicting old settings when possible. Do not set PORT yourself unless needed; Render supplies the port. Set runtime Docker, repository branch main (or your branch), root directory blank for source at root, health check path /healthz. Save and manually deploy the latest commit. If cache causes a mismatch use Clear build cache & deploy. Docker installer includes Pillow. Wait for the service to report Live. Visit https://YOUR-SERVICE.onrender.com/healthz; expected status ok, version 4.3, profile cloud. This verifies server startup only, not remote inference.
+AETHER_ variables override equivalent NEXORA_ legacy variables. Remove conflicting old settings when possible. Do not set PORT yourself unless needed; Render supplies the port. Set runtime Docker, repository branch main (or your branch), root directory blank for source at root, health check path /healthz. Save and manually deploy the latest commit. If cache causes a mismatch use Clear build cache & deploy. Docker installer includes Pillow. Wait for the service to report Live. Visit https://YOUR-SERVICE.onrender.com/healthz; expected status ok, version 4.5, profile cloud. This verifies server startup only, not remote inference.
 
 For a new service instead, choose Web Service with Docker or optionally use render.yaml as a Blueprint (creates a separate test service). The blueprint requests the free plan; no disk or paid service is requested. Enter secrets in Render, never GitHub.
 

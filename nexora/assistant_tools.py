@@ -1,10 +1,11 @@
 """Deterministic tool routing. Only explicit user requests trigger tools."""
 import re
 from datetime import datetime,timezone
-from . import config,store,conversation,personal_memory,live_tools,calculator
+from . import config,store,conversation,personal_memory,live_tools,calculator,cognition,preferences
 
 def status():
-    return {"profile":config.PROFILE,"provider":config.PROVIDER,"model":config.MODEL,"web_available":live_tools.allowed(),"storage":config.STORAGE_MODE,"memory":"SQLite explicit notes and conversation recall","memory_count":len(personal_memory.rows()),"calculator":"bounded exact arithmetic and numeric Python subset","headlines":live_tools.allowed(),"general_search_configured":live_tools.allowed() and live_tools.web_search_configured(),"stock_quotes_configured":live_tools.allowed() and live_tools.quote_configured(),"background_research_configured":config.BACKGROUND_RESEARCH,"code_testing":"local ranking sandbox only; cloud cannot run arbitrary Python","external_api":"fixed read-only adapters; no arbitrary API or account actions"}
+    from . import autonomy,discovery
+    return {"profile":config.PROFILE,"provider":config.PROVIDER,"model":config.MODEL,"web_available":live_tools.allowed(),"storage":config.STORAGE_MODE,"memory":"SQLite explicit notes and conversation recall","memory_count":len(personal_memory.rows()),"calculator":"bounded exact arithmetic and numeric Python subset","headlines":live_tools.allowed(),"general_search_configured":live_tools.allowed() and live_tools.web_search_configured(),"stock_quotes_configured":live_tools.allowed() and live_tools.quote_configured(),"background_research_configured":config.BACKGROUND_RESEARCH,"code_testing":"restricted ranking interpreter or local Docker; no arbitrary Python","self_improvement_enabled":autonomy.enabled(),"self_improvement_available":autonomy.available(),"independent_learning_active":discovery.enabled(),"external_api":"fixed read-only adapters; no arbitrary API or account actions"}
 
 def describe():
     s=status()
@@ -16,11 +17,19 @@ def describe():
       +"I can calculate exact arithmetic, run a restricted numeric Python program and call configured read-only data APIs. "
       +("Stock quotes are configured but provider availability is not guaranteed; results are dated, not necessarily real-time. " if s["stock_quotes_configured"] else "Stock quotes need an optional Alpha Vantage API key and enabled web access. ")
       +("Background discovery is permitted by this configuration. " if s["background_research_configured"] else "Background discovery is disabled by this deployment profile. ")
-      +"Code changes are limited to controlled local ranking tests and rollback; I cannot execute arbitrary programs or access private accounts. I can be wrong, and I simulate an empathetic conversational style rather than experience consciousness or feelings.")
+      +("I monitor my operational state and maintain evidence-retrieval forecasts in an experimental shared workspace. " if cognition.enabled() else "The experimental operational workspace is paused. ")
+      +("I independently choose public subjects and index evidence when discovery is active. " if s["independent_learning_active"] else "Independent learning is currently inactive. ")
+      +("My automatic ranking-code improvement is enabled: I can generate, test, deploy and roll back a restricted arithmetic function. " if s["self_improvement_enabled"] else "Automatic ranking-code improvement is currently off; enable it in Admin Lab if available. ")
+      +"I learn by retaining public evidence and using weak retrieval-training signals and feedback; this does not retrain my language model weights. I cannot modify my core program, run arbitrary programs or access private accounts. I can be wrong, and I simulate an empathetic conversational style rather than experience consciousness or feelings.")
 
 def handle(q,allow_web=True):
     t=q.strip();norm=t.rstrip("?! .").lower()
-    if re.fullmatch(r"(?:(?:tell me|describe|explain) (?:about )?)?(?:what (?:are|is) )?(?:your |aiden(?:'s)? )?(?:limitations|capabilities|abilities)(?: and limitations)?",norm) or norm in {"what can you do","what can't you do","what can you not do","what are your current limitations","what tools do you have","do you have live web access","can you access the internet","can you browse the web","do you have persistent memory","can you run code","can you call apis"}:
+    if norm in {"what have you learned","what did you learn","show your learning progress","show your improvement progress","show self improvement","show self-improvement"}:
+        from . import autonomy,discovery
+        d=discovery.status();a=autonomy.status();last=d["last"];cycle=a["last"]
+        return ("Independent learning: "+("active" if d["enabled"] else "paused or disabled")+". Indexed "+str(d["counts"].get("learned",0))+" researched subjects. Last topic: "+str(last.get("topic","none"))+". Automatic ranking improvement: "+("active" if a["enabled"] else "off")+". Last update: "+str(cycle.get("status","none"))+". "+str(cycle.get("detail",""))+" Active revision "+a["active_hash"][:12]+". Library training/validation pairs: "+str(a["library_training_pairs"])+"/"+str(a["library_validation_pairs"])+". These are retrieval signals, not language-model retraining."),[],"learning"
+    if norm in {"show your workspace","what are you working on","what are you thinking","what is your current focus","show your research goals","show cognitive status"}:return cognition.describe(),[],"workspace"
+    if re.fullmatch(r"(?:(?:tell me|describe|explain) (?:about )?)?(?:what (?:are|is) )?(?:your |aiden(?:'s)? )?(?:limitations|capabilities|abilities)(?: and limitations)?",norm) or norm in {"what can you do","what can't you do","what can you not do","what are your current limitations","what tools do you have","do you have live web access","can you access the internet","can you browse the web","do you have persistent memory","can you run code","can you call apis","can you rewrite yourself","can you rewrite your own code","can you learn on your own","can you train yourself","can you train on your own","can you improve yourself"}:
         return describe(),[], "capabilities"
     m=re.fullmatch(r"remember(?: that)? (?:my )?([^\n:=]{1,60}?)\s+(?:is|are)\s+(.{1,500})",t.rstrip(".!?"),re.I)
     if not m:m=re.fullmatch(r"remember\s+([^:=]{1,60})\s*[:=]\s*(.{1,500})",t,re.I)
@@ -56,10 +65,18 @@ def handle(q,allow_web=True):
             answer="Latest headlines from BBC News (publication times supplied by the feed):\n"+"\n".join(f"{i+1}. {x['title']} — {x['published']}" for i,x in enumerate(items))
             return answer,[{"id":i+1,**x} for i,x in enumerate(items)],"news"
         except live_tools.ToolError as e:return str(e),[],"news"
-    m=re.fullmatch(r"(?:(?:what(?:'s| is)|show me|check|give me) (?:the )?)?(?:(?:current|latest|live) )?(?:stock price|stock quote|quote|price)(?: for| of)?\s+\$?([a-zA-Z][a-zA-Z0-9.-]{0,11})",t.rstrip("?! ."),re.I)
+    m=re.fullmatch(r"(?:(?:what(?:'s| is)|show me|check|give me) (?:the )?)?(?:(?:current|latest|live|real[- ]time) )?(?:stock price|stock quote|quote|price)(?: for| of)?\s+\$?([a-zA-Z][a-zA-Z0-9.-]{0,11})",t.rstrip("?! ."),re.I)
+    if not m:
+        m=re.fullmatch(r"(?:(?:what(?:'s| is)|show me|check|give me) (?:the )?)?(?:(?:current|latest|live|real[- ]time) )?(?:stock price|stock quote|quote|price)(?: for| of)?\s+\$?([a-zA-Z][a-zA-Z0-9.-]{0,11}) (?:right now|today)",norm,re.I)
+    if not m:
+        m=re.fullmatch(r"\$?([a-zA-Z][a-zA-Z0-9.-]{0,11}) (?:stock price|stock quote|share price)(?: (?:right now|today|live|real[- ]time))?",norm,re.I)
     if m:
+        if re.search(r"\b(?:live|real[- ]time|right now)\b",norm) and preferences.get()["quote_feed"]!="realtime":
+            return "You requested a real-time quote. Select Real-time US feed in Settings → Live information and confirm your Alpha Vantage entitlement. No daily or delayed price was substituted.",[],"quote"
         try:
             x=live_tools.quote(m[1].upper())
-            return f"{x['symbol']} last available reported quote: {x['price']} as of {x['date']}. Alpha Vantage GLOBAL_QUOTE; currency depends on listing. This is not guaranteed real-time.",[{"id":1,"title":"Alpha Vantage quote documentation","url":"https://www.alphavantage.co/documentation/","publisher":"Alpha Vantage","origin":"provider reference"}],"quote"
+            feed=x.get("requested_feed","latest")
+            label={"latest":"Last available daily quote","delayed":"15-minute delayed feed requested","realtime":"Real-time US feed requested"}[feed]
+            return f"{x['symbol']} — {label}: {x['price']} as of trading date {x['date']}. Retrieved {x.get('retrieved_at','time unavailable')}. Alpha Vantage GLOBAL_QUOTE; currency depends on listing. Provider supplies the trading date, not an exact trade timestamp. This is not guaranteed real-time.",[{"id":1,"title":"Alpha Vantage quote documentation","url":"https://www.alphavantage.co/documentation/","publisher":"Alpha Vantage","origin":"provider reference"}],"quote"
         except live_tools.ToolError as e:return str(e),[],"quote"
     return None

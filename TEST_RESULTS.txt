@@ -1,7 +1,6 @@
-Aiden Aether 4.3 — Connected tools release
-PASS: 107 Python tests (99 inherited + 8 new assistant-tools tests), including capability status without inference, exact arithmetic and rejected unsafe syntax, memory across client restarts, note removal, external-key omission from outputs, mocked RSS and dated quote responses, optional web search routing, privacy and offline handling.
-PASS: 3 JavaScript scripts (speech timing, voice controls and weather map).
-PASS: Real Linux HTTP server in cloud profile: health 4.3, protected status, explicit memory save/recall, deterministic capability reply, exact calculation and numeric Python, no-network error reporting, valid backup ZIP.
-PASS: Python compilation.
-UNVERIFIED LIVE: Render build/deployment; BBC RSS live connectivity; Alpha Vantage key/plan/quote results; Brave search key/charges; live model inference, weather and image generation in this release; physical voice playback; native GPU and Windows/macOS installation. Provider integrations were tested with mocked responses, not actual paid requests.
-No neural-weight training, genuine consciousness, unrestricted external actions or general arbitrary Python runtime have been added.
+Aiden Aether 4.6 — independent learning and ranking-code improvement
+PASS: 130 Python tests (123 prior + 7 new). New tests cover real restricted cloud-mode code rewrite and rollback with no Docker or model calls, interpreter rejection of executable syntax and invalid/unbounded arithmetic, opt-in configuration, mock model candidate handling, library-derived examples, progress reporting, export of active/previous code, authenticated rollback and rejection of a failed candidate.
+PASS: Three simulated frontend test scripts (voice, speech reveal, weather map); node syntax checks of all frontend scripts; compileall.
+PASS: Actual local HTTP Linux cloud-profile smoke: server health 4.6, authenticated enable/start, actual generated ranking source installed and reported, export includes ranking.py, rollback restores and pauses.
+NOT VERIFIED: actual Render deployment, live external API or model calls, sustained discovery on a real public network, new UI browser rendering, real Docker isolation, physical GPU/voice, Windows/macOS installation. Existing local Docker tests mock the Docker runner.
+Learning accumulates indexed evidence and retrieval signals, not verified facts or LLM weight training. Automatic changes restricted to arithmetic ranking source; no arbitrary programs or edits of core files.

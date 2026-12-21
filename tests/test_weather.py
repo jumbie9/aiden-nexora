@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import patch
 from test_nexora import app,TestClient,AUTH,HEAD
-from nexora import weather,engine
+from nexora import weather,engine,preferences
 PLACE={"name":"Concord, North Carolina, United States","lat":35.40875,"lon":-80.57951,"country_code":"US","timezone":"America/New_York"}
 GEO={"results":[{"name":"Concord","admin1":"North Carolina","country":"United States","country_code":"US","latitude":35.40875,"longitude":-80.57951,"timezone":"America/New_York"}]}
 RAW={"current":{"time":"2026-12-16T15:00","interval":900,"temperature_2m":52.2,"apparent_temperature":49.1,"relative_humidity_2m":62,"precipitation":0.01,"wind_speed_10m":8.5,"wind_direction_10m":170,"weather_code":3},"daily":{"time":["2026-12-16","2026-12-17"],"temperature_2m_max":[55,60],"temperature_2m_min":[38,42],"weather_code":[3,61],"precipitation_probability_max":[10,70]}}
@@ -15,7 +15,7 @@ class WeatherTests(unittest.TestCase):
         self.assertEqual(weather.intent("what's the weather?"),"")
         self.assertEqual(weather.intent("weather near me"),"")
     def test_geo_and_regional_forecast(self):
-        with patch.object(weather.config,"ONLINE",True),patch.object(weather,"get",side_effect=[GEO,[RAW]*9]) as get:
+        with patch.object(preferences,"get",return_value={"refresh_weather":False}),patch.object(weather.config,"ONLINE",True),patch.object(weather,"get",side_effect=[GEO,[RAW]*9]) as get:
             r=weather.report("Concord, NC")
             self.assertEqual(r["location"],PLACE)
             self.assertEqual(len(r["points"]),9);self.assertEqual(r["current"]["temperature"],52.2)

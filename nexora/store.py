@@ -42,6 +42,8 @@ def init():
         CREATE TABLE IF NOT EXISTS activity(id INTEGER PRIMARY KEY, at TEXT, event TEXT, details TEXT);
         CREATE TABLE IF NOT EXISTS source_feedback(chat_id INTEGER, source_id INTEGER, matches INTEGER, length INTEGER, useful INTEGER, at TEXT, PRIMARY KEY(chat_id, source_id));
         """)
+    from . import cognition
+    cognition.init()
 def setting(key, default):
     with connect() as c:
         r=c.execute("SELECT value FROM settings WHERE key=?", (key,)).fetchone()

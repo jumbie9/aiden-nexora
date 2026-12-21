@@ -5,7 +5,7 @@ from fastapi import HTTPException
 from fastapi.responses import FileResponse
 from starlette.background import BackgroundTask
 from portable_ops import create_backup
-from . import config,store,gallery,image_studio
+from . import config,store,gallery,image_studio,evolution,tuning
 LOCK=threading.Lock()
 MAX_BYTES=256*1024*1024
 MAX_FILES=2048
@@ -21,7 +21,7 @@ def export_response():
     try:
         root=Path(tempfile.mkdtemp(prefix="aiden-export-"))
         stage=root/"data";stage.mkdir()
-        with image_studio.LOCK, gallery.LOCK:
+        with image_studio.LOCK, gallery.LOCK, evolution.LOCK:
             if any(j["status"]=="running" for j in image_studio.JOBS.values()):
                 raise HTTPException(409,"Wait for image generation to finish before exporting.")
             files=[p for image in gallery.files() for p in (image,image.with_suffix(".json")) if p.is_file() and not p.is_symlink()]
@@ -30,6 +30,11 @@ def export_response():
             if shutil.disk_usage(root).free<MAX_BYTES*3:
                 raise HTTPException(507,"Not enough temporary disk space for a safe export.")
             store.backup(str(stage/"nexora.sqlite3"))
+            # Preserve the exact active and previous ranking revisions with the database.
+            for p in (tuning.ACTIVE,evolution.BACK):
+                if p.is_file() and not p.is_symlink():
+                    src=p.read_text(encoding="utf-8");tuning.validate(src)
+                    (stage/p.name).write_text(src,encoding="utf-8")
             (stage/"images").mkdir()
             for p in files:shutil.copyfile(p,stage/"images"/p.name)
         if sum(p.stat().st_size for p in stage.rglob("*") if p.is_file())>MAX_BYTES:

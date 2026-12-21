@@ -1,4 +1,4 @@
-# Aiden Aether 4.3 — Cloud and Portable Edition
+# Aiden Aether 4.6 — Cloud and Portable Edition
 
 **Testing on Render first? Follow CLOUD_STAGE_SETUP.md. The same source also runs natively at home.**
 
@@ -7,14 +7,18 @@ Extract this entire ZIP to a writable folder on your SSD, external SSD or USB dr
 
 Important distinction: this is portable source and data, not a universal executable binary. Windows, macOS and Linux use different native dependency formats and GPU drivers. The first time you run on a new host or from a changed drive location, the installer may build a new native Python dependency directory. It uses the host Python interpreter, not a VM. A compatible 64-bit host Python 3.11/3.12 and permission to run programs are prerequisites. There is no promise of compatibility with every computer, including old Intel Macs or restricted work machines. PyTorch/other native binary wheel availability determines exact supported configurations.
 
-## New in 4.3 — drive safety, diagnostics, verified backups
+## New in 4.6 — independent learning and code evolution
+
+See SELF_LEARNING_AND_EVOLUTION_4.6.md for the cloud and home activation steps.
+
+## Drive safety, diagnostics, verified backups
 
 ### Upgrade from 4.0 without losing your data
 1. Stop Aiden, finish active image/model jobs, and back up the old data directory.
 2. Extract this ZIP into a new folder on your external drive.
 3. Copy the old application's `data` directory to the new application folder. Do not copy the old `.runtimes` directory; native dependency environments are host/path-specific. If disk space is limited, after obtaining a separate verified backup you may move the data instead of making a second copy. Do not erase the old source/data until tests pass.
 4. Launch the correct START_ script. It may reinstall native dependencies; existing valid model weights are reused.
-5. Stop the old version before launching the new one. The new launcher and server coordinate advisory file locks to block double-launches and maintenance while a 4.3 session is active. This cannot protect against programs bypassing the launcher or an unplugged drive. Keep the drive connected until the server has fully stopped.
+5. Stop the old version before launching the new one. The new launcher and server coordinate advisory file locks to block double-launches and maintenance while a 4.6 session is active. This cannot protect against programs bypassing the launcher or an unplugged drive. Keep the drive connected until the server has fully stopped.
 
 ### Read-only model diagnostics (no dependency or model downloads)
 Run the following with Aiden stopped. Windows examples:
@@ -39,7 +43,7 @@ The restore checks archive entries, file lengths, paths and SHA-256 hashes. It r
 ### Other launch improvements
 - `--port 8080`: choose a different local port if 8000 is occupied (for this launch).
 - `--no-browser`: start the server without opening the browser automatically.
-- 4.3 Admin Lab shows the local model catalog and the status of downloaded chat models. Change the selected model through the same launcher with `--model qwen-0.5b` or `--model qwen-1.5b`, after stopping Aiden.
+- 4.6 Admin Lab shows the local model catalog and the status of downloaded chat models. Change the selected model through the same launcher with `--model qwen-0.5b` or `--model qwen-1.5b`, after stopping Aiden.
 - Use `--offline` on a prepared host; no model downloads or public research will run.
 - Windows launcher now propagates installer failures instead of masking them with the pause command.
 
@@ -52,9 +56,9 @@ The restore checks archive entries, file lengths, paths and SHA-256 hashes. It r
 
 ## Step 2: Extract and start the app
 Example locations:
-- Windows: E:\Aiden_Aether_4.3
-- Mac: /Volumes/AidenDrive/Aiden_Aether_4.3
-- Linux: your mounted drive/Aiden_Aether_4.3
+- Windows: E:\Aiden_Aether_4.6
+- Mac: /Volumes/AidenDrive/Aiden_Aether_4.6
+- Linux: your mounted drive/Aiden_Aether_4.6
 
 Double-click START_WINDOWS.bat on Windows.
 For macOS, open Terminal, cd to the application folder and run:
@@ -98,7 +102,7 @@ When ready, the launcher prints the admin password and starts the browser at htt
 5. Once the native packages and model weights are ready on a given host, run the launcher with `--offline` to disable internet research and cloud inference and avoid downloading models. No VM/container is created for inference.
 
 Portable directory structure:
-    Aiden_Aether_4.3/
+    Aiden_Aether_4.6/
         START_WINDOWS.bat
         START_MAC.command
         START_LINUX.sh

@@ -6,7 +6,7 @@ from fastapi import FastAPI, Depends, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from pydantic import BaseModel, Field
-from nexora import config, store, research, engine, evolution, scenario, image_studio, creative_studio, autonomy, crawler, lexicon, weather, discovery, cloud_image, gallery, native, assistant_tools, personal_memory
+from nexora import config, store, research, engine, evolution, scenario, image_studio, creative_studio, autonomy, crawler, lexicon, weather, discovery, cloud_image, gallery, native, assistant_tools, personal_memory, cognition, preferences
 stop=threading.Event()
 def worker():
     while not stop.is_set():
@@ -18,13 +18,14 @@ def worker():
 async def lifespan(app):
     lock=session_lock(config.ROOT/".aiden-server.lock") if os.getenv("NEXORA_PORTABLE_SESSION")=="1" else nullcontext()
     with lock:
-        store.init(); personal_memory.init(); crawler.init(); discovery.init(); stop.clear(); creative_studio.disable()
+        store.init(); personal_memory.init(); crawler.init(); discovery.init(); cognition.recover(); stop.clear(); creative_studio.disable()
         thread=threading.Thread(target=worker,daemon=True); thread.start()
         auto_thread=threading.Thread(target=autonomy.worker,args=(stop,),daemon=True); auto_thread.start()
         crawl_thread=threading.Thread(target=crawler.worker,args=(stop,),daemon=True); crawl_thread.start()
+        cognitive_thread=threading.Thread(target=cognition.worker,args=(stop,),daemon=True); cognitive_thread.start()
         try:yield
         finally:
-            stop.set(); thread.join(timeout=2); auto_thread.join(timeout=2); crawl_thread.join(timeout=2)
+            stop.set(); thread.join(timeout=2); auto_thread.join(timeout=2); crawl_thread.join(timeout=2); cognitive_thread.join(timeout=2)
 app=FastAPI(title="Aiden Aether "+config.VERSION,lifespan=lifespan,docs_url=None,redoc_url=None,openapi_url=None)
 basic=HTTPBasic()
 def auth(c:HTTPBasicCredentials=Depends(basic)):
@@ -48,7 +49,7 @@ def health(): return {"status":"ok","version":config.VERSION,"profile":config.PR
 def home(): return FileResponse(config.ROOT/"static/index.html")
 @app.get("/static/{name}",dependencies=[Depends(auth)])
 def static(name:str):
-    if name not in {"app.js","style.css","studio.js","creative_studio.js","autonomy.js","crawler_ui.js","weather_ui.js","discovery_ui.js","gallery.js","mic.js"}: raise HTTPException(404)
+    if name not in {"app.js","style.css","studio.js","creative_studio.js","autonomy.js","crawler_ui.js","weather_ui.js","discovery_ui.js","gallery.js","mic.js","cognition.js","settings.js"}: raise HTTPException(404)
     return FileResponse(config.ROOT/"static"/name)
 class Question(BaseModel): question:str=Field(min_length=1,max_length=2000)
 class Topics(BaseModel): topics:list[str]=Field(max_length=20)
@@ -97,11 +98,21 @@ def discovery_status():return discovery.status()
 def discovery_config(q:DiscoverySwitch):return discovery.configure(q.enabled)
 @app.post("/api/discovery/run",dependencies=D)
 def discovery_run():return discovery.cycle()
+@app.get("/api/settings",dependencies=[Depends(auth)])
+def get_preferences():return {"preferences":preferences.get(),"capabilities":assistant_tools.status(),"research_paused":store.setting("paused",False),"workspace_enabled":cognition.enabled(),"discovery_enabled":discovery.enabled()}
+@app.post("/api/settings",dependencies=D)
+def save_preferences(q:preferences.Preferences):return {"preferences":preferences.save(q)}
+@app.get("/api/cognition",dependencies=[Depends(auth)])
+def cognitive_status(): return cognition.status()
+@app.post("/api/cognition/configure",dependencies=D)
+def cognitive_config(q:DiscoverySwitch):return cognition.configure(q.enabled)
+@app.post("/api/cognition/refresh",dependencies=D)
+def cognitive_refresh():return cognition.tick()
 @app.get("/api/history",dependencies=[Depends(auth)])
 def history(): return store.history()
 @app.get("/api/status",dependencies=[Depends(auth)])
 def status():
-    return {"capabilities":assistant_tools.status(),"deployment":{"version":config.VERSION,"profile":config.PROFILE,"storage":config.STORAGE_MODE,"background_research":config.BACKGROUND_RESEARCH,"provider_configured":bool(os.getenv("OPENROUTER_API_KEY") and config.MODEL) if config.PROVIDER=="openrouter" else None,"code_changes_local_only":config.CLOUD},**store.status(),"provider":config.PROVIDER,"model":config.MODEL,"web_enabled":config.ONLINE,"paused":store.setting("paused",False),"topics":store.setting("topics",[]),"images":config.IMAGE_ENABLED,"cloud_images":cloud_image.available() and not image_studio.offline(),"host":gallery.host(),"native":native.status() if config.PROVIDER=="native" else None,"proposal":evolution.get(),"ranking":evolution.tuning.source()}
+    return {"preferences":preferences.get(),"capabilities":assistant_tools.status(),"deployment":{"version":config.VERSION,"profile":config.PROFILE,"storage":config.STORAGE_MODE,"background_research":config.BACKGROUND_RESEARCH,"provider_configured":bool(os.getenv("OPENROUTER_API_KEY") and config.MODEL) if config.PROVIDER=="openrouter" else None,"code_changes_local_only":config.CLOUD},**store.status(),"provider":config.PROVIDER,"model":config.MODEL,"web_enabled":config.ONLINE,"paused":store.setting("paused",False),"topics":store.setting("topics",[]),"images":config.IMAGE_ENABLED,"cloud_images":cloud_image.available() and not image_studio.offline(),"host":gallery.host(),"native":native.status() if config.PROVIDER=="native" else None,"proposal":evolution.get(),"ranking":evolution.tuning.source()}
 @app.post("/api/voice/transcribe",dependencies=D)
 async def voice_transcribe(request:Request):
     if config.PROVIDER!="native":raise HTTPException(503,"Local speech recognition requires native mode.")
@@ -297,6 +308,10 @@ def auto_run():
     if autonomy.RUN_LOCK.locked(): raise HTTPException(409,"Cycle already running")
     threading.Thread(target=autonomy.cycle,daemon=True).start()
     return {"started":True}
+@app.post("/api/autonomy/rollback",dependencies=D)
+def automatic_rollback():
+    if config.CLOUD:return autonomy.cloud_rollback()
+    return autonomy.manual_rollback()
 @app.post("/api/feedback",dependencies=D)
 def feedback(q:Feedback):
     store.rate_source(q.chat_id,q.source_id,q.useful)

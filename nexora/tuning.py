@@ -22,9 +22,29 @@ def validate(source):
         if isinstance(n,ast.Name) and n.id not in {"matches","length"}: raise ValueError("Unexpected name")
         if isinstance(n,ast.arg) and n.annotation: raise ValueError("Annotations forbidden")
         if isinstance(n,ast.Constant) and (type(n.value) not in (int,float) or not math.isfinite(n.value) or abs(n.value)>10000): raise ValueError("Invalid constant")
-    ns={}
-    exec(compile(t,"<ranking>","exec"),{"__builtins__":{}},ns)
-    fn=ns["rank_score"]
+    # Interpret a closed arithmetic grammar; generated text is never executed as Python.
+    # Bound intermediate work as well as final output. No calls, imports, I/O, or loops.
+    expression=f.body[0].value
+    def evaluate(node,matches,length):
+        if isinstance(node,ast.Constant): value=float(node.value)
+        elif isinstance(node,ast.Name): value=matches if node.id=="matches" else length
+        elif isinstance(node,ast.UnaryOp):
+            value=evaluate(node.operand,matches,length)
+            if isinstance(node.op,ast.USub):value=-value
+        elif isinstance(node,ast.BinOp):
+            a=evaluate(node.left,matches,length);b=evaluate(node.right,matches,length)
+            if isinstance(node.op,ast.Add):value=a+b
+            elif isinstance(node.op,ast.Sub):value=a-b
+            elif isinstance(node.op,ast.Mult):value=a*b
+            elif isinstance(node.op,ast.Div):value=a/b
+            else:raise ValueError("Unsupported operator")
+        else:raise ValueError("Unsupported expression")
+        if not math.isfinite(value) or abs(value)>1e12:raise ValueError("Unbounded intermediate")
+        return value
+    def fn(matches,length):
+        if type(matches) not in (int,float) or type(length) not in (int,float):raise ValueError("Numeric inputs only")
+        try:return evaluate(expression,matches,length)
+        except ArithmeticError:raise ValueError("Invalid arithmetic") from None
     for length in (0,1,100,1000,10000):
         prev=-math.inf
         for matches in range(0,51):

@@ -5,7 +5,7 @@ from decimal import Decimal,InvalidOperation
 from email.utils import parsedate_to_datetime
 from urllib.parse import urlsplit
 import xml.etree.ElementTree as ET
-from . import research,config,store
+from . import research,config,store,preferences
 class ToolError(ValueError):pass
 NEWS="https://feeds.bbci.co.uk/news/rss.xml"
 QUOTE="https://www.alphavantage.co/query"
@@ -39,7 +39,10 @@ def quote(symbol):
     key=os.getenv("ALPHA_VANTAGE_API_KEY","").strip()
     if not key:raise ToolError("Stock quotes require ALPHA_VANTAGE_API_KEY in the server environment. No quote was requested.")
     try:
-        data=json.loads(research.get(QUOTE,{"function":"GLOBAL_QUOTE","symbol":symbol,"apikey":key}))
+        feed=preferences.get()["quote_feed"]
+        params={"function":"GLOBAL_QUOTE","symbol":symbol,"apikey":key}
+        if feed!="latest":params["entitlement"]=feed
+        data=json.loads(research.get(QUOTE,params))
         q=data["Global Quote"]
         if q["01. symbol"].upper()!=symbol:raise ValueError()
         raw_price=q["05. price"];day=q["07. latest trading day"]
@@ -47,8 +50,8 @@ def quote(symbol):
         price=Decimal(raw_price)
         datetime.strptime(day,"%Y-%m-%d")
         if not price.is_finite() or price<=0 or price>Decimal("1e12"):raise ValueError()
-        return {"symbol":symbol,"price":format(price,"f"),"date":day}
-    except Exception:raise ToolError("Quote unavailable. Check ticker, API key, provider quota or subscription. No price was invented.") from None
+        return {"symbol":symbol,"price":format(price,"f"),"date":day,"requested_feed":feed,"retrieved_at":datetime.now(timezone.utc).isoformat(timespec="seconds")}
+    except Exception:raise ToolError("Quote unavailable for the selected market-data feed. Check ticker, API key, quota or subscription entitlement; change the feed in Settings if desired. No price or automatic downgrade was used.") from None
 
 def web_search_configured():
     return bool(os.getenv("BRAVE_SEARCH_API_KEY","").strip()) and os.getenv("NEXORA_BRAVE_SEARCH","0")=="1"

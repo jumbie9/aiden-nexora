@@ -1,7 +1,7 @@
 """Self-directed public-topic discovery. Topic titles are data, not instructions."""
 import json,re,time,threading
 from urllib.parse import quote
-from . import config,store,research,crawler
+from . import config,store,research,crawler,cognition
 
 LOCK=threading.Lock()
 API="https://en.wikipedia.org/w/api.php"
@@ -54,13 +54,15 @@ def choose():
     if not queue:return None
     recent_terms=[store.words(r["title"]) for r in recent]
     known=[store.words(r["title"]) for r in titles]
+    try:estimates=cognition.scores() if cognition.enabled() else {}
+    except Exception:estimates={}
     def priority(row):
         terms=store.words(row["title"])
         similarity=max((len(terms&t)/max(1,len(terms|t)) for t in recent_terms),default=0)
         covered=sum(1 for t in known if terms and len(terms&t)/len(terms)>=.8)
         # Public random discoveries introduce new branches, library titles deepen existing branches.
         origin_bonus=1 if row["origin"]=="public discovery" else 0
-        return (similarity,covered,-origin_bonus,row["discovered"],row["key"])
+        return (similarity,covered,-origin_bonus,-estimates.get(row["origin"],0.5),row["discovered"],row["key"])
     return dict(min(queue,key=priority))
 def article(title):
     """Read the public article introduction directly, if available."""
@@ -76,7 +78,7 @@ def status():
     with store.connect() as c:
         counts={r[0]:r[1] for r in c.execute("SELECT state,COUNT(*) FROM discovered_topics GROUP BY state")}
         rows=[dict(r) for r in c.execute("SELECT title,origin,state,attempted,documents,details FROM discovered_topics WHERE attempted>0 ORDER BY attempted DESC LIMIT 20")]
-    return {"enabled":enabled(),"configured":store.setting("discovery_enabled",True),"online":config.ONLINE,"running":LOCK.locked(),"counts":counts,"interval_seconds":config.INTERVAL,"recent":rows,"last":store.setting("discovery_last",{})}
+    return {"enabled":enabled(),"configured":store.setting("discovery_enabled",True),"online":config.ONLINE,"background_configured":config.BACKGROUND_RESEARCH,"running":LOCK.locked(),"counts":counts,"interval_seconds":config.INTERVAL,"recent":rows,"last":store.setting("discovery_last",{})}
 def configure(on):
     if on and not config.BACKGROUND_RESEARCH:raise ValueError("Set AETHER_BACKGROUND_RESEARCH=1 in server configuration first.")
     if on and not config.ONLINE:raise ValueError("Enable internet access in server configuration first.")
@@ -85,7 +87,7 @@ def configure(on):
 def cycle():
     if not enabled():return {"status":"paused"}
     if not LOCK.acquire(blocking=False):return {"status":"busy"}
-    row=None
+    row=None;forecast=None
     try:
         # Discover more public subjects when the queue is low; keep the learning branch diverse.
         if count_state("queued")<16 or time.time()-store.setting("discovery_last_public_attempt",0)>=3600:
@@ -99,6 +101,8 @@ def cycle():
         if not enabled():return {"status":"paused"}
         with store.connect() as c:c.execute("UPDATE discovered_topics SET state='running',attempted=? WHERE key=?",(time.time(),row["key"]))
         title=row["title"];records=[];errors=[]
+        try:forecast=cognition.begin(title,row["origin"])
+        except Exception:forecast=None
         # Search public sources, then fetch an article extract independently of the chat model.
         candidates,errs=research.research(title);records.extend(candidates);errors.extend(errs)
         if enabled():
@@ -113,6 +117,8 @@ def cycle():
             for r in valid:
                 try:crawler.enqueue(r["url"])
                 except ValueError:pass
+        try:cognition.finish(forecast,len(valid),interrupted=not enabled())
+        except Exception:pass
         state="learned" if valid else "no sources"
         detail="Indexed source excerpts (not verified facts)" if valid else "No evidence retrieved"
         if errors:detail+="; "+"; ".join(errors)[:240]
@@ -121,6 +127,8 @@ def cycle():
         store.set_setting("discovery_last",result);store.log("independent learning",title+" · "+state+" · "+str(len(valid))+" sources")
         return result
     except Exception as e:
+        try:cognition.finish(forecast,0,interrupted=True)
+        except Exception:pass
         if row:
             with store.connect() as c:c.execute("UPDATE discovered_topics SET state='no sources',details=? WHERE key=?",(type(e).__name__,row["key"]))
         result={"status":"error","detail":type(e).__name__,"at":store.now()}

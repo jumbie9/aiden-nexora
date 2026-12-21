@@ -230,11 +230,12 @@ def nws_forecast(place):
     if props.get("timeZone"):place={**place,"timezone":props["timeZone"]}
     return {"location":place,"current":c,"daily":nws_daily(daily.get("properties",{}).get("periods",[])),"points":[point],"source":"NOAA / National Weather Service","source_url":"https://www.weather.gov/","data_kind":kind,"fetched_at":datetime.now(timezone.utc).isoformat(timespec="seconds"),"map_type":"Current-hour forecast at the selected city; regional readings unavailable","precipitation_mode":"probability"}
 def report(location):
+    from . import preferences
     if not config.ONLINE:raise WeatherError("Live weather is disabled because network research is off. Set AETHER_WEB=1 or NEXORA_WEB=1.")
     key=location.casefold().strip()
     with LOCK:
         cached=CACHE.get(key)
-        if cached and time.monotonic()-cached[0]<180:return cached[1]
+        if cached and not preferences.get()["refresh_weather"] and time.monotonic()-cached[0]<180:return cached[1]
     diagnostics=[];place=None
     try:place=locate(location)
     except AmbiguousLocation:raise
