@@ -53,6 +53,8 @@ def init():
     metacognition.init()
     from . import study
     study.init()
+    from . import code_lab
+    code_lab.init()
 def setting(key, default):
     with connect() as c:
         r=c.execute("SELECT value FROM settings WHERE key=?", (key,)).fetchone()

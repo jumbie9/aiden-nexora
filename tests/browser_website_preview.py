@@ -18,7 +18,7 @@ with tempfile.TemporaryDirectory() as data, tempfile.TemporaryFile(mode="w+t") a
             if proc.poll() is not None:raise RuntimeError("Server exited")
             try:
                 with urllib.request.urlopen(base+"/healthz",timeout=1) as resp:
-                    assert b'"version":"4.18.1"' in resp.read()
+                    assert b'"version":"4.19"' in resp.read()
                     break
             except OSError:time.sleep(.1)
         else:raise RuntimeError("Server did not start")
