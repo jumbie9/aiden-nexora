@@ -88,7 +88,35 @@ function spokenReply(text,sources=[],errors=[],image,chatId,tone="neutral",weath
   function done(){placeholder?.remove?.();const b=bubble('Aiden',text,sources,errors,image,chatId);if(weatherData)attachWeather(weatherData,weatherQuery);if(freshness)attachFreshness(b,freshness);if(artifacts.length)attachArtifacts(b,artifacts)}
   speak(text,true,tone,update,done);
 }
-function attachArtifacts(b,artifacts){if(!b||!artifacts.length)return;const row=document.createElement('div');row.className='sources';for(const item of artifacts){if(!/^\/api\/artifacts\/[a-f0-9]{32}\.(pdf|docx|md|txt)$/.test(item.url))continue;const a=document.createElement('a');a.href=item.url;a.download=item.name;a.textContent='Download '+item.name;row.append(a)}b.append(row)}
+function attachWebsite(b,item){
+  const match=/^\/api\/artifacts\/([a-f0-9]{32}\.html)$/.exec(item.url);
+  if(!match)return;
+  const panel=document.createElement('section');panel.className='web-preview';
+  const top=document.createElement('div');top.className='web-preview-head';
+  const label=document.createElement('h3');label.textContent='Website preview';top.append(label);
+  const download=document.createElement('a');download.href=item.url;download.download='Aiden-website.html';download.className='button quiet';download.textContent='Download HTML';top.append(download);
+  const frame=document.createElement('iframe');frame.setAttribute('sandbox','');frame.setAttribute('referrerpolicy','no-referrer');frame.setAttribute('loading','lazy');frame.title='Isolated static webpage preview';frame.src='/api/website-preview/'+match[1];
+  const details=document.createElement('details');details.className='web-source';
+  const summary=document.createElement('summary');summary.textContent='View HTML source';
+  const pre=document.createElement('pre');pre.textContent='Open to load source…';
+  const copy=document.createElement('button');copy.className='quiet';copy.type='button';copy.textContent='Copy HTML';copy.disabled=true;
+  let content='',loading=false;
+  copy.onclick=async()=>{try{await navigator.clipboard.writeText(content);notice('HTML copied')}catch(e){notice('Clipboard unavailable. Select and copy the HTML source manually.')}};
+  details.ontoggle=async()=>{
+    if(!details.open||content||loading)return;
+    loading=true;pre.textContent='Loading source…';
+    try{
+      const result=await fetch(item.url,{credentials:'same-origin'});
+      if(!result.ok)throw Error('Source is no longer available.');
+      content=await result.text();pre.textContent=content;copy.disabled=false;
+    }catch(e){pre.textContent=e.message||'Could not load source.';copy.disabled=true}
+    finally{loading=false}
+  };
+  details.append(summary,copy,pre);
+  const foot=document.createElement('small');foot.textContent='Static HTML/CSS · scripts, external requests and forms disabled.';
+  panel.append(top,frame,details,foot);b.append(panel);
+}
+function attachArtifacts(b,artifacts){if(!b||!artifacts.length)return;const row=document.createElement('div');row.className='sources';for(const item of artifacts){if(typeof item.url!=='string')continue;if(/^\/api\/artifacts\/[a-f0-9]{32}\.html$/.test(item.url)){attachWebsite(b,item);continue}if(!/^\/api\/artifacts\/[a-f0-9]{32}\.(pdf|docx|md|txt)$/.test(item.url))continue;const a=document.createElement('a');a.href=item.url;a.download=item.name;a.textContent='Download '+item.name;row.append(a)}if(row.children.length)b.append(row)}
 function attachFreshness(b,value){if(!b)return;const label=document.createElement('small');label.className='freshness-label';label.textContent=({unavailable:'Current data unavailable',retrieved_now_not_verified:'Sources retrieved for this reply · publication freshness not verified',unverified_or_offline:'No live source retrieved',provider_report:'Provider report · check data timestamp',local:'Local calculation or stored information'})[value]||'See source details';b.append(label)}
 if(canSpeak()){window.speechSynthesis.getVoices();window.speechSynthesis.addEventListener?.('voiceschanged',()=>window.speechSynthesis.getVoices())}
 $('stopVoice').onclick=stopVoice;
