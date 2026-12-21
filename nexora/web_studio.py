@@ -15,13 +15,17 @@ BLOCK = {"script", "noscript", "iframe", "frame", "frameset", "object", "embed",
 SAFE_ATTRS = {"class", "id", "style", "title", "aria-label", "role", "lang", "dir", "colspan", "rowspan", "scope"}
 CSS_UNSAFE = re.compile(r"(?i)(?:url\s*\(|@import|expression\s*\(|javascript:|behavior\s*:|\\|<)")
 ACTION = r"(?:write|create|generate|build|make|design|produce|code)"
-PREFIX = r"^(?:please\s+|can you\s+|could you\s+)?"+ACTION+r"\s+(?:me\s+)?(?:an?\s+|the\s+)?"
-DESCRIPTORS = r"(?:(?:simple|basic|minimal|static|responsive|modern|small|one-page|single-page|sample|demo|hello world|html/css|html)\s+){0,5}"
-TARGET = r"(?:html(?:\s+(?:website|webpage|web page|page|file|code|document))?|website|webpage|web page|landing page|portfolio site)"
+# Accept ordinary conversational wording without letting arbitrary custom
+# requirements fall through to the fixed Hello World template.
+PREFIX = r"^(?:(?:can|could|would|will) you\s+|i (?:want|would like) you to\s+)?(?:please\s+)?"+ACTION+r"\s+(?:me\s+)?(?:an?\s+|the\s+)?"
+DESCRIPTORS = r"(?:(?:simple|basic|minimal|static|responsive|modern|small|one-page|single-page|sample|demo|hello world|html/css|html)\s+){0,6}"
+SITE_NOUN = r"(?:website|web\s+site|webpage|web\s+page|page|site)"
+TARGET = r"(?:html(?:\s+(?:"+SITE_NOUN+r"|file|code|document))?|website|web\s+site|webpage|web\s+page|site(?!\s+(?:map|plan|survey|report)\b)|landing page|portfolio site)"
 SITE_RE = re.compile(PREFIX+DESCRIPTORS+TARGET+r"\b", re.I)
-HELLO_1 = re.compile(PREFIX+r"(?:(?:simple|basic|minimal|static|sample|demo|html)\s+){0,5}hello[ ,]+world\s*(?:html\s+)?(?:website|webpage|web page|page|file|example)?(?:\s+(?:in html|using html))?", re.I)
-HELLO_2 = re.compile(PREFIX+DESCRIPTORS+TARGET+r"\s+(?:that says|saying|with|displaying|showing|titled|called)\s+[\"']?hello[ ,]+world[\"']?", re.I)
-DISPLAY = re.compile(r"\s*(?:[,;]?\s*(?:and|then)\s+(?:display|show|render|preview)(?:\s+it|\s+the\s+(?:page|website))?(?:\s+(?:here|in (?:the )?chat|in (?:this|the) conversation))?)?\s*[.!?]*\s*$", re.I)
+HELLO_TEXT = r"""["']?hello(?:\s*,\s*|\s+)world(?:!)?["']?"""
+HELLO_1 = re.compile(PREFIX+r"(?:(?:simple|basic|minimal|static|sample|demo|html(?:/css)?)\s+){0,6}"+HELLO_TEXT+r"(?:\s+(?:html\s+)?(?:"+SITE_NOUN+r"|file|example))?(?:\s+(?:in html|using html))?", re.I)
+HELLO_2 = re.compile(PREFIX+DESCRIPTORS+TARGET+r"\s+(?:that (?:says|displays|shows|reads)|saying|with|displaying|showing|titled|called|and (?:display|show))\s+"+HELLO_TEXT, re.I)
+DISPLAY = re.compile(r"\s*(?:(?:(?:[,;]\s*(?:(?:and|then)\s+)?)|(?:(?:and|then)\s+))(?:display|show|render|preview|open)(?:\s+it|\s+the\s+(?:page|website|web site|webpage|site))?(?:\s+(?:here|in (?:the |this )?chat|in (?:this|the) conversation))?)?(?:\s+please)?\s*[.!?]*\s*$", re.I)
 HELLO_HTML = """<!doctype html>
 <html lang="en">
 <head><title>Hello World</title>
@@ -36,12 +40,12 @@ p { margin: 0; color: #52647a; }
 
 
 def _normalize(q):
-    return " ".join(q.strip().split())
+    return " ".join(q.strip().translate(str.maketrans({"“":'"',"”":'"',"‘":"'","’":"'"})).split())
 
 
 def hello_request(q):
     t = _normalize(q)
-    if not re.search(r"\b(?:html|website|webpage|web page|page)\b",t,re.I):return False
+    if not re.search(r"\b(?:html|website|web site|webpage|web page|page|site)\b",t,re.I):return False
     for pattern in (HELLO_1, HELLO_2):
         match = pattern.match(t)
         if match and DISPLAY.fullmatch(t[match.end():]):return True

@@ -4,7 +4,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT=Path(__file__).resolve().parents[1]
-QUESTION="write a simple html hello world website and display it here"
+QUESTION="write me a simple html hello world site and display here"
 
 with tempfile.TemporaryDirectory() as data, tempfile.TemporaryFile(mode="w+t") as log:
     with socket.socket() as sock:
@@ -18,7 +18,7 @@ with tempfile.TemporaryDirectory() as data, tempfile.TemporaryFile(mode="w+t") a
             if proc.poll() is not None:raise RuntimeError("Server exited")
             try:
                 with urllib.request.urlopen(base+"/healthz",timeout=1) as resp:
-                    assert b'"version":"4.16"' in resp.read()
+                    assert b'"version":"4.18.1"' in resp.read()
                     break
             except OSError:time.sleep(.1)
         else:raise RuntimeError("Server did not start")
