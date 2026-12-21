@@ -17,7 +17,7 @@ async def request(prompt):
     if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.:-]+",model()):raise RuntimeError("Choose an exact OpenRouter image model ID.")
     try:
         async with httpx.AsyncClient(timeout=httpx.Timeout(120,connect=8),follow_redirects=False) as client:
-            async with client.stream("POST",ENDPOINT,headers={"Authorization":"Bearer "+key,"Content-Type":"application/json"},json={"model":model(),"prompt":prompt,"n":1,"response_format":"b64_json"}) as r:
+            async with client.stream("POST",ENDPOINT,headers={"Authorization":"Bearer "+key,"Content-Type":"application/json"},json={"model":model(),"prompt":prompt,"n":1}) as r:
                 if not r.is_success:
                     raise RuntimeError({401:"OpenRouter image API key rejected.",402:"OpenRouter image credits are insufficient or the key spending limit was reached.",403:"OpenRouter refused this image request.",404:"OpenRouter image model unavailable. Check AETHER_IMAGE_MODEL.",429:"OpenRouter image provider is rate limited. Try later."}.get(r.status_code,f"OpenRouter image API returned HTTP {r.status_code}."))
                 body=bytearray()

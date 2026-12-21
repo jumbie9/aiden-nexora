@@ -4,6 +4,7 @@ from pydantic import BaseModel, ConfigDict, StrictBool
 from . import store
 class Preferences(BaseModel):
     model_config=ConfigDict(extra="forbid")
+    inference_mode:Literal["configured","cloud","local"]="configured"
     search_policy:Literal["auto","always","on_request","offline"]="auto"
     require_current:StrictBool=True
     quote_feed:Literal["latest","delayed","realtime"]="latest"
@@ -17,4 +18,6 @@ def get():
     except (ValueError,TypeError):return Preferences().model_dump()
 def save(value):
     p=Preferences.model_validate(value).model_dump()
+    from . import runtime_mode
+    if not runtime_mode.options()[p["inference_mode"]]:raise ValueError("Selected inference mode is not configured on this host.")
     store.set_setting("assistant_preferences",p);return p

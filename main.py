@@ -6,7 +6,7 @@ from fastapi import FastAPI, Depends, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from pydantic import BaseModel, Field
-from nexora import config, store, research, engine, evolution, scenario, image_studio, creative_studio, autonomy, crawler, lexicon, weather, discovery, cloud_image, gallery, native, assistant_tools, personal_memory, cognition, preferences
+from nexora import config, store, research, engine, evolution, scenario, image_studio, creative_studio, autonomy, crawler, lexicon, weather, discovery, cloud_image, gallery, native, assistant_tools, personal_memory, cognition, preferences, image_intent, runtime_mode, workflow
 stop=threading.Event()
 def worker():
     while not stop.is_set():
@@ -74,7 +74,12 @@ def weather_report(q:WeatherLocation):
         store.log("weather provider",str(e));raise HTTPException(503,str(e)) from None
 @app.post("/api/chat",dependencies=D)
 def chat(q:Question):
-    try: return engine.chat(q.question)
+    try:
+        combined=workflow.run(q.question)
+        if combined is not None:return combined
+        route=image_intent.route(q.question)
+        if route is not None:return route
+        return engine.chat(q.question)
     except engine.InferenceError as e:
         store.log("inference error",str(e))
         raise HTTPException(503,str(e)) from None
@@ -112,7 +117,7 @@ def cognitive_refresh():return cognition.tick()
 def history(): return store.history()
 @app.get("/api/status",dependencies=[Depends(auth)])
 def status():
-    return {"preferences":preferences.get(),"capabilities":assistant_tools.status(),"deployment":{"version":config.VERSION,"profile":config.PROFILE,"storage":config.STORAGE_MODE,"background_research":config.BACKGROUND_RESEARCH,"provider_configured":bool(os.getenv("OPENROUTER_API_KEY") and config.MODEL) if config.PROVIDER=="openrouter" else None,"code_changes_local_only":config.CLOUD},**store.status(),"provider":config.PROVIDER,"model":config.MODEL,"web_enabled":config.ONLINE,"paused":store.setting("paused",False),"topics":store.setting("topics",[]),"images":config.IMAGE_ENABLED,"cloud_images":cloud_image.available() and not image_studio.offline(),"host":gallery.host(),"native":native.status() if config.PROVIDER=="native" else None,"proposal":evolution.get(),"ranking":evolution.tuning.source()}
+    return {"preferences":preferences.get(),"capabilities":assistant_tools.status(),"deployment":{"version":config.VERSION,"profile":config.PROFILE,"storage":config.STORAGE_MODE,"background_research":config.BACKGROUND_RESEARCH,"provider_configured":bool(os.getenv("OPENROUTER_API_KEY") and config.MODEL) if config.PROVIDER=="openrouter" else None,"code_changes_local_only":config.CLOUD},**store.status(),"provider":runtime_mode.status()["provider"],"model":runtime_mode.status()["model"],"web_enabled":config.ONLINE,"paused":store.setting("paused",False),"topics":store.setting("topics",[]),"images":config.IMAGE_ENABLED,"cloud_images":runtime_mode.cloud_images_allowed() and cloud_image.available() and not image_studio.offline(),"host":gallery.host(),"native":native.status() if config.PROVIDER=="native" else None,"proposal":evolution.get(),"ranking":evolution.tuning.source()}
 @app.post("/api/voice/transcribe",dependencies=D)
 async def voice_transcribe(request:Request):
     if config.PROVIDER!="native":raise HTTPException(503,"Local speech recognition requires native mode.")
@@ -202,28 +207,40 @@ class CloudImageRequest(BaseModel):
     confirm_cloud: bool = False
 
 def start_cloud_image(q:CloudImageRequest):
+    if not runtime_mode.cloud_images_allowed():raise HTTPException(503,"Local inference mode blocks cloud image generation.")
     if image_studio.offline():
         raise HTTPException(503,"Cloud image generation is disabled in offline image mode.")
     if not cloud_image.available():
         raise HTTPException(503,"Cloud image generator is not configured. Check AETHER_IMAGE_PROVIDER, AETHER_IMAGE_MODEL and OPENROUTER_API_KEY.")
     if not q.confirm_cloud:
-        raise HTTPException(400,"Confirm cloud image generation and possible provider charges. If no confirmation appears, update static/app.js and static/studio.js to version 3.3.")
+        raise HTTPException(400,"Confirm cloud image generation and possible provider charges. If no confirmation appears, update static/app.js and static/studio.js to the current version.")
     return image_operation(lambda:image_studio.start("cloud",{"prompt":q.question}))
 
 @app.post("/api/studio/cloud",dependencies=D)
 def studio_cloud(q:CloudImageRequest):
     return start_cloud_image(q)
 
+@app.post("/api/image/prepare",dependencies=D)
+def prepare_image(q:Question):return image_intent.route(q.question,force=True)
+
 @app.post("/api/image",dependencies=D)
 def image(q:CloudImageRequest):
-    if config.IMAGE_ENABLED:
+    if runtime_mode.local_images_selected():
         return image_operation(lambda:image_studio.start("generate",image_studio.options(image_studio.ImageRequest(prompt=q.question,model=store.setting("chat_image_model","turbo")))))
-    if cloud_image.configured():
+    if runtime_mode.cloud_images_allowed() and cloud_image.configured():
         return start_cloud_image(q)
+    if not runtime_mode.cloud_images_allowed():raise HTTPException(503,"Local mode selected; local image worker disabled. No cloud fallback.")
     raise HTTPException(503,"Image engine disabled. On Render set AETHER_IMAGE_PROVIDER=openrouter, AETHER_IMAGE_MODEL and OPENROUTER_API_KEY; on your laptop run start_with_images.bat.")
 @app.get("/gallery",dependencies=[Depends(auth)])
 def gallery_home():
     return FileResponse(config.ROOT/"static/gallery.html")
+
+@app.get("/api/artifacts/{name}",dependencies=[Depends(auth)])
+def artifact_file(name:str):
+    try:p=workflow.file_path(name)
+    except ValueError:raise HTTPException(404,"Artifact not found") from None
+    fmt=p.suffix[1:]
+    return FileResponse(p,media_type=workflow.FORMATS[fmt],filename="Aiden-report."+fmt)
 
 @app.get("/api/gallery",dependencies=[Depends(auth)])
 def gallery_list(offset:int=0,limit:int=24):

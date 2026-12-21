@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Literal
 from pydantic import BaseModel, Field, model_validator
-from . import config, engine, store, cloud_image
+from . import config, engine, store, cloud_image, runtime_mode
 
 MODELS={
     "turbo":{"name":"SDXL Turbo","repo":"stabilityai/sdxl-turbo","license":"https://huggingface.co/stabilityai/sdxl-turbo","steps":4,"guidance":0.0},
@@ -55,7 +55,7 @@ def gpu():
         return [{"name":a.strip(),"total_mib":int(b),"used_mib":int(c),"temperature_c":int(d)} for a,b,c,d in (line.split(",") for line in p.stdout.splitlines())]
     except (OSError,ValueError,subprocess.SubprocessError): return []
 def status():
-    return {"enabled":config.IMAGE_ENABLED,"cloud_enabled":cloud_image.available() and not offline(),"cloud_configured":cloud_image.configured(),"cloud_model":cloud_image.model(),"offline":offline(),"offline_forced":os.getenv("NEXORA_IMAGE_OFFLINE")=="1","chat_model":store.setting("chat_image_model","turbo"),"models":[{"id":k,**v,"cached":cached(k)} for k,v in MODELS.items()],"loras":loras(),"gpu":gpu()}
+    return {"enabled":config.IMAGE_ENABLED,"cloud_enabled":runtime_mode.cloud_images_allowed() and cloud_image.available() and not offline(),"cloud_configured":cloud_image.configured(),"cloud_model":cloud_image.model(),"offline":offline(),"offline_forced":os.getenv("NEXORA_IMAGE_OFFLINE")=="1","chat_model":store.setting("chat_image_model","turbo"),"models":[{"id":k,**v,"cached":cached(k)} for k,v in MODELS.items()],"loras":loras(),"gpu":gpu()}
 def history(private=False):
     folder=PRIVATE if private else config.IMAGES
     prefix="/api/studio/private/image/" if private else "/api/images/"
@@ -123,6 +123,7 @@ def background(ident,action,args):
 
 def start(action,args):
     if action=="cloud":
+        if not runtime_mode.cloud_images_allowed():raise RuntimeError("Local inference mode blocks cloud image generation.")
         if args.get("private"):raise RuntimeError("Private Studio cannot use cloud providers.")
         if offline():raise RuntimeError("Cloud generation disabled in offline image mode.")
         if not cloud_image.available():raise RuntimeError("Cloud image generation not configured. See CLOUD_IMAGE_SETUP.md.")

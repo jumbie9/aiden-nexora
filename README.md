@@ -1,10 +1,14 @@
-# Aiden Aether 4.6 — Cloud and Portable Edition
+# Aiden Aether 4.8 — Cloud and Portable Edition
 
-**New in 4.6: Cloud-compatible independent learning and restricted ranking-code evolution. Read SELF_LEARNING_AND_EVOLUTION_4.6.md first. Existing Settings and live-data instructions are in SETTINGS_AND_LIVE_DATA_4.5.md.**
+**New in 4.8: Hybrid inference mode and single-prompt text/image/document workflows. Read HYBRID_WORKFLOWS_4.8.md first.**
+
+**In 4.7: Natural-language image routing. Read IMAGE_CHAT_FIX_4.7.md first.**
+
+**In 4.6: Cloud-compatible independent learning and restricted ranking-code evolution. Read SELF_LEARNING_AND_EVOLUTION_4.6.md first. Existing Settings and live-data instructions are in SETTINGS_AND_LIVE_DATA_4.5.md.**
 
 **Testing on Render first? Follow CLOUD_STAGE_SETUP.md. The same source also runs natively at home.**
 
-**Start with START_HERE.md and the START_WINDOWS.bat / START_MAC.command / START_LINUX.sh launchers.** This is the 4.6 native setup; Ollama and Render instructions below describe optional legacy paths.
+**Start with START_HERE.md and the START_WINDOWS.bat / START_MAC.command / START_LINUX.sh launchers.** This is the 4.8 native setup; Ollama and Render instructions below describe optional legacy paths.
 An original, local-first Python personal intelligence system. Inspired by the idea of a fictional autonomous research assistant, not a recreation of Person of Interest or its proprietary assets.
 
 ## Autonomous learning and code evolution

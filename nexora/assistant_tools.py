@@ -4,8 +4,8 @@ from datetime import datetime,timezone
 from . import config,store,conversation,personal_memory,live_tools,calculator,cognition,preferences
 
 def status():
-    from . import autonomy,discovery
-    return {"profile":config.PROFILE,"provider":config.PROVIDER,"model":config.MODEL,"web_available":live_tools.allowed(),"storage":config.STORAGE_MODE,"memory":"SQLite explicit notes and conversation recall","memory_count":len(personal_memory.rows()),"calculator":"bounded exact arithmetic and numeric Python subset","headlines":live_tools.allowed(),"general_search_configured":live_tools.allowed() and live_tools.web_search_configured(),"stock_quotes_configured":live_tools.allowed() and live_tools.quote_configured(),"background_research_configured":config.BACKGROUND_RESEARCH,"code_testing":"restricted ranking interpreter or local Docker; no arbitrary Python","self_improvement_enabled":autonomy.enabled(),"self_improvement_available":autonomy.available(),"independent_learning_active":discovery.enabled(),"external_api":"fixed read-only adapters; no arbitrary API or account actions"}
+    from . import autonomy,discovery,image_intent,runtime_mode
+    return {"image_generation":image_intent.provider_status()["provider"],"profile":config.PROFILE,"runtime":runtime_mode.status(),"provider":runtime_mode.status()["provider"],"model":runtime_mode.status()["model"],"web_available":live_tools.allowed(),"storage":config.STORAGE_MODE,"memory":"SQLite explicit notes and conversation recall","memory_count":len(personal_memory.rows()),"calculator":"bounded exact arithmetic and numeric Python subset","headlines":live_tools.allowed(),"general_search_configured":live_tools.allowed() and live_tools.web_search_configured(),"stock_quotes_configured":live_tools.allowed() and live_tools.quote_configured(),"background_research_configured":config.BACKGROUND_RESEARCH,"code_testing":"restricted ranking interpreter or local Docker; no arbitrary Python","self_improvement_enabled":autonomy.enabled(),"self_improvement_available":autonomy.available(),"independent_learning_active":discovery.enabled(),"external_api":"fixed read-only adapters; no arbitrary API or account actions"}
 
 def describe():
     s=status()
@@ -14,6 +14,7 @@ def describe():
       +("Optional general web search is enabled. " if s["general_search_configured"] else "Basic public research uses Wikipedia and arXiv; broad search needs optional Brave configuration. ")
       +"I retain conversation history and explicitly saved notes in my database. "
       +("Cloud storage is temporary and can be lost on restart or redeployment; export backups. " if s["storage"]=="ephemeral" else "Memory persists as long as the database is retained. ")
+      +("I can generate images using the configured "+s["image_generation"]+" image engine; request a picture directly in chat. " if s["image_generation"]!="none" else "Image generation needs a configured image engine; I can detect image requests and report setup requirements. ")
       +"I can calculate exact arithmetic, run a restricted numeric Python program and call configured read-only data APIs. "
       +("Stock quotes are configured but provider availability is not guaranteed; results are dated, not necessarily real-time. " if s["stock_quotes_configured"] else "Stock quotes need an optional Alpha Vantage API key and enabled web access. ")
       +("Background discovery is permitted by this configuration. " if s["background_research_configured"] else "Background discovery is disabled by this deployment profile. ")

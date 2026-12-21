@@ -1,6 +1,6 @@
 import os, json, concurrent.futures, threading, asyncio, re
 import httpx
-from . import config, store, research, weather, conversation, typing, native, assistant_tools, personal_memory, live_tools, cognition, preferences, freshness
+from . import config, store, research, weather, conversation, typing, native, assistant_tools, personal_memory, live_tools, cognition, preferences, freshness, runtime_mode
 GPU_LOCK=threading.Lock()
 class InferenceError(RuntimeError):
     """Safe operator-facing message, never raw upstream content."""
@@ -10,11 +10,11 @@ def checked_answer(answer):
         raise InferenceError("The AI provider returned an empty answer. Try again or select another chat model.")
     return answer.strip()
 
-async def cloud_request(key,messages):
+async def cloud_request(key,messages,model=None):
     async with httpx.AsyncClient(timeout=httpx.Timeout(40,connect=8)) as client:
         return await client.post("https://openrouter.ai/api/v1/chat/completions",
             headers={"Authorization":"Bearer "+key},
-            json={"model":config.MODEL,"messages":messages,"max_tokens":1200,"stream":False})
+            json={"model":model or config.MODEL,"messages":messages,"max_tokens":1200,"stream":False})
 
 def cloud_status(code):
     return {
@@ -26,25 +26,27 @@ def cloud_status(code):
     }.get(code, f"OpenRouter returned HTTP {code}. Try again or check provider status.")
 
 def infer(messages):
-    if config.PROVIDER=="native":
+    try:provider,model=runtime_mode.resolve()
+    except ValueError as e:raise InferenceError(str(e)) from None
+    if provider=="native":
         try:
             with GPU_LOCK:return checked_answer(native.run("chat",{"messages":messages}))
         except RuntimeError as e:raise InferenceError(str(e)) from None
-    if config.PROVIDER=="ollama":
+    if provider=="ollama":
         try:
             with GPU_LOCK:
-                r=httpx.post(config.OLLAMA+"/api/chat",json={"model":config.MODEL,"messages":messages,"stream":False,"keep_alive":0,"options":{"num_ctx":4096}},timeout=180)
+                r=httpx.post(config.OLLAMA+"/api/chat",json={"model":model,"messages":messages,"stream":False,"keep_alive":0,"options":{"num_ctx":4096}},timeout=180)
             r.raise_for_status()
             return checked_answer(r.json()["message"]["content"])
         except httpx.TimeoutException: raise InferenceError("Local model timed out. Try a smaller model or wait for GPU work to finish.") from None
         except httpx.HTTPError: raise InferenceError("Cannot reach the local Ollama model. Confirm Ollama is running and the selected model is installed.") from None
         except (ValueError,KeyError,TypeError): raise InferenceError("Ollama returned an invalid response.") from None
-    if config.PROVIDER=="openrouter":
+    if provider=="openrouter":
         key=os.environ.get("OPENROUTER_API_KEY","").strip()
-        if not key or not config.MODEL: raise InferenceError("Set OPENROUTER_API_KEY and NEXORA_MODEL in Render Environment.")
+        if not key or not model: raise InferenceError("Set OPENROUTER_API_KEY and NEXORA_MODEL in Render Environment.")
         try:
             # Absolute deadline, even if the upstream sends whitespace keep-alives.
-            r=asyncio.run(asyncio.wait_for(cloud_request(key,messages),timeout=45))
+            r=asyncio.run(asyncio.wait_for(cloud_request(key,messages,model),timeout=45))
             r.raise_for_status()
             payload=r.json()
             if payload.get("error"):

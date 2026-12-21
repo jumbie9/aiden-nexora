@@ -1,4 +1,4 @@
-# Aiden Aether 4.6 — Cloud and Portable Edition
+# Aiden Aether 4.8 — Cloud and Portable Edition
 
 **Testing on Render first? Follow CLOUD_STAGE_SETUP.md. The same source also runs natively at home.**
 
@@ -7,7 +7,15 @@ Extract this entire ZIP to a writable folder on your SSD, external SSD or USB dr
 
 Important distinction: this is portable source and data, not a universal executable binary. Windows, macOS and Linux use different native dependency formats and GPU drivers. The first time you run on a new host or from a changed drive location, the installer may build a new native Python dependency directory. It uses the host Python interpreter, not a VM. A compatible 64-bit host Python 3.11/3.12 and permission to run programs are prerequisites. There is no promise of compatibility with every computer, including old Intel Macs or restricted work machines. PyTorch/other native binary wheel availability determines exact supported configurations.
 
-## New in 4.6 — independent learning and code evolution
+## New in 4.8 — hybrid inference and single-prompt workflows
+
+Read HYBRID_WORKFLOWS_4.8.md for cloud and home setup.
+
+## In 4.7 — conversational image requests
+
+Read IMAGE_CHAT_FIX_4.7.md for the fix and Render image engine setup.
+
+## In 4.6 — independent learning and code evolution
 
 See SELF_LEARNING_AND_EVOLUTION_4.6.md for the cloud and home activation steps.
 

@@ -33,7 +33,10 @@ def child_env(settings):
     env.update({"AETHER_PROFILE":"local","AETHER_STORAGE_MODE":"local","AETHER_BACKGROUND_RESEARCH":"1","AETHER_PORTABLE_SESSION":"1","AETHER_DATA":str(DATA),"AETHER_PROVIDER":"native","AETHER_MODEL":settings["model"],"AETHER_NATIVE_BACKEND":settings.get("backend","transformers"),"AETHER_NATIVE_DEVICE":settings.get("device","auto"),"AETHER_IMAGES":"1" if settings["full"] else "0","AETHER_IMAGE_PROVIDER":"local","AETHER_CREATIVE_STUDIO":"0","AETHER_AUTONOMY":"1" if settings.get("allow_improvement") else "0","AETHER_WEB":"0" if settings.get("offline") else "1","AETHER_IMAGE_OFFLINE":"1" if settings.get("offline") else "0","AETHER_ALLOW_CPU_IMAGES":"1" if settings.get("cpu_images") else "0","HOST":"127.0.0.1","PORT":str(settings.get("port",8000)),"HF_HOME":str(DATA/"hf_cache"),"PIP_CACHE_DIR":str(ROOT/".package-cache"),"PYTHONUTF8":"1","TOKENIZERS_PARALLELISM":"false"})
     # Explicit download/cache dir remains portable. Prevent inherited global HF offline flags blocking initial download.
     env.pop("HF_HUB_OFFLINE",None);env.pop("TRANSFORMERS_OFFLINE",None)
-    env.pop("OPENROUTER_API_KEY",None)
+    if settings.get("hybrid") and not settings.get("offline"):
+        # Explicit per-launch permission; secrets remain in the inherited environment.
+        if env.get("OPENROUTER_API_KEY") and (env.get("AETHER_IMAGE_MODEL") or env.get("NEXORA_IMAGE_MODEL")):env["AETHER_IMAGE_PROVIDER"]="openrouter"
+    else:env.pop("OPENROUTER_API_KEY",None)
     return env
 def read_state():
     if not STATE.is_file():return None
@@ -48,7 +51,7 @@ def run(cmd,**kw):
     subprocess.run([str(x) for x in cmd],check=True,**kw)
 def install(s,env,repair=False,offline=False):
     py=executable(env);marker=env/".installed"
-    desired=json.dumps({"full":s["full"],"backend":s["backend"],"version":"4.6"})
+    desired=json.dumps({"full":s["full"],"backend":s["backend"],"version":"4.8"})
     if repair or not py.is_file() or not marker.is_file() or marker.read_text()!=desired:
         if offline:raise RuntimeError("Native dependencies missing on this host. Connect to the internet and run the installer normally.")
         if shutil.disk_usage(env.parent if env.parent.exists() else ROOT).free<10*1024**3:raise RuntimeError("At least 10 GB free is required for native packages.")
@@ -89,7 +92,7 @@ def doctor(s,deep=False,test=False):
         run([py,ROOT/"tools/diagnostics.py"]+(["--test-model"] if test else []),env=child_env(s),cwd=ROOT)
     elif test:raise RuntimeError("Install native dependencies first.")
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument("--repair",action="store_true");p.add_argument("--chat-only",action="store_true");p.add_argument("--full",action="store_true");p.add_argument("--host-cache",action="store_true");p.add_argument("--offline",action="store_true");p.add_argument("--model",choices=["qwen-1.5b","qwen-0.5b"]);p.add_argument("--backend",choices=["transformers","gguf"]);p.add_argument("--device",choices=["auto","cpu","cuda","mps"]);p.add_argument("--cpu-images",action="store_true");p.add_argument("--allow-improvement",action="store_true");p.add_argument("--no-run",action="store_true");p.add_argument("--yes",action="store_true");p.add_argument("--doctor",action="store_true");p.add_argument("--verify-models",action="store_true");p.add_argument("--test-model",action="store_true")
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument("--repair",action="store_true");p.add_argument("--chat-only",action="store_true");p.add_argument("--full",action="store_true");p.add_argument("--host-cache",action="store_true");p.add_argument("--offline",action="store_true");p.add_argument("--hybrid",action="store_true",help="Allow configured cloud inference keys for this launch only");p.add_argument("--model",choices=["qwen-1.5b","qwen-0.5b"]);p.add_argument("--backend",choices=["transformers","gguf"]);p.add_argument("--device",choices=["auto","cpu","cuda","mps"]);p.add_argument("--cpu-images",action="store_true");p.add_argument("--allow-improvement",action="store_true");p.add_argument("--no-run",action="store_true");p.add_argument("--yes",action="store_true");p.add_argument("--doctor",action="store_true");p.add_argument("--verify-models",action="store_true");p.add_argument("--test-model",action="store_true")
     p.add_argument("--backup",type=Path);p.add_argument("--restore",type=Path);p.add_argument("--restore-to",type=Path);p.add_argument("--include-models",action="store_true")
     p.add_argument("--port",type=int);p.add_argument("--no-browser",action="store_true");a=p.parse_args()
     if sys.version_info[:2] not in {(3,11),(3,12)}:raise RuntimeError("Use host Python 3.11 or 3.12 (64-bit). See START_HERE.md.")
@@ -111,7 +114,7 @@ def main():
             if prepared is None:return
         s,py=prepared
         if a.no_run:return
-        e=child_env(s);port=e["PORT"]
+        e=child_env({**s,"hybrid":a.hybrid});port=e["PORT"]
         run([py,"-c","from nexora.config import PASSWORD; print('Login: admin');print('Password:', PASSWORD)"],env=e,cwd=ROOT)
         print("Open http://127.0.0.1:"+port+" or http://127.0.0.1:"+port+"/gallery. To stop, press Ctrl+C.",flush=True)
         if not a.no_browser:
@@ -123,7 +126,7 @@ def prepare(a):
     first=s is None
     if first:
         s={"model":"qwen-1.5b","full":not a.chat_only,"backend":"transformers","device":"auto"}
-        print("Aiden Aether 4.6 portable install — downloads native packages and model weights to your drive. Full install may use tens of GB. No paid inference required.")
+        print("Aiden Aether 4.8 portable install — downloads native packages and model weights to your drive. Full install may use tens of GB. No paid inference required.")
         print("Model terms: https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct ; https://huggingface.co/openai/whisper-tiny ; https://huggingface.co/stabilityai/sdxl-turbo")
         if not a.yes and input("Continue with the downloads and applicable model terms? [y/N] ").strip().lower() not in {"y","yes"}:return
     if a.chat_only:s["full"]=False
