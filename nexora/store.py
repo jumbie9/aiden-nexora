@@ -49,6 +49,8 @@ def init():
     languages.init()
     from . import proficiency
     proficiency.init()
+    from . import metacognition
+    metacognition.init()
 def setting(key, default):
     with connect() as c:
         r=c.execute("SELECT value FROM settings WHERE key=?", (key,)).fetchone()

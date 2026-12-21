@@ -10,4 +10,9 @@ RUN python -m compileall -q main.py nexora portable_ops.py
 USER aiden
 ENV HOST=0.0.0.0 PORT=8000 AETHER_PROFILE=cloud NEXORA_DATA=/data
 ENV AETHER_IMAGES=0 AETHER_BACKGROUND_RESEARCH=1 AETHER_STORAGE_MODE=ephemeral
+# Syntax compilation alone cannot detect missing imported modules.
+# Use isolated dummy configuration; never require real deployment credentials at build time.
+RUN set -eu; test_data="$(mktemp -d)"; trap 'rm -rf "$test_data"' EXIT; \
+    AETHER_DATA="$test_data" AETHER_PASSWORD=build-test-only AETHER_WEB=0 \
+    AETHER_BACKGROUND_RESEARCH=0 python -c "from main import app; from nexora import store; store.init(); assert app.title"
 CMD ["python","main.py"]

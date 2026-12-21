@@ -1,5 +1,7 @@
-Aiden Aether 4.14
-PASS: 175 Python automated tests (6 new metacognitive tests); 8 simulated JS tests; Python compilation and static JS syntax checks.
-New coverage: automatic goal selection and rotation; measured progress (including completed failed assessments); no-progress review; blocked goals; assessment model reset; pause without writes; no added inference in observations; no raw user text in observations; authenticated status and refresh; direct consciousness query; state included in SQLite backup; simulated UI rendering and workspace pause.
-Previous 4.13 language and training regression coverage retained.
-NOT VERIFIED: real cloud deploy/uptime, live model performance, actual browser rendering, GPU training, mastery of all languages, consciousness or subjective experience. Models/weights not bundled.
+Aiden Aether 4.14 — startup repair verification
+PASS: 175 Python automated tests (including all 6 metacognition tests).
+PASS: 8 simulated JS tests; Python compilation and static JS syntax checks.
+PASS: Isolated cloud-profile import and database initialization.
+PASS: Real local Uvicorn server using cloud profile and disabled web/background research. /healthz HTTP 200 (version 4.14, cloud), authenticated cognitive refresh/status HTTP 200, direct metacognitive chat HTTP 200, SQLite state persisted; clean shutdown.
+The missing metacognition module was reconstructed against the included tests and documentation. Database initialization and a Dockerfile build-time import guard were added.
+NOT VERIFIED: actual Docker build or Render redeploy, exact Render dependency versions, live provider performance, real browser rendering, GPU training, model mastery or subjective experience. Models/weights not bundled.
