@@ -1,6 +1,8 @@
-# Aiden Aether 4.9 — Cloud and Portable Edition
+# Aiden Aether 4.10 — Cloud and Portable Edition
 
-**New in 4.9: Cloudflare Workers AI image generation from chat. Read CLOUDFLARE_IMAGE_SETUP_4.9.md.**
+**New in 4.10: Clickable image viewer and original PNG downloads. Read IMAGE_VIEWER_4.10.md.**
+
+**In 4.9: Cloudflare Workers AI image generation from chat. Read CLOUDFLARE_IMAGE_SETUP_4.9.md.**
 
 **In 4.8: Hybrid inference mode and single-prompt text/image/document workflows. Read HYBRID_WORKFLOWS_4.8.md first.**
 
@@ -10,7 +12,7 @@
 
 **Testing on Render first? Follow CLOUD_STAGE_SETUP.md. The same source also runs natively at home.**
 
-**Start with START_HERE.md and the START_WINDOWS.bat / START_MAC.command / START_LINUX.sh launchers.** This is the 4.9 native setup; Ollama and Render instructions below describe optional legacy paths.
+**Start with START_HERE.md and the START_WINDOWS.bat / START_MAC.command / START_LINUX.sh launchers.** This is the 4.10 native setup; Ollama and Render instructions below describe optional legacy paths.
 An original, local-first Python personal intelligence system. Inspired by the idea of a fictional autonomous research assistant, not a recreation of Person of Interest or its proprietary assets.
 
 ## Autonomous learning and code evolution

@@ -8,9 +8,9 @@ async function load(){
   $('gallery').replaceChildren();$('galleryStatus').textContent=data.total?'':'No images yet.';
   for(const x of data.items){
    const card=document.createElement('article');card.className='panel';const img=document.createElement('img');img.src=x.url;img.alt=x.prompt;img.loading='lazy';
-   const caption=document.createElement('p');caption.textContent=x.prompt;const open=document.createElement('a');open.href=x.url;open.textContent='View';open.className='button quiet';open.target='_blank';open.rel='noopener';
+   const caption=document.createElement('p');caption.textContent=x.prompt;const open=document.createElement('button');open.type='button';open.textContent='View';open.className='quiet';open.onclick=()=>window.AidenImages.show(x.url,x.prompt,open);
    const download=document.createElement('a');download.href=x.url;download.download=x.id+'.png';download.textContent='Download';download.className='button quiet';
-   card.append(img,caption,open,download);$('gallery').append(card);
+   card.append(window.AidenImages.attach(img),caption,open,download);$('gallery').append(card);
   }
  }catch(e){$('galleryStatus').textContent=e.message}
 }

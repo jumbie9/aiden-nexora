@@ -49,7 +49,7 @@ def health(): return {"status":"ok","version":config.VERSION,"profile":config.PR
 def home(): return FileResponse(config.ROOT/"static/index.html")
 @app.get("/static/{name}",dependencies=[Depends(auth)])
 def static(name:str):
-    if name not in {"app.js","style.css","studio.js","creative_studio.js","autonomy.js","crawler_ui.js","weather_ui.js","discovery_ui.js","gallery.js","mic.js","cognition.js","settings.js"}: raise HTTPException(404)
+    if name not in {"app.js","style.css","studio.js","creative_studio.js","autonomy.js","crawler_ui.js","weather_ui.js","discovery_ui.js","gallery.js","mic.js","cognition.js","settings.js","image_viewer.js"}: raise HTTPException(404)
     return FileResponse(config.ROOT/"static"/name)
 class Question(BaseModel): question:str=Field(min_length=1,max_length=2000)
 class Topics(BaseModel): topics:list[str]=Field(max_length=20)
@@ -257,10 +257,10 @@ async def gallery_upload(request:Request):
     return await run_in_threadpool(gallery.save,bytes(raw),request.query_params.get("name","Uploaded image"))
 
 @app.get("/api/images/{name}",dependencies=[Depends(auth)])
-def images(name:str):
+def images(name:str,download:bool=False):
     import re
     if not re.fullmatch(r"[a-f0-9]{32}\.png",name) or not (config.IMAGES/name).is_file() or (config.IMAGES/name).is_symlink(): raise HTTPException(404)
-    return FileResponse(config.IMAGES/name,media_type="image/png")
+    return FileResponse(config.IMAGES/name,media_type="image/png",filename="Aiden-"+name if download else None)
 class CreativeConfirmation(BaseModel): confirmed:bool
 class CreativeArtRequest(BaseModel):
     preset:str=Field(max_length=40)
