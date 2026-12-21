@@ -1,6 +1,12 @@
-# Aiden Aether 4.10 — Cloud and Portable Edition
+# Aiden Aether 4.13 — Cloud and Portable Edition
 
-**New in 4.10: Clickable image viewer and original PNG downloads. Read IMAGE_VIEWER_4.10.md.**
+**New in 4.13: Skill-level language assessments, balanced coverage and adaptive review, with optional local-only FLORES+ evaluation import. Read LANGUAGE_COMPETENCY_4.13.md.**
+
+**In 4.12: Automatic model proficiency diagnostics and opt-in local CUDA LoRA training with candidate regression gates and rollback. Read AUTOMATIC_MODEL_LEARNING_4.12.md.**
+
+**In 4.11: Autonomous human-language and computer-language study, with a persistent curriculum and optional model sample tests. Read LANGUAGE_LEARNING_4.11.md.**
+
+**In 4.10: Clickable image viewer and original PNG downloads. Read IMAGE_VIEWER_4.10.md.**
 
 **In 4.9: Cloudflare Workers AI image generation from chat. Read CLOUDFLARE_IMAGE_SETUP_4.9.md.**
 
@@ -12,7 +18,7 @@
 
 **Testing on Render first? Follow CLOUD_STAGE_SETUP.md. The same source also runs natively at home.**
 
-**Start with START_HERE.md and the START_WINDOWS.bat / START_MAC.command / START_LINUX.sh launchers.** This is the 4.10 native setup; Ollama and Render instructions below describe optional legacy paths.
+**Start with START_HERE.md and the START_WINDOWS.bat / START_MAC.command / START_LINUX.sh launchers.** This is the 4.13 native setup; Ollama and Render instructions below describe optional legacy paths.
 An original, local-first Python personal intelligence system. Inspired by the idea of a fictional autonomous research assistant, not a recreation of Person of Interest or its proprietary assets.
 
 ## Autonomous learning and code evolution

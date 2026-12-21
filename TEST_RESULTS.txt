@@ -1,5 +1,4 @@
-Aiden Aether 4.10 — image viewer and download
-PASS: 148 Python tests, including original PNG bytes/attachment header/authentication and viewer assets/load order.
-PASS: 7 simulated browser JavaScript tests, including viewer click, download URL, original file copy/share flow, zoom toggle, close/focus, invalid URL rejection.
-PASS: frontend JS syntax and Python compilation.
-NOT VERIFIED: Actual browser rendering, real downloads through browser UI, OS share/clipboard, Render live rollout. Optional Playwright browser test could not launch because the Chromium binary is absent. No live provider call made in this turn. Existing 4.9 Cloudflare handling retained. Chat image history persistence and ephemeral storage semantics unchanged.
+Aiden Aether 4.13
+PASS: 169 Python tests (6 new skill-lab/importer tests) and 7 simulated JS tests; all JS syntax checks and Python compilation.
+PASS: curated bank count (147), 45 subjects, per-skill coverage, breadth-first selection, weak-target review, fixture alignment/choices, local-only imported assessment, cloud exclusion. Existing 4.12 training regression logic retained and mock-tested.
+NOT VERIFIED: live gated FLORES+ data download or real provider assessment; real CUDA LoRA training, actual language mastery, Render update or browser UI. No corpus or model weights downloaded or bundled. Imported benchmark designed for evaluation only.

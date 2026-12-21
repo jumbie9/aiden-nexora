@@ -45,6 +45,10 @@ def init():
         """)
     from . import cognition
     cognition.init()
+    from . import languages
+    languages.init()
+    from . import proficiency
+    proficiency.init()
 def setting(key, default):
     with connect() as c:
         r=c.execute("SELECT value FROM settings WHERE key=?", (key,)).fetchone()

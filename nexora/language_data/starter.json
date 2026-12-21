@@ -1,0 +1,22 @@
+{
+"spa":{"name":"Spanish","sample":"Hello = Hola; Thank you = Gracias; Good morning = Buenos días.","question":"Translate 'thank you' into Spanish. Return only the translation.","answers":["gracias"]},
+"fra":{"name":"French","sample":"Hello = Bonjour; Thank you = Merci; Good evening = Bonsoir.","question":"Translate 'thank you' into French. Return only the translation.","answers":["merci"]},
+"deu":{"name":"German","sample":"Hello = Hallo; Thank you = Danke; Good morning = Guten Morgen.","question":"Translate 'thank you' into German. Return only the translation.","answers":["danke","danke schön"]},
+"por":{"name":"Portuguese","sample":"Hello = Olá; Thank you = Obrigado/Obrigada; Good morning = Bom dia.","question":"Give the Portuguese greeting 'good morning'. Return only the phrase.","answers":["bom dia"]},
+"ita":{"name":"Italian","sample":"Hello = Ciao; Thank you = Grazie; Good morning = Buongiorno.","question":"Translate 'thank you' into Italian. Return only the translation.","answers":["grazie"]},
+"hin":{"name":"Hindi","sample":"Hello = नमस्ते; Thank you = धन्यवाद.","question":"Translate 'hello' into Hindi using Devanagari. Return only the greeting.","answers":["नमस्ते","नमस्कार"]},
+"jpn":{"name":"Japanese","sample":"Hello = こんにちは; Thank you = ありがとう.","question":"Translate 'thank you' into casual Japanese using kana. Return only the phrase.","answers":["ありがとう"]},
+"kor":{"name":"Korean","sample":"Hello (polite) = 안녕하세요; Thank you (formal) = 감사합니다.","question":"Give the formal Korean phrase for 'thank you' in Hangul. Return only the phrase.","answers":["감사합니다"]},
+"cmn":{"name":"Mandarin Chinese","sample":"Hello = 你好; Thank you = 谢谢 / 謝謝.","question":"Translate 'thank you' into Mandarin Chinese using Chinese characters. Return only the phrase.","answers":["谢谢","謝謝"]},
+"tam":{"name":"Tamil","sample":"Hello = வணக்கம்; Thank you = நன்றி.","question":"Translate 'thank you' into Tamil script. Return only the phrase.","answers":["நன்றி"]},
+"rus":{"name":"Russian","sample":"Hello (informal) = Привет; Thank you = Спасибо.","question":"Translate 'thank you' into Russian. Return only the word.","answers":["спасибо"]},
+"arb":{"name":"Standard Arabic","sample":"Hello = مرحبًا; Thank you = شكرًا.","question":"Translate 'thank you' into Arabic script. Return only the word.","answers":["شكرا","شكرًا"]},
+"code:python":{"name":"Python","sample":"print('Hello'); len([1, 2, 3]) returns 3. Indentation defines blocks.","question":"What is the output of Python print(sum([2, 4, 6]))? Return only the number.","answers":["12"]},
+"code:javascript":{"name":"JavaScript","sample":"console.log('Hello'); const squares = [1,2,3].map(x => x*x);","question":"What is the result of JavaScript [1,2,3].map(x => x*2).join(',')? Return only the string without quotes.","answers":["2,4,6"]},
+"code:java":{"name":"Java","sample":"System.out.println(\"Hello\"); Java arrays use zero-based indices.","question":"What does Java System.out.println(new int[]{3, 7, 9}[1]); print? Return only the number.","answers":["7"]},
+"code:c":{"name":"C","sample":"Use printf from stdio.h. C arrays use zero-based indices.","question":"In C, what is the integer result of 17 % 5? Return only the number.","answers":["2"]},
+"code:sql":{"name":"SQL","sample":"SELECT name FROM users WHERE active = 1; SELECT COUNT(*) FROM users;","question":"Which SQL aggregate counts rows including rows containing NULL? Return only the function expression.","answers":["count(*)"]},
+"code:rust":{"name":"Rust","sample":"fn main() { println!(\"Hello\"); } Rust uses ownership and borrowing.","question":"What does Rust println!(\"{}\", 2_i32.pow(3)); print? Return only the number.","answers":["8"]},
+"code:html":{"name":"HTML","sample":"<h1>Title</h1> defines a heading; <a href=\"/\">Home</a> creates a link.","question":"Which HTML element creates a hyperlink? Return only the element name.","answers":["a","<a>"]},
+"code:css":{"name":"CSS","sample":"p { color: blue; } sets the text color on paragraphs.","question":"Which CSS property sets text color? Return only the property name.","answers":["color"]}
+}

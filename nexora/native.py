@@ -19,6 +19,9 @@ def status():
 def run(action,payload):
     if action=="chat" and not status()["ready"]:raise RuntimeError("Native model not installed. Run the portable installer with --repair.")
     if action=="transcribe" and not status()["whisper_ready"]:raise RuntimeError("Local speech model not installed. Run the portable installer with --repair.")
+    if action=="chat":
+        from . import training
+        payload={**payload,"adapter":training.active_adapter()}
     env=os.environ.copy()
     env.update({"HF_HUB_OFFLINE":"1","TRANSFORMERS_OFFLINE":"1","TOKENIZERS_PARALLELISM":"false"})
     try:

@@ -4,8 +4,8 @@ from datetime import datetime,timezone
 from . import config,store,conversation,personal_memory,live_tools,calculator,cognition,preferences
 
 def status():
-    from . import autonomy,discovery,image_intent,runtime_mode
-    return {"image_generation":image_intent.provider_status()["provider"],"profile":config.PROFILE,"runtime":runtime_mode.status(),"provider":runtime_mode.status()["provider"],"model":runtime_mode.status()["model"],"web_available":live_tools.allowed(),"storage":config.STORAGE_MODE,"memory":"SQLite explicit notes and conversation recall","memory_count":len(personal_memory.rows()),"calculator":"bounded exact arithmetic and numeric Python subset","headlines":live_tools.allowed(),"general_search_configured":live_tools.allowed() and live_tools.web_search_configured(),"stock_quotes_configured":live_tools.allowed() and live_tools.quote_configured(),"background_research_configured":config.BACKGROUND_RESEARCH,"code_testing":"restricted ranking interpreter or local Docker; no arbitrary Python","self_improvement_enabled":autonomy.enabled(),"self_improvement_available":autonomy.available(),"independent_learning_active":discovery.enabled(),"external_api":"fixed read-only adapters; no arbitrary API or account actions"}
+    from . import autonomy,discovery,image_intent,runtime_mode,languages
+    return {"image_generation":image_intent.provider_status()["provider"],"profile":config.PROFILE,"runtime":runtime_mode.status(),"provider":runtime_mode.status()["provider"],"model":runtime_mode.status()["model"],"web_available":live_tools.allowed(),"storage":config.STORAGE_MODE,"memory":"SQLite explicit notes and conversation recall","memory_count":len(personal_memory.rows()),"calculator":"bounded exact arithmetic and numeric Python subset","headlines":live_tools.allowed(),"general_search_configured":live_tools.allowed() and live_tools.web_search_configured(),"stock_quotes_configured":live_tools.allowed() and live_tools.quote_configured(),"background_research_configured":config.BACKGROUND_RESEARCH,"code_testing":"restricted ranking interpreter or local Docker; no arbitrary Python","self_improvement_enabled":autonomy.enabled(),"self_improvement_available":autonomy.available(),"independent_learning_active":discovery.enabled(),"language_learning_active":languages.enabled(),"external_api":"fixed read-only adapters; no arbitrary API or account actions"}
 
 def describe():
     s=status()
@@ -19,12 +19,15 @@ def describe():
       +("Stock quotes are configured but provider availability is not guaranteed; results are dated, not necessarily real-time. " if s["stock_quotes_configured"] else "Stock quotes need an optional Alpha Vantage API key and enabled web access. ")
       +("Background discovery is permitted by this configuration. " if s["background_research_configured"] else "Background discovery is disabled by this deployment profile. ")
       +("I monitor my operational state and maintain evidence-retrieval forecasts in an experimental shared workspace. " if cognition.enabled() else "The experimental operational workspace is paused. ")
+      +("Dedicated language study is active. " if s["language_learning_active"] else "Dedicated language study is paused or disabled. ")
       +("I independently choose public subjects and index evidence when discovery is active. " if s["independent_learning_active"] else "Independent learning is currently inactive. ")
       +("My automatic ranking-code improvement is enabled: I can generate, test, deploy and roll back a restricted arithmetic function. " if s["self_improvement_enabled"] else "Automatic ranking-code improvement is currently off; enable it in Admin Lab if available. ")
-      +"I learn by retaining public evidence and using weak retrieval-training signals and feedback; this does not retrain my language model weights. I cannot modify my core program, run arbitrary programs or access private accounts. I can be wrong, and I simulate an empathetic conversational style rather than experience consciousness or feelings.")
+      +"I learn by retaining public evidence and using weak retrieval-training signals and feedback; background indexing does not retrain model weights. A separately enabled local adapter trainer can update small additional neural-network weights only after fixed regression tests; it cannot train hosted OpenRouter model weights. I cannot modify my core program, run arbitrary programs or access private accounts. I can be wrong, and I simulate an empathetic conversational style rather than experience consciousness or feelings.")
 
 def handle(q,allow_web=True):
     t=q.strip();norm=t.rstrip("?! .").lower()
+    from . import languages
+    if languages.skill_question(t):return languages.describe(),[],"language_learning"
     if norm in {"what have you learned","what did you learn","show your learning progress","show your improvement progress","show self improvement","show self-improvement"}:
         from . import autonomy,discovery
         d=discovery.status();a=autonomy.status();last=d["last"];cycle=a["last"]

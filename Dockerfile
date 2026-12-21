@@ -9,5 +9,5 @@ COPY tools/ tools/
 RUN python -m compileall -q main.py nexora portable_ops.py
 USER aiden
 ENV HOST=0.0.0.0 PORT=8000 AETHER_PROFILE=cloud NEXORA_DATA=/data
-ENV AETHER_IMAGES=0 AETHER_BACKGROUND_RESEARCH=0 AETHER_STORAGE_MODE=ephemeral
+ENV AETHER_IMAGES=0 AETHER_BACKGROUND_RESEARCH=1 AETHER_STORAGE_MODE=ephemeral
 CMD ["python","main.py"]

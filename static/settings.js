@@ -19,7 +19,7 @@ async function openSettings(){
     for(const [key,id] of Object.entries(settingFields)){const el=$(id);if(el.type==='checkbox')el.checked=data.preferences[key];else el.value=data.preferences[key]}
     const modes=data.capabilities.runtime.options;for(const option of $("settingInference").options)option.disabled=!modes[option.value]&&option.value!==data.preferences.inference_mode;
     renderSettingProviders(data.capabilities);
-    $('settingLearningState').textContent='Discovery '+(data.discovery_enabled?'active':'inactive')+' · cognitive workspace '+(data.workspace_enabled?'active':'paused')+' · research '+(data.research_paused?'paused':'not paused');
+    $('settingLearningState').textContent='Discovery '+(data.discovery_enabled?'active':'inactive')+' · language learning '+(data.language_learning_enabled?'active':'inactive')+' · cognitive workspace '+(data.workspace_enabled?'active':'paused')+' · research '+(data.research_paused?'paused':'not paused');
     state.preferences=data.preferences;settingReady=true;$('settingsSave').disabled=false;$('settingsStatus').textContent='';
   }catch(e){$('settingsStatus').textContent=e.message}
 }

@@ -6,13 +6,19 @@ from fastapi import FastAPI, Depends, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from pydantic import BaseModel, Field
-from nexora import config, store, research, engine, evolution, scenario, image_studio, creative_studio, autonomy, crawler, lexicon, weather, discovery, cloud_image, gallery, native, assistant_tools, personal_memory, cognition, preferences, image_intent, runtime_mode, workflow
+from nexora import config, store, research, engine, evolution, scenario, image_studio, creative_studio, autonomy, crawler, lexicon, weather, discovery, cloud_image, gallery, native, assistant_tools, personal_memory, cognition, preferences, image_intent, runtime_mode, workflow, languages, proficiency, training
 stop=threading.Event()
 def worker():
     while not stop.is_set():
         try:
+            if languages.enabled():languages.cycle()
+        except Exception as e:store.log("language worker error",type(e).__name__)
+        try:
             if discovery.enabled():discovery.cycle()
         except Exception as e:store.log("research worker error",type(e).__name__)
+        try:
+            if proficiency.allowed() and not stop.is_set():proficiency.cycle()
+        except Exception as e:store.log("assessment worker error",type(e).__name__)
         stop.wait(config.INTERVAL)
 @asynccontextmanager
 async def lifespan(app):
@@ -23,9 +29,10 @@ async def lifespan(app):
         auto_thread=threading.Thread(target=autonomy.worker,args=(stop,),daemon=True); auto_thread.start()
         crawl_thread=threading.Thread(target=crawler.worker,args=(stop,),daemon=True); crawl_thread.start()
         cognitive_thread=threading.Thread(target=cognition.worker,args=(stop,),daemon=True); cognitive_thread.start()
+        training_thread=threading.Thread(target=training.worker,args=(stop,),daemon=True); training_thread.start()
         try:yield
         finally:
-            stop.set(); thread.join(timeout=2); auto_thread.join(timeout=2); crawl_thread.join(timeout=2); cognitive_thread.join(timeout=2)
+            stop.set(); thread.join(timeout=2); auto_thread.join(timeout=2); crawl_thread.join(timeout=2); cognitive_thread.join(timeout=2); training_thread.join(timeout=8)
 app=FastAPI(title="Aiden Aether "+config.VERSION,lifespan=lifespan,docs_url=None,redoc_url=None,openapi_url=None)
 basic=HTTPBasic()
 def auth(c:HTTPBasicCredentials=Depends(basic)):
@@ -49,7 +56,7 @@ def health(): return {"status":"ok","version":config.VERSION,"profile":config.PR
 def home(): return FileResponse(config.ROOT/"static/index.html")
 @app.get("/static/{name}",dependencies=[Depends(auth)])
 def static(name:str):
-    if name not in {"app.js","style.css","studio.js","creative_studio.js","autonomy.js","crawler_ui.js","weather_ui.js","discovery_ui.js","gallery.js","mic.js","cognition.js","settings.js","image_viewer.js"}: raise HTTPException(404)
+    if name not in {"app.js","style.css","studio.js","creative_studio.js","autonomy.js","crawler_ui.js","weather_ui.js","discovery_ui.js","gallery.js","mic.js","cognition.js","settings.js","image_viewer.js","languages_ui.js"}: raise HTTPException(404)
     return FileResponse(config.ROOT/"static"/name)
 class Question(BaseModel): question:str=Field(min_length=1,max_length=2000)
 class Topics(BaseModel): topics:list[str]=Field(max_length=20)
@@ -103,8 +110,27 @@ def discovery_status():return discovery.status()
 def discovery_config(q:DiscoverySwitch):return discovery.configure(q.enabled)
 @app.post("/api/discovery/run",dependencies=D)
 def discovery_run():return discovery.cycle()
+@app.get("/api/languages",dependencies=[Depends(auth)])
+def language_status():return {**languages.status(),"assessment":proficiency.status(),"training":training.status()}
+@app.post("/api/languages/configure",dependencies=D)
+def language_config(q:DiscoverySwitch):return languages.configure(q.enabled)
+@app.post("/api/languages/run",dependencies=D)
+def language_run():return languages.cycle()
+@app.post("/api/languages/assessment",dependencies=D)
+def assessment_config(q:DiscoverySwitch):
+    store.set_setting("assessment_enabled",q.enabled)
+    return proficiency.status()
+@app.post("/api/languages/training/pause",dependencies=D)
+def training_pause(q:DiscoverySwitch):
+    if config.CLOUD:raise HTTPException(403,"Local training only")
+    store.set_setting("training_paused",q.enabled)
+    return training.status()
+@app.post("/api/languages/training/rollback",dependencies=D)
+def training_rollback():
+    if config.CLOUD:raise HTTPException(403,"Local training only")
+    return training.rollback()
 @app.get("/api/settings",dependencies=[Depends(auth)])
-def get_preferences():return {"preferences":preferences.get(),"capabilities":assistant_tools.status(),"research_paused":store.setting("paused",False),"workspace_enabled":cognition.enabled(),"discovery_enabled":discovery.enabled()}
+def get_preferences():return {"preferences":preferences.get(),"capabilities":assistant_tools.status(),"research_paused":store.setting("paused",False),"workspace_enabled":cognition.enabled(),"discovery_enabled":discovery.enabled(),"language_learning_enabled":languages.enabled()}
 @app.post("/api/settings",dependencies=D)
 def save_preferences(q:preferences.Preferences):return {"preferences":preferences.save(q)}
 @app.get("/api/cognition",dependencies=[Depends(auth)])

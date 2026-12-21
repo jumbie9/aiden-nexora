@@ -17,7 +17,7 @@ services:
       - key: OPENROUTER_API_KEY
         sync: false
       - key: AETHER_BACKGROUND_RESEARCH
-        value: "0"
+        value: "1"
       - key: AETHER_WEB
         value: "1"
       - key: AETHER_IMAGE_PROVIDER
