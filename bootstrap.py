@@ -29,14 +29,18 @@ def torch_command(py):
     return args
 def child_env(settings):
     env=os.environ.copy()
+    requested_image_provider=env.get("AETHER_IMAGE_PROVIDER",env.get("NEXORA_IMAGE_PROVIDER","")).lower()
     # Never let previously configured cloud credentials/model/service settings change portable mode.
     env.update({"AETHER_PROFILE":"local","AETHER_STORAGE_MODE":"local","AETHER_BACKGROUND_RESEARCH":"1","AETHER_PORTABLE_SESSION":"1","AETHER_DATA":str(DATA),"AETHER_PROVIDER":"native","AETHER_MODEL":settings["model"],"AETHER_NATIVE_BACKEND":settings.get("backend","transformers"),"AETHER_NATIVE_DEVICE":settings.get("device","auto"),"AETHER_IMAGES":"1" if settings["full"] else "0","AETHER_IMAGE_PROVIDER":"local","AETHER_CREATIVE_STUDIO":"0","AETHER_AUTONOMY":"1" if settings.get("allow_improvement") else "0","AETHER_WEB":"0" if settings.get("offline") else "1","AETHER_IMAGE_OFFLINE":"1" if settings.get("offline") else "0","AETHER_ALLOW_CPU_IMAGES":"1" if settings.get("cpu_images") else "0","HOST":"127.0.0.1","PORT":str(settings.get("port",8000)),"HF_HOME":str(DATA/"hf_cache"),"PIP_CACHE_DIR":str(ROOT/".package-cache"),"PYTHONUTF8":"1","TOKENIZERS_PARALLELISM":"false"})
     # Explicit download/cache dir remains portable. Prevent inherited global HF offline flags blocking initial download.
     env.pop("HF_HUB_OFFLINE",None);env.pop("TRANSFORMERS_OFFLINE",None)
     if settings.get("hybrid") and not settings.get("offline"):
         # Explicit per-launch permission; secrets remain in the inherited environment.
-        if env.get("OPENROUTER_API_KEY") and (env.get("AETHER_IMAGE_MODEL") or env.get("NEXORA_IMAGE_MODEL")):env["AETHER_IMAGE_PROVIDER"]="openrouter"
-    else:env.pop("OPENROUTER_API_KEY",None)
+        if requested_image_provider=="cloudflare":
+            env["AETHER_IMAGE_PROVIDER"]="cloudflare"
+        elif env.get("OPENROUTER_API_KEY") and (env.get("AETHER_IMAGE_MODEL") or env.get("NEXORA_IMAGE_MODEL")):env["AETHER_IMAGE_PROVIDER"]="openrouter"
+    else:
+        for key in ("OPENROUTER_API_KEY","CLOUDFLARE_ACCOUNT_ID","CLOUDFLARE_API_TOKEN"):env.pop(key,None)
     return env
 def read_state():
     if not STATE.is_file():return None
@@ -51,7 +55,7 @@ def run(cmd,**kw):
     subprocess.run([str(x) for x in cmd],check=True,**kw)
 def install(s,env,repair=False,offline=False):
     py=executable(env);marker=env/".installed"
-    desired=json.dumps({"full":s["full"],"backend":s["backend"],"version":"4.8"})
+    desired=json.dumps({"full":s["full"],"backend":s["backend"],"version":"4.9"})
     if repair or not py.is_file() or not marker.is_file() or marker.read_text()!=desired:
         if offline:raise RuntimeError("Native dependencies missing on this host. Connect to the internet and run the installer normally.")
         if shutil.disk_usage(env.parent if env.parent.exists() else ROOT).free<10*1024**3:raise RuntimeError("At least 10 GB free is required for native packages.")
@@ -126,7 +130,7 @@ def prepare(a):
     first=s is None
     if first:
         s={"model":"qwen-1.5b","full":not a.chat_only,"backend":"transformers","device":"auto"}
-        print("Aiden Aether 4.8 portable install — downloads native packages and model weights to your drive. Full install may use tens of GB. No paid inference required.")
+        print("Aiden Aether 4.9 portable install — downloads native packages and model weights to your drive. Full install may use tens of GB. No paid inference required.")
         print("Model terms: https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct ; https://huggingface.co/openai/whisper-tiny ; https://huggingface.co/stabilityai/sdxl-turbo")
         if not a.yes and input("Continue with the downloads and applicable model terms? [y/N] ").strip().lower() not in {"y","yes"}:return
     if a.chat_only:s["full"]=False

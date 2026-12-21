@@ -107,16 +107,16 @@ async function send(image=false){
       if(r.image_prompt!==undefined){
         if(!r.image_prompt||!r.image_backend?.available)errors.push(r.image_backend?.reason||'Image prompt missing.');
         else{
-          const cloud=r.image_backend.provider==='openrouter';
-          if(cloud&&!confirm('Generate the requested image through OpenRouter? The prompt is sent to the provider and may incur charges.'))errors.push('Image generation cancelled; other results retained.');
+          const cloud=['openrouter','cloudflare'].includes(r.image_backend.provider);
+          if(cloud&&!confirm('Generate the requested image through '+r.image_backend.provider+'? Your prompt is sent to this provider; plan limits or charges may apply.'))errors.push('Image generation cancelled; other results retained.');
           else try{label='Generating image';$('presence').textContent=label+'…';const job=await api('image',{question:r.image_prompt,confirm_cloud:cloud});imageUrl=(await waitImageJob(job.id)).url}catch(e){errors.push('Image generation failed: '+e.message)}
         }
       }
       spokenReply(r.answer||'No written response available.',r.sources||[],errors,imageUrl,r.chat_id,r.tone||'neutral',r.weather,r.weather_query,r.freshness,r.artifacts||[]);
     }else if(r.mode==='image_request'){
       if(!r.image_prompt||!r.image_backend?.available){spokenReply(r.answer);if(r.image_prompt)$('question').value=q;return}
-      const cloud=r.image_backend.provider==='openrouter';
-      if(cloud&&!confirm('Generate through OpenRouter ('+(r.image_backend.model||'configured model')+')? This sends your image prompt to the provider and may incur charges.')){spokenReply('Image generation cancelled.');$('question').value=q;return}
+      const cloud=['openrouter','cloudflare'].includes(r.image_backend.provider);
+      if(cloud&&!confirm('Generate through '+r.image_backend.provider+' ('+(r.image_backend.model||'configured model')+')? This sends your image prompt to the provider and may incur charges.')){spokenReply('Image generation cancelled.');$('question').value=q;return}
       label='Generating image';$('presence').textContent=label+'…';
       const job=await api('image',{question:r.image_prompt,confirm_cloud:cloud});
       const result=await waitImageJob(job.id);

@@ -55,7 +55,7 @@ def gpu():
         return [{"name":a.strip(),"total_mib":int(b),"used_mib":int(c),"temperature_c":int(d)} for a,b,c,d in (line.split(",") for line in p.stdout.splitlines())]
     except (OSError,ValueError,subprocess.SubprocessError): return []
 def status():
-    return {"enabled":config.IMAGE_ENABLED,"cloud_enabled":runtime_mode.cloud_images_allowed() and cloud_image.available() and not offline(),"cloud_configured":cloud_image.configured(),"cloud_model":cloud_image.model(),"offline":offline(),"offline_forced":os.getenv("NEXORA_IMAGE_OFFLINE")=="1","chat_model":store.setting("chat_image_model","turbo"),"models":[{"id":k,**v,"cached":cached(k)} for k,v in MODELS.items()],"loras":loras(),"gpu":gpu()}
+    return {"enabled":config.IMAGE_ENABLED,"cloud_enabled":runtime_mode.cloud_images_allowed() and cloud_image.available() and not offline(),"cloud_configured":cloud_image.configured(),"cloud_provider":cloud_image.provider(),"cloud_model":cloud_image.model(),"offline":offline(),"offline_forced":os.getenv("NEXORA_IMAGE_OFFLINE")=="1","chat_model":store.setting("chat_image_model","turbo"),"models":[{"id":k,**v,"cached":cached(k)} for k,v in MODELS.items()],"loras":loras(),"gpu":gpu()}
 def history(private=False):
     folder=PRIVATE if private else config.IMAGES
     prefix="/api/studio/private/image/" if private else "/api/images/"

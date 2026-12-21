@@ -42,8 +42,8 @@ def provider_status():
     if runtime_mode.local_images_selected():return {"provider":"local","available":True}
     if not runtime_mode.cloud_images_allowed():return {"provider":"none","available":False,"reason":"Local mode is selected, but the local image worker is disabled. Enable it on your host; no cloud fallback was used."}
     if image_studio.offline():return {"provider":"none","available":False,"reason":"Cloud images are off in Offline image mode. Disable that mode in Image Studio if you want to use a cloud provider."}
-    if cloud_image.available():return {"provider":"openrouter","available":True,"model":cloud_image.model()}
-    return {"provider":"none","available":False,"reason":"Image generation is not configured. On Render set AETHER_IMAGE_PROVIDER=openrouter, AETHER_IMAGE_MODEL and OPENROUTER_API_KEY, and turn off Offline image mode. On your laptop use start_with_images.bat."}
+    if cloud_image.available():return {"provider":cloud_image.provider(),"available":True,"model":cloud_image.model()}
+    return {"provider":"none","available":False,"reason":"Image generation is not configured. "+cloud_image.setup_message()+" Turn off Offline image mode if using cloud. On your laptop use start_with_images.bat."}
 
 def route(question,force=False):
     prompt=extract(question,force)

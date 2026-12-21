@@ -211,7 +211,7 @@ def start_cloud_image(q:CloudImageRequest):
     if image_studio.offline():
         raise HTTPException(503,"Cloud image generation is disabled in offline image mode.")
     if not cloud_image.available():
-        raise HTTPException(503,"Cloud image generator is not configured. Check AETHER_IMAGE_PROVIDER, AETHER_IMAGE_MODEL and OPENROUTER_API_KEY.")
+        raise HTTPException(503,"Cloud image generator is not configured. "+cloud_image.setup_message())
     if not q.confirm_cloud:
         raise HTTPException(400,"Confirm cloud image generation and possible provider charges. If no confirmation appears, update static/app.js and static/studio.js to the current version.")
     return image_operation(lambda:image_studio.start("cloud",{"prompt":q.question}))
@@ -230,7 +230,7 @@ def image(q:CloudImageRequest):
     if runtime_mode.cloud_images_allowed() and cloud_image.configured():
         return start_cloud_image(q)
     if not runtime_mode.cloud_images_allowed():raise HTTPException(503,"Local mode selected; local image worker disabled. No cloud fallback.")
-    raise HTTPException(503,"Image engine disabled. On Render set AETHER_IMAGE_PROVIDER=openrouter, AETHER_IMAGE_MODEL and OPENROUTER_API_KEY; on your laptop run start_with_images.bat.")
+    raise HTTPException(503,"Image engine disabled. Configure a cloud image provider or run start_with_images.bat on your laptop.")
 @app.get("/gallery",dependencies=[Depends(auth)])
 def gallery_home():
     return FileResponse(config.ROOT/"static/gallery.html")

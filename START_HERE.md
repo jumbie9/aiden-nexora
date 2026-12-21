@@ -1,4 +1,6 @@
-# Aiden Aether 4.8 — Cloud and Portable Edition
+# Aiden Aether 4.9 — Cloud and Portable Edition
+
+**New in 4.9: Cloudflare Workers AI image generation from chat. Read CLOUDFLARE_IMAGE_SETUP_4.9.md.**
 
 **Testing on Render first? Follow CLOUD_STAGE_SETUP.md. The same source also runs natively at home.**
 
