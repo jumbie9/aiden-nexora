@@ -27,10 +27,14 @@ def describe():
 def handle(q,allow_web=True):
     t=q.strip();norm=t.rstrip("?! .").lower()
     from . import languages,metacognition
-    if norm in {"are you conscious","are you self aware","are you self-aware","what are your goals","what is your goal","show your self model","show your self-model","show your reflections","what is your internal state","show metacognitive status"}:
-        return metacognition.describe(),[],"workspace"
+    section=metacognition.question_section(t)
+    if section=="learning":
+        answer,sources=metacognition.learning_report()
+        return answer,sources,"learning"
+    if section is not None:
+        return metacognition.describe(section),[],"workspace"
     if languages.skill_question(t):return languages.describe(),[],"language_learning"
-    if norm in {"what have you learned","what did you learn","show your learning progress","show your improvement progress","show self improvement","show self-improvement"}:
+    if norm in {"show your improvement progress","show self improvement","show self-improvement"}:
         from . import autonomy,discovery
         d=discovery.status();a=autonomy.status();last=d["last"];cycle=a["last"]
         return ("Independent learning: "+("active" if d["enabled"] else "paused or disabled")+". Indexed "+str(d["counts"].get("learned",0))+" researched subjects. Last topic: "+str(last.get("topic","none"))+". Automatic ranking improvement: "+("active" if a["enabled"] else "off")+". Last update: "+str(cycle.get("status","none"))+". "+str(cycle.get("detail",""))+" Active revision "+a["active_hash"][:12]+". Library training/validation pairs: "+str(a["library_training_pairs"])+"/"+str(a["library_validation_pairs"])+". These are retrieval signals, not language-model retraining."),[],"learning"

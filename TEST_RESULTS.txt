@@ -5,3 +5,11 @@ PASS: Isolated cloud-profile import and database initialization.
 PASS: Real local Uvicorn server using cloud profile and disabled web/background research. /healthz HTTP 200 (version 4.14, cloud), authenticated cognitive refresh/status HTTP 200, direct metacognitive chat HTTP 200, SQLite state persisted; clean shutdown.
 The missing metacognition module was reconstructed against the included tests and documentation. Database initialization and a Dockerfile build-time import guard were added.
 NOT VERIFIED: actual Docker build or Render redeploy, exact Render dependency versions, live provider performance, real browser rendering, GPU training, model mastery or subjective experience. Models/weights not bundled.
+
+Follow-up cognitive conversation repair:
+PASS: 179 Python tests (10 metacognition tests total), 8 simulated JS tests,
+Python compilation and JS syntax.
+PASS: local cloud-profile server returned distinct authenticated replies for
+self-model, goals, reflections, consciousness, and independent study without
+an OpenRouter key or web access.
+Actual Render deployment of this follow-up remains unverified.

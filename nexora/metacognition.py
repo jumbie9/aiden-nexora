@@ -4,10 +4,11 @@ No new inference calls, network requests, raw chat content, source-code changes,
 or permission changes. A completed measurement is not mastery or consciousness.
 """
 import json
+import re
 import threading
 import time
 
-from . import cognition, config, discovery, languages, proficiency, runtime_mode, store
+from . import cognition, config, discovery, languages, proficiency, research, runtime_mode, store
 
 LOCK = threading.RLock()
 REVIEW_SECONDS = 30 * 60
@@ -179,9 +180,40 @@ def context():
             "note": "Measured application counters, not proof of consciousness, fluency or accuracy."}
 
 
-def describe():
+def describe(section="overview"):
     s = status()
     obs, goal, review = s["observation"], s["goal"], s["last_review"]
+    if section == "consciousness":
+        return ("I have no demonstrated consciousness or subjective awareness. I can monitor my own "
+                "operational state, select bounded learning goals and review recorded outcomes, "
+                "but these are computational processes, not subjective experience. "
+                "I can describe what the system has actually recorded without claiming feelings.")
+    if section == "goal":
+        if not goal:
+            return ("I do not have an active learning goal recorded. " +
+                    ("My workspace is active, but no eligible learning goal has been selected yet."
+                     if s["enabled"] else "My cognitive workspace is currently paused."))
+        prefix = "My current learning goal is " if s["enabled"] else "My last recorded learning goal was "
+        measured = (f" My last measured value was {obs[goal['metric']]}." if obs else "")
+        return (prefix + goal["title"].lower() + ". " + goal["plan"] +
+                f" I started at {goal['baseline']} and am targeting {goal['target']}." + measured +
+                (" The workspace is paused." if not s["enabled"] else
+                 " I will review the recorded outcome and rotate to another eligible goal when appropriate."))
+    if section == "reflections":
+        if not s["history"]:
+            return ("I have not recorded any completed goal reviews yet. "
+                    "I can report a reflection after observing progress, a blocked goal, "
+                    "a reset, or an interval without progress.")
+        prefix = "Here are my most recent recorded goal reviews"
+        if not s["enabled"]:
+            prefix += " (workspace paused)"
+        lines = [prefix + ":"]
+        for r in s["history"][:4]:
+            lines.append(f"- {r['title']}: {r['outcome']}. "
+                         f"Measured {r['baseline']} to {r['observed']} (target {r['target']}). "
+                         f"{r['reason']} [{r['at']}]")
+        lines.append("These are recorded reviews of measurable outcomes, not invented thoughts.")
+        return "\n".join(lines)
     parts = ["My operational self-model is " + ("active." if s["enabled"] else "paused.")]
     if obs:
         parts.append(f"Last measured: {obs['at']}. Indexed {obs['indexed']}/{obs['catalog']} language references; "
@@ -197,3 +229,91 @@ def describe():
         parts.append(f"Latest reflection: {review['outcome']}. {review['reason']}")
     parts.append("These are operational measurements, not subjective experience. They do not establish consciousness.")
     return " ".join(parts)
+
+# Explicit, anchored status questions only; ordinary questions about a topic still
+# use the normal chat path. These reports work even with web access disabled.
+_SECTIONS = {
+    "overview": {"show your self model", "show your self-model", "what is your internal state",
+                 "show metacognitive status", "show your self awareness", "describe your self model"},
+    "goal": {"what are your goals", "what is your goal", "what is your current goal",
+             "what are your current goals", "show your goals", "show your current goal",
+             "what is your learning goal", "show your learning goals"},
+    "reflections": {"show your reflections", "show your recent reflections", "what are your reflections",
+                    "show your reflection history", "what have you reflected on",
+                    "what was your last reflection"},
+    "consciousness": {"are you conscious", "are you self aware", "are you self-aware",
+                      "do you have consciousness", "do you have subjective experience"},
+    "learning": {"what have you learned", "what did you learn", "show your learning progress",
+                 "show independent learning", "show independent learning progress",
+                 "show your independent learning progress", "what have you learned independently",
+                 "what did you learn independently", "what have you learned on your own",
+                 "what did you learn on your own", "what have you learned so far",
+                 "what have you learned autonomously", "what have you learned by yourself"},
+}
+
+
+def question_section(question):
+    norm = " ".join(question.casefold().split()).strip(" .?!")
+    norm = re.sub(r"^please ", "", norm)
+    norm = re.sub(r" please$", "", norm)
+    for section, variants in _SECTIONS.items():
+        if norm in variants:
+            return section
+    # Support a few natural qualifiers without capturing "what have you learned about X?"
+    if re.fullmatch(r"what (?:have you learned|did you learn) (?:independently|on your own|by yourself|autonomously)(?: so far)?", norm):
+        return "learning"
+    return None
+
+
+def learning_report():
+    """Report recent actual indexed subjects and stored references, without new inference."""
+    with store.connect() as db:
+        topics = [dict(row) for row in db.execute(
+            "SELECT title,documents FROM discovered_topics WHERE state='learned' "
+            "ORDER BY attempted DESC,key LIMIT 4")]
+        total_topics = db.execute(
+            "SELECT COUNT(*) FROM discovered_topics WHERE state='learned'").fetchone()[0]
+        curriculum = [dict(row) for row in db.execute(
+            "SELECT name,kind,url,excerpt FROM language_curriculum WHERE state='indexed' "
+            "ORDER BY updated DESC,id LIMIT 4")]
+        total_indexed, catalog = db.execute(
+            "SELECT COALESCE(SUM(CASE WHEN state='indexed' THEN 1 ELSE 0 END),0),COUNT(*) "
+            "FROM language_curriculum").fetchone()
+        knowledge_total = db.execute("SELECT COUNT(*) FROM knowledge").fetchone()[0]
+        documents = []
+        for topic in topics:
+            documents.extend(dict(row) for row in db.execute(
+                "SELECT url,title,body,publisher FROM knowledge WHERE topic=? ORDER BY at DESC,url LIMIT 2",
+                (topic["title"],)))
+        for lesson in curriculum:
+            if lesson["url"] and lesson["excerpt"]:
+                documents.append({"url": lesson["url"], "title": lesson["name"] + " (language reference)",
+                                  "body": lesson["excerpt"], "publisher": "Wikipedia"})
+    assessment = proficiency.status()
+    from . import autonomy
+    ranking = autonomy.status()
+    parts = ["Here is what I have recorded from independent study so far.",
+             f"Public-topic discovery is {'active' if discovery.enabled() else 'paused or disabled'}; "
+             f"language study is {'active' if languages.enabled() else 'paused or disabled'}."]
+    if topics:
+        listed = "; ".join(f"{t['title']} ({t['documents']} sources recorded)" for t in topics)
+        parts.append(f"I have indexed evidence for {total_topics:,} public subjects. Recent subjects: {listed}.")
+    else:
+        parts.append("I have not yet recorded a successfully indexed independent research subject.")
+    if curriculum:
+        listed = "; ".join(f"{x['name']} ({'human language' if x['kind']=='human' else 'computer language or notation'})"
+                           for x in curriculum)
+        parts.append(f"I have indexed {total_indexed:,} of {catalog:,} language reference targets. Recent references: {listed}.")
+    else:
+        parts.append(f"I have {catalog:,} language reference targets, but no indexed language references yet.")
+    parts.append(f"My selected model has passed {assessment['passed']} of {assessment['completed']} completed "
+                 f"diagnostic samples; {assessment['failed']} failed and {assessment['unavailable']} were unavailable.")
+    parts.append(f"Automatic retrieval-ranking improvement is {'active' if ranking['enabled'] else 'off'}. "
+                 f"Library training/validation pairs: {ranking['library_training_pairs']}/"
+                 f"{ranking['library_validation_pairs']}. These are retrieval signals.")
+    parts.append(f"My total searchable library contains {knowledge_total:,} stored source records, including "
+                 "material obtained by other research tools. Searchable references are not newly trained model "
+                 "weights, verified facts, or proof of language mastery.")
+    sources = [{"id": i+1, "title": row["title"], "url": row["url"], "publisher": row["publisher"],
+                "origin": "stored reference"} for i,row in enumerate(research.evidence(documents)[:6])]
+    return "\n\n".join(parts), sources
