@@ -53,6 +53,15 @@ def catalog():
     return rows
 @lru_cache(maxsize=1)
 def starters():return json.loads((DATA/"starter.json").read_text(encoding="utf8"))
+# Explicit aliases resolve to catalog IDs, never to arbitrary web destinations.
+ALIASES={
+    "guyana creole":"gyn","guyanese":"gyn","guyanese creole":"gyn",
+    "guyanese creolese":"gyn","creolese":"gyn","guyanese patwa":"gyn",
+    "guyanese patois":"gyn","guyanese dialect":"gyn","guyanese english creole":"gyn",
+    "guyanese creole english":"gyn",
+    "jamaican patwa":"jam","jamaican patois":"jam","jamaican creole":"jam",
+    "mandarin":"cmn","mandarin chinese":"cmn","modern standard arabic":"arb",
+}
 def init():
     with store.connect() as c:
         c.execute("""CREATE TABLE IF NOT EXISTS language_curriculum(
@@ -61,6 +70,8 @@ def init():
           state TEXT NOT NULL DEFAULT 'queued', excerpt TEXT NOT NULL DEFAULT '', url TEXT NOT NULL DEFAULT '',
           detail TEXT NOT NULL DEFAULT '', updated TEXT NOT NULL DEFAULT '',
           benchmark TEXT NOT NULL DEFAULT 'not tested', benchmark_model TEXT NOT NULL DEFAULT '')""")
+        c.execute("""CREATE TABLE IF NOT EXISTS language_requests(
+          id TEXT PRIMARY KEY REFERENCES language_curriculum(id), requested_at REAL NOT NULL)""")
         c.executemany("INSERT OR IGNORE INTO language_curriculum(id,kind,name,priority) VALUES (?,?,?,?)",catalog())
 def enabled():
     return config.BACKGROUND_RESEARCH and config.ONLINE and not store.setting("paused",False) and store.setting("language_learning_enabled",True)
@@ -80,7 +91,10 @@ def status():
     with store.connect() as c:
         recent=[dict(x) for x in c.execute("SELECT id,name,kind,state,attempts,detail,updated,benchmark,benchmark_model,url FROM language_curriculum WHERE attempts>0 ORDER BY updated DESC,id LIMIT 15")]
         tested=c.execute("SELECT COUNT(*) FROM language_curriculum WHERE benchmark='sample passed'").fetchone()[0]
-    return {"enabled":enabled(),"configured":store.setting("language_learning_enabled",True),"background_configured":config.BACKGROUND_RESEARCH,"online":config.ONLINE,
+        requested_count=c.execute("SELECT COUNT(*) FROM language_requests").fetchone()[0]
+        requested=[dict(x) for x in c.execute("""SELECT l.id,l.name,l.kind,l.state,l.attempts,l.next_due,l.url,l.updated,l.detail
+            FROM language_requests r JOIN language_curriculum l ON l.id=r.id ORDER BY r.requested_at,l.id LIMIT 30""")]
+    return {"requested_targets":requested,"requested_count":requested_count,"enabled":enabled(),"configured":store.setting("language_learning_enabled",True),"background_configured":config.BACKGROUND_RESEARCH,"online":config.ONLINE,
             "counts":tally,"running":LOCK.locked(),"recent":recent,"last":store.setting("language_last",{}),"last_batch":store.setting("language_last_batch",{}),"batch_size":batch_size,"parallel_fetches":parallel,"active_batch":active,"cooldown_seconds":cooldown_seconds(),"interval_seconds":config.INTERVAL,"model_tests":model_tests_enabled(),"sample_passes":tested,"starter_samples":len(starters())}
 def choose(now,first=None,sequence=None,exclude=()):
     first=first or store.setting("language_next_kind","human")
@@ -113,14 +127,30 @@ def choose_batch(now,limit):
     first=store.setting("language_next_kind","human")
     sequence=store.setting("language_sequence",0)
     rows=[]
+    # Reserve at most half of each regular batch for explicit priorities. Each
+    # language retains its existing due date and the shared source cooldown.
+    with store.connect() as c:
+        priorities=[dict(x) for x in c.execute("""SELECT l.* FROM language_requests r
+            JOIN language_curriculum l ON l.id=r.id WHERE l.next_due<=?
+            ORDER BY CASE WHEN l.attempts=0 THEN 0 ELSE 1 END,
+            l.updated,r.requested_at,l.id""",(now,))]
+    budget=max(1,limit//2)
     for i in range(limit):
-        row=choose(now,first=first,sequence=sequence+i,exclude=[x["id"] for x in rows])
+        selected={x["id"] for x in rows}
+        due=[x for x in priorities if x["id"] not in selected] if budget else []
+        # The first requested target enters the next round even when its
+        # category differs from the previous round's alternating cursor.
+        row=next((x for x in due if x["kind"]==first),None)
+        if not row and i==0 and due:row=due[0]
+        if row:budget-=1
+        else:row=choose(now,first=first,sequence=sequence+i,exclude=selected)
         if not row:break
         rows.append(row)
         first="computer" if row["kind"]=="human" else "human"
     return rows
 def title_for(row):
     name=row["name"]
+    if row["id"]=="gyn":return "Guyanese Creole"
     if row["id"]=="cmn":return "Mandarin Chinese"
     if row["id"]=="arb":return "Modern Standard Arabic"
     if row["id"]=="eng":return "English language"
@@ -140,7 +170,8 @@ def get_lesson(row):
         if "may refer to:" in body[:500].casefold() or "(disambiguation)" in t.casefold():continue
         # Redirects can lead to unrelated subjects; require name or expected title in the source title.
         name=normalized(row["name"]);expected=normalized(title);actual=normalized(t)
-        if actual!=expected and actual!=name and not actual.startswith(name+" "):continue
+        extra={"creolese","guyanese creole english"} if row["id"]=="gyn" else set()
+        if actual not in {expected,name,*extra} and not actual.startswith(name+" "):continue
         # Include a bounded excerpt from an actual grammar/syntax section when available.
         intro=body.split("\n==",1)[0]
         sections=re.split(r"\n={2,6}\s*([^=\n]+?)\s*={2,6}\s*\n",body)
@@ -268,6 +299,76 @@ def cycle():
     """Legacy one-target method retained for callers that explicitly request it."""
     result=_batch(1,1)
     return result["results"][0] if result["results"] else {"status":result["status"]}
+def _target_name(text):
+    return re.sub(r"^(?:the |in )+","",normalized(text)).strip(" \"'")
+
+def resolve_target(text):
+    """Return matching catalog rows. No fuzzy guesses or uncatalogued web queries."""
+    name=_target_name(text)
+    # Historical British Guiana spelling, current Guyana spelling, and dialect terms.
+    if re.fullmatch(r"(?:patwa|patois|creole|creolese|dialect|vernacular)(?: language)? (?:of|from|in) (?:british )?gu[yi]ana",name) or re.fullmatch(r"(?:british )?gu[yi]ana(?:n|ese)? (?:patwa|patois|creole|creolese|dialect)",name):
+        name="guyanese creole"
+    alias=ALIASES.get(name)
+    with store.connect() as c:
+        # Expanded computer targets are also accepted.
+        entries=[dict(x) for x in c.execute("SELECT * FROM language_curriculum")]
+    if alias:return [r for r in entries if r["id"]==alias]
+    exact=[r for r in entries if normalized(r["name"])==name]
+    if exact:return exact
+    if name.endswith(" language"):
+        return resolve_target(name[:-9])
+    if name.endswith(" programming"):
+        return [r for r in entries if r["kind"]=="computer" and normalized(r["name"])==name[:-12]]
+    if re.fullmatch(r"iso(?: 639-3)? [a-z]{3}",name):
+        return [r for r in entries if r["id"]==name.split()[-1]]
+    return []
+
+def requested_summary():
+    s=status()
+    if not s["requested_targets"]:return "No specific languages are prioritized yet. Ask me to learn a language by name."
+    now=time.time()
+    lines=[]
+    for r in s["requested_targets"]:
+        state="reference indexed" if r["state"]=="indexed" else "waiting for retry" if r["state"]=="retry" else "queued"
+        when="due for study" if r["next_due"]<=now else "next scheduled study: "+time.strftime("%Y-%m-%d %H:%M UTC",time.gmtime(r["next_due"]))
+        lines.append(f"- {r['name']} ({r['id']}): {state}; {when}"+(f"; source: {r['url']}" if r["url"] else ""))
+    return ("Your requested language priorities ("+str(s["requested_count"])+"):\n"+"\n".join(lines)+
+            ("\nFirst 30 displayed." if s["requested_count"]>30 else "")+
+            "\nBackground language study is "+("active." if s["enabled"] else "paused or disabled.")+
+            " Indexed references do not establish proficiency.")
+
+def learning_request(q):
+    """Accept an explicit, catalog-resolved study request without inference or networking."""
+    t=normalized(q)
+    if t in {"show my requested languages","show requested languages","show requested learning targets","show language priorities","what languages did i ask you to learn","show my learning requests"}:
+        return requested_summary()
+    m=re.fullmatch(r"(?:(?:please )?(?:i want you to |i would like you to |can you |could you |would you )?)?(?:please )?(?:(?:start |continue |prioriti[sz]e |focus on )?(?:learning|studying)|(?:start to |continue to )?(?:learn|study)) (.{1,140})",t)
+    if not m:return None
+    target=_target_name(m[1])
+    # General knowledge requests belong to the normal chat/research route.
+    if target.startswith(("about ","how ","to ","from ","what ","why ")):return None
+    if target in {"patwa","patois","creole","patwa language","patois language","creole language"}:
+        return "Which variety would you like me to study? For example, Guyanese Creole (Guyanese patwa) or Jamaican Creole (Jamaican patwa). I have not selected a language yet."
+    rows=resolve_target(target)
+    if not rows:
+        if re.search(r"\b(?:language|dialect|patwa|patois|creole|creolese|programming)\b",target):
+            return "I could not match that name to a language in my curriculum. Please give its specific name or ISO 639-3 code (for example, ISO 639-3 gyn for Guyanese Creole). I have not queued an unverified target."
+        return None
+    if len(rows)!=1:
+        return "More than one language matches that name. Please specify which one: "+", ".join(r["name"]+" ("+r["id"]+")" for r in rows[:8])+"."
+    r=rows[0]
+    with store.connect() as c:
+        added=c.execute("INSERT OR IGNORE INTO language_requests(id,requested_at) VALUES(?,?)",(r["id"],time.time())).rowcount
+    label="Guyanese Creole (Creolese / Guyanese patwa, ISO 639-3: gyn)" if r["id"]=="gyn" else r["name"]
+    answer=("I've added " if added else "I've kept ")+label+" as a priority in my language study queue. "
+    if r["state"]=="indexed":answer+="I already have an indexed reference"+(" ("+r["url"]+")" if r["url"] else "")+". "
+    if r["next_due"]>time.time():answer+="The existing scheduled study/retry time is preserved. "
+    elif cooldown_seconds():answer+="It will be eligible when the public-source cooldown ends. "
+    else:answer+="It is eligible for the next study batch. "
+    if not enabled():answer+="Background study is paused or disabled; resume it in Admin Lab when online study is available. "
+    else:answer+="I'll study it alongside other languages as resources allow. "
+    return answer+"I'll report actual reference retrieval separately; queuing a language does not mean I can speak it yet."
+
 def skill_question(q):
     s=normalized(q)
     return bool(re.fullmatch(r"(?:what|which|how many) (?:human |spoken |natural |computer |coding |programming )?languages? (?:do|can|have) you (?:know|speak|learned|understand|use|code in|program in|write|write code in)(?: already)?",s) or re.fullmatch(r"(?:do you know|can you speak|can you understand) (?:any |all |other )?(?:human |spoken |computer |programming )?languages",s) or s in {"show language learning progress","language learning status","show your languages","list your languages","are you learning languages","are you on auto learning","is auto learning on","is autolearning on","are you learning on your own"})
@@ -294,8 +395,10 @@ def context(q):
         if len(n)<3 and not re.search(r"\b(?:in|using|language|code)\s+"+re.escape(n)+r"(?!\w)",text):continue
         if re.search(r"(?<!\w)"+re.escape(n)+r"(?!\w)",text):
             candidates.append((k,name,priority))
-    for k,n in (("cmn","mandarin"),("cmn","chinese"),("arb","arabic")):
+    for k,n in (("cmn","mandarin"),("cmn","chinese"),("arb","arabic"),("gyn","guyanese"),("gyn","creolese"),("gyn","guyanese patwa"),("gyn","guyanese patois")):
         if re.search(r"\b"+n+r"\b",text):candidates.append((k,n,-1))
+    if re.search(r"\b(?:patwa|patois|creole|creolese|dialect)(?: language)? (?:of|from|in) (?:british )?gu[yi]ana\b",text):
+        candidates.append(("gyn","Guyanese Creole",-1))
     result=[];ids=set()
     with store.connect() as c:
         for k,name,_ in sorted(candidates,key=lambda x:x[2]):

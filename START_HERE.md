@@ -1,6 +1,6 @@
-# Aiden Aether 4.16 — Cloud and Portable Edition
+# Aiden Aether 4.17 — Cloud and Portable Edition
 
-**New in 4.16: Static website creation, sandboxed conversation previews, source viewing and HTML downloads. Simple Hello World pages work without a model provider. See WEBSITE_STUDIO_4.16.md. Parallel learning and metacognitive features are retained.**
+**New in 4.17: Explicit chat-based language study priorities, including Guyanese Creole (Creolese / Guyanese patwa). Priorities work without the chat model. See REQUESTED_LEARNING_4.17.md. The 4.16 website studio, parallel learning and metacognitive features are retained.**
 
 **Previous update 4.13: Skill-level language assessments, balanced coverage and adaptive review, with optional local-only FLORES+ evaluation import. Read LANGUAGE_COMPETENCY_4.13.md.**
 
@@ -192,3 +192,5 @@ Official references:
 - https://huggingface.co/stabilityai/sdxl-turbo
 - https://huggingface.co/docs/transformers/chat_templating
 - https://github.com/abetlen/llama-cpp-python
+
+**4.17 requested-language study:** See [REQUESTED_LEARNING_4.17.md](REQUESTED_LEARNING_4.17.md) for chat-based priorities, Guyanese Creole recognition, and testing.

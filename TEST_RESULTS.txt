@@ -32,3 +32,18 @@ exact screenshot prompt generated an HTML artifact, preview/download HTTP 200,
 history persisted, and previous eight-target batch configuration retained.
 NOT VERIFIED: real browser rendering (Chromium executable missing), real Docker/Render
 deployment, provider availability/latency, GPU training. Optional browser test included.
+
+Aiden Aether 4.17 — requested-language study:
+PASS: 202 Python tests (195 prior + seven targeted-language tests).
+PASS: 10 simulated JavaScript tests, including requested language status;
+Python compileall and static JavaScript syntax checks.
+PASS: exact screenshot chat request without inference or public-source calls,
+Guyanese/Creolese/historical place aliases, distinct Jamaican target,
+ambiguous request clarification, idempotent SQLite requests, requested target
+selection alongside other curriculum slots, source title validation,
+preservation of retry/cooldown, alias-based reference retrieval.
+PASS: real localhost Uvicorn cloud profile 4.17 with no OpenRouter key and
+web disabled; exact prompt and local requested-target report HTTP 200,
+authenticated status retained across process restart, default batch size 8.
+NOT VERIFIED: actual Render/Docker deployment, real browser rendering,
+live public retrieval or provider availability, language proficiency.

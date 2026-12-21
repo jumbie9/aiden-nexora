@@ -27,6 +27,8 @@ def describe():
 def handle(q,allow_web=True):
     t=q.strip();norm=t.rstrip("?! .").lower()
     from . import languages,metacognition
+    requested=languages.learning_request(t)
+    if requested is not None:return requested,[],"language_learning"
     section=metacognition.question_section(t)
     if section=="learning":
         answer,sources=metacognition.learning_report()
