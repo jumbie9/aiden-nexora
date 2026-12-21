@@ -63,3 +63,15 @@ authenticated topic and language commands, study reports, persistent queue
 after restart, database export and previous eight-target language batch.
 NOT VERIFIED: live Render/Docker deployment, real browser rendering, public
 source or OpenRouter availability, live learning rate or language proficiency.
+
+Aiden Aether 4.18.1 — HTML website routing hotfix:
+PASS: 213 Python tests (211 prior + two website routing tests, covering
+exact screenshot wording, six additional basic variants, custom and
+unrelated requests). PASS: 11 simulated JS tests, Python compilation and
+JS syntax.
+PASS: real localhost Uvicorn cloud-profile startup 4.18.1 without
+OpenRouter key, exact screenshot prompt, local HTML generation, authenticated
+preview with sandbox headers, matching HTML download, saved chat artifact
+history, eight-target language batch and directed-study status.
+NOT VERIFIED: real Render deployment, live OpenRouter availability, actual
+Chromium rendering (attempted; Chromium executable missing).
