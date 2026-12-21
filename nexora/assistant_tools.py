@@ -26,7 +26,9 @@ def describe():
 
 def handle(q,allow_web=True):
     t=q.strip();norm=t.rstrip("?! .").lower()
-    from . import languages
+    from . import languages,metacognition
+    if norm in {"are you conscious","are you self aware","are you self-aware","what are your goals","what is your goal","show your self model","show your self-model","show your reflections","what is your internal state","show metacognitive status"}:
+        return metacognition.describe(),[],"workspace"
     if languages.skill_question(t):return languages.describe(),[],"language_learning"
     if norm in {"what have you learned","what did you learn","show your learning progress","show your improvement progress","show self improvement","show self-improvement"}:
         from . import autonomy,discovery

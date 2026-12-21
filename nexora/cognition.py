@@ -84,6 +84,8 @@ def tick():
     with LOCK,store.connect() as c:
         snap={"at":store.now(),"provider":config.PROVIDER,"profile":config.PROFILE,"web_enabled":bool(config.ONLINE),"conversations":c.execute("SELECT COUNT(*) FROM chat").fetchone()[0],"knowledge_records":c.execute("SELECT COUNT(*) FROM knowledge").fetchone()[0],"completed_predictions":c.execute("SELECT COALESCE(SUM(trials),0) FROM cognitive_origin_stats").fetchone()[0]}
         c.execute("INSERT OR REPLACE INTO cognitive_snapshot VALUES (1,?)",(json.dumps(snap),))
+    from . import metacognition
+    metacognition.tick()
     event("system","self-monitor","Refreshed measured application state",1)
     return {"status":"updated","snapshot":snap}
 def configure(on):
@@ -98,7 +100,8 @@ def worker(stop):
 def context():
     if not enabled():return {}
     s=status()
-    return {"focus": {k:s["focus"][k] for k in ("module","event","detail")} if s["focus"] else None,"snapshot":s["snapshot"],"research_forecasts_resolved":s["trials"],"research_retrieval_successes":s["successes"],"note":"Observed application state, not emotions, thoughts or proof of consciousness."}
+    from . import metacognition
+    return {"self_model":metacognition.context(),"focus": {k:s["focus"][k] for k in ("module","event","detail")} if s["focus"] else None,"snapshot":s["snapshot"],"research_forecasts_resolved":s["trials"],"research_retrieval_successes":s["successes"],"note":"Observed application state, not emotions, thoughts or proof of consciousness."}
 def describe():
     s=status();f=s["focus"];r=s["recent_predictions"][0] if s["recent_predictions"] else None
     return ("My experimental cognitive workspace is "+("enabled" if s["enabled"] else "paused")+". "+

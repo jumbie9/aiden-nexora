@@ -1,6 +1,8 @@
-# Aiden Aether 4.13 — Cloud and Portable Edition
+# Aiden Aether 4.14 — Cloud and Portable Edition
 
-**New in 4.13: Skill-level language assessments, balanced coverage and adaptive review, with optional local-only FLORES+ evaluation import. Read LANGUAGE_COMPETENCY_4.13.md.**
+**New in 4.14: Persistent operational self-model, autonomous goal selection, bounded learning-worker prioritization and measured reflections. See METACOGNITION_4.14.md.**
+
+**Previous update 4.13: Skill-level language assessments, balanced coverage and adaptive review, with optional local-only FLORES+ evaluation import. Read LANGUAGE_COMPETENCY_4.13.md.**
 
 **In 4.12: Automatic model proficiency diagnostics and opt-in local CUDA LoRA training with candidate regression gates and rollback. Read AUTOMATIC_MODEL_LEARNING_4.12.md.**
 

@@ -6,19 +6,21 @@ from fastapi import FastAPI, Depends, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from pydantic import BaseModel, Field
-from nexora import config, store, research, engine, evolution, scenario, image_studio, creative_studio, autonomy, crawler, lexicon, weather, discovery, cloud_image, gallery, native, assistant_tools, personal_memory, cognition, preferences, image_intent, runtime_mode, workflow, languages, proficiency, training
+from nexora import config, store, research, engine, evolution, scenario, image_studio, creative_studio, autonomy, crawler, lexicon, weather, discovery, cloud_image, gallery, native, assistant_tools, personal_memory, cognition, preferences, image_intent, runtime_mode, workflow, languages, proficiency, training, metacognition
 stop=threading.Event()
 def worker():
     while not stop.is_set():
-        try:
-            if languages.enabled():languages.cycle()
-        except Exception as e:store.log("language worker error",type(e).__name__)
-        try:
-            if discovery.enabled():discovery.cycle()
-        except Exception as e:store.log("research worker error",type(e).__name__)
-        try:
-            if proficiency.allowed() and not stop.is_set():proficiency.cycle()
-        except Exception as e:store.log("assessment worker error",type(e).__name__)
+        tasks={"language":(languages.enabled,languages.cycle),
+               "discovery":(discovery.enabled,discovery.cycle),
+               "assessment":(proficiency.allowed,proficiency.cycle)}
+        try:order=metacognition.worker_order()
+        except Exception:order=list(tasks)
+        for key in order:
+            if stop.is_set():break
+            try:
+                enabled,run=tasks[key]
+                if enabled():run()
+            except Exception as e:store.log(key+" worker error",type(e).__name__)
         stop.wait(config.INTERVAL)
 @asynccontextmanager
 async def lifespan(app):
@@ -134,7 +136,7 @@ def get_preferences():return {"preferences":preferences.get(),"capabilities":ass
 @app.post("/api/settings",dependencies=D)
 def save_preferences(q:preferences.Preferences):return {"preferences":preferences.save(q)}
 @app.get("/api/cognition",dependencies=[Depends(auth)])
-def cognitive_status(): return cognition.status()
+def cognitive_status(): return {**cognition.status(),"self_model":metacognition.status()}
 @app.post("/api/cognition/configure",dependencies=D)
 def cognitive_config(q:DiscoverySwitch):return cognition.configure(q.enabled)
 @app.post("/api/cognition/refresh",dependencies=D)

@@ -7,6 +7,12 @@ async function cognitiveRefresh(){
     $('cognitiveToggle').textContent=s.enabled?'Pause workspace':'Resume workspace';
     $('cognitiveFocus').textContent=s.focus?s.focus.module+' · '+s.focus.detail:'No recent operational focus';
     $('cognitiveMetrics').textContent=s.trials?s.trials+' resolved forecasts · '+s.successes+' retrieved evidence · mean squared prediction error '+s.brier_score:'No completed forecasts. Enable independent discovery to collect forecast outcomes.';
+    const meta=s.self_model||{}, obs=meta.observation, goal=meta.goal;
+    $('metaState').textContent=obs?(meta.enabled?'Last measured':'Paused · last measured')+' '+obs.at+' · '+obs.provider+' · '+obs.indexed+'/'+obs.catalog+' language references · '+obs.passed+'/'+obs.assessed+' completed samples passed':'No measurement yet';
+    $('metaGoal').textContent=goal?(meta.enabled?'':'Paused · ')+goal.title+' — '+goal.plan+' Baseline '+goal.baseline+', target '+goal.target+'.':'No eligible goal recorded.';
+    $('metaReviews').replaceChildren();
+    for(const r of meta.history||[])cognitiveLine($('metaReviews'),r.at+' · '+r.title+' · '+r.outcome+' · '+r.baseline+' → '+r.observed+' · '+r.reason);
+    if(!(meta.history||[]).length)cognitiveLine($('metaReviews'),'Waiting for the first goal review.');
     $('cognitiveForecasts').replaceChildren();
     for(const r of s.recent_predictions)cognitiveLine($('cognitiveForecasts'),r.topic+' · '+Math.round(r.probability*100)+'% predicted · '+(r.status==='resolved'?(r.outcome?'evidence received':'no evidence received'):r.status));
     $('cognitiveEvents').replaceChildren();

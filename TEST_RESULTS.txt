@@ -1,4 +1,5 @@
-Aiden Aether 4.13
-PASS: 169 Python tests (6 new skill-lab/importer tests) and 7 simulated JS tests; all JS syntax checks and Python compilation.
-PASS: curated bank count (147), 45 subjects, per-skill coverage, breadth-first selection, weak-target review, fixture alignment/choices, local-only imported assessment, cloud exclusion. Existing 4.12 training regression logic retained and mock-tested.
-NOT VERIFIED: live gated FLORES+ data download or real provider assessment; real CUDA LoRA training, actual language mastery, Render update or browser UI. No corpus or model weights downloaded or bundled. Imported benchmark designed for evaluation only.
+Aiden Aether 4.14
+PASS: 175 Python automated tests (6 new metacognitive tests); 8 simulated JS tests; Python compilation and static JS syntax checks.
+New coverage: automatic goal selection and rotation; measured progress (including completed failed assessments); no-progress review; blocked goals; assessment model reset; pause without writes; no added inference in observations; no raw user text in observations; authenticated status and refresh; direct consciousness query; state included in SQLite backup; simulated UI rendering and workspace pause.
+Previous 4.13 language and training regression coverage retained.
+NOT VERIFIED: real cloud deploy/uptime, live model performance, actual browser rendering, GPU training, mastery of all languages, consciousness or subjective experience. Models/weights not bundled.
