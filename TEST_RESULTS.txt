@@ -20,3 +20,15 @@ PASS: 9 simulated JS tests, Python compilation, JS static syntax.
 PASS: true overlap of reference fetch workers using a synchronization barrier, 8 mixed targets, subsequent distinct batches, persistent results, no duplicate batch, pause before committing fetched references, rate-limit/maxlag cooldown, shared public source cooldown, configurable bounds and capped optional model calls, independent lane starts, manual API routing.
 PASS: real local Uvicorn using cloud profile, isolated database and dummy credentials with web/background learning disabled; /healthz 4.15, authenticated language status and blocked manual run, prior five direct metacognition questions, clean shutdown.
 NOT VERIFIED: live Docker/Render deployment, live public-source throughput, OpenRouter performance, browser rendering, actual laptop GPU training, language mastery or subjective experience.
+
+Aiden Aether 4.16 — static website studio:
+PASS: 195 Python automated tests (188 prior + seven website-studio tests).
+PASS: 10 simulated JS tests, Python compilation, JS syntax.
+PASS: authenticated preview/download, allowlist sanitization including restored files,
+CSP/sandbox response policies, chat history and export, exact local request with no
+provider or web call, selected-model custom routing and honest timeout behavior.
+PASS: real localhost Uvicorn cloud profile 4.16 with no OpenRouter key and web disabled;
+exact screenshot prompt generated an HTML artifact, preview/download HTTP 200,
+history persisted, and previous eight-target batch configuration retained.
+NOT VERIFIED: real browser rendering (Chromium executable missing), real Docker/Render
+deployment, provider availability/latency, GPU training. Optional browser test included.

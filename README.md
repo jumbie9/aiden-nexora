@@ -1,6 +1,6 @@
-# Aiden Aether 4.15 — Cloud and Portable Edition
+# Aiden Aether 4.16 — Cloud and Portable Edition
 
-**New in 4.15: Parallel language learning, independent public research and diagnostic lanes, progress tracking and shared source cooldowns. See PARALLEL_LEARNING_4.15.md. Metacognitive features from 4.14 are retained.**
+**New in 4.16: Static website creation, sandboxed conversation previews, source viewing and HTML downloads. Simple Hello World pages work without a model provider. See WEBSITE_STUDIO_4.16.md. Parallel learning and metacognitive features are retained.**
 
 **Previous update 4.13: Skill-level language assessments, balanced coverage and adaptive review, with optional local-only FLORES+ evaluation import. Read LANGUAGE_COMPETENCY_4.13.md.**
 
@@ -20,7 +20,7 @@
 
 **Testing on Render first? Follow CLOUD_STAGE_SETUP.md. The same source also runs natively at home.**
 
-**Start with START_HERE.md and the START_WINDOWS.bat / START_MAC.command / START_LINUX.sh launchers.** This is the 4.15 native setup; Ollama and Render instructions below describe optional legacy paths.
+**Start with START_HERE.md and the START_WINDOWS.bat / START_MAC.command / START_LINUX.sh launchers.** This is the 4.16 native setup; Ollama and Render instructions below describe optional legacy paths.
 An original, local-first Python personal intelligence system. Inspired by the idea of a fictional autonomous research assistant, not a recreation of Person of Interest or its proprietary assets.
 
 ## Autonomous learning and code evolution

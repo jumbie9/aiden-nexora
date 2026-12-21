@@ -3,10 +3,10 @@ from portable_ops import session_lock
 import os, secrets, threading, tempfile, subprocess, sys, uuid, time
 from pathlib import Path
 from fastapi import FastAPI, Depends, HTTPException, Request
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, HTMLResponse
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from pydantic import BaseModel, Field
-from nexora import config, store, research, engine, evolution, scenario, image_studio, creative_studio, autonomy, crawler, lexicon, weather, discovery, cloud_image, gallery, native, assistant_tools, personal_memory, cognition, preferences, image_intent, runtime_mode, workflow, languages, proficiency, training, metacognition
+from nexora import config, store, research, engine, evolution, scenario, image_studio, creative_studio, autonomy, crawler, lexicon, weather, discovery, cloud_image, gallery, native, assistant_tools, personal_memory, cognition, preferences, image_intent, runtime_mode, workflow, languages, proficiency, training, metacognition, web_studio
 def learning_lane(name,enabled,run,stop_event):
     """Each learning lane has its own clock; a slow model cannot block indexing."""
     while not stop_event.is_set():
@@ -58,8 +58,14 @@ async def headers(request,call_next):
     r=await call_next(request)
     r.headers["Cache-Control"]="no-store"
     r.headers["X-Content-Type-Options"]="nosniff"
-    r.headers["X-Frame-Options"]="DENY"
-    r.headers["Content-Security-Policy"]="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://tile.openstreetmap.org; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'"
+    # Only the authenticated, sanitized static preview may be framed by Aiden.
+    if request.url.path.startswith("/api/website-preview/") and r.status_code==200 and r.headers.get("Content-Type","").startswith("text/html"):
+        r.headers["X-Frame-Options"]="SAMEORIGIN"
+        r.headers["Content-Security-Policy"]=web_studio.PREVIEW_CSP
+        r.headers["Referrer-Policy"]="no-referrer"
+    else:
+        r.headers["X-Frame-Options"]="DENY"
+        r.headers["Content-Security-Policy"]="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://tile.openstreetmap.org; connect-src 'self'; frame-src 'self'; frame-ancestors 'none'; base-uri 'none'"
     return r
 @app.exception_handler(ValueError)
 async def values(request,exc): return JSONResponse({"detail":str(exc)[:500]},status_code=400)
@@ -97,9 +103,13 @@ def chat(q:Question):
     try:
         combined=workflow.run(q.question)
         if combined is not None:return combined
+        site=web_studio.run(q.question)
+        if site is not None:return site
         route=image_intent.route(q.question)
         if route is not None:return route
         return engine.chat(q.question)
+    except ValueError:
+        raise
     except engine.InferenceError as e:
         store.log("inference error",str(e))
         raise HTTPException(503,str(e)) from None
@@ -279,7 +289,17 @@ def artifact_file(name:str):
     try:p=workflow.file_path(name)
     except ValueError:raise HTTPException(404,"Artifact not found") from None
     fmt=p.suffix[1:]
+    if fmt=="html":
+        return HTMLResponse(web_studio.read_safe(p),headers={"Content-Disposition":'attachment; filename="Aiden-website.html"'})
     return FileResponse(p,media_type=workflow.FORMATS[fmt],filename="Aiden-report."+fmt)
+
+@app.get("/api/website-preview/{name}",dependencies=[Depends(auth)])
+def website_preview(name:str):
+    try:
+        p=workflow.file_path(name)
+        if p.suffix!=".html":raise ValueError("Not an HTML artifact")
+        return HTMLResponse(web_studio.read_safe(p))
+    except ValueError:raise HTTPException(404,"Static preview unavailable") from None
 
 @app.get("/api/gallery",dependencies=[Depends(auth)])
 def gallery_list(offset:int=0,limit:int=24):

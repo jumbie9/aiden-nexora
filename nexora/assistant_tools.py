@@ -15,7 +15,7 @@ def describe():
       +"I retain conversation history and explicitly saved notes in my database. "
       +("Cloud storage is temporary and can be lost on restart or redeployment; export backups. " if s["storage"]=="ephemeral" else "Memory persists as long as the database is retained. ")
       +("I can generate images using the configured "+s["image_generation"]+" image engine; request a picture directly in chat. " if s["image_generation"]!="none" else "Image generation needs a configured image engine; I can detect image requests and report setup requirements. ")
-      +"I can calculate exact arithmetic, run a restricted numeric Python program and call configured read-only data APIs. "
+      +"I can calculate exact arithmetic, run a restricted numeric Python program, create downloadable static HTML webpages with an isolated preview, and call configured read-only data APIs. "
       +("Stock quotes are configured but provider availability is not guaranteed; results are dated, not necessarily real-time. " if s["stock_quotes_configured"] else "Stock quotes need an optional Alpha Vantage API key and enabled web access. ")
       +("Background discovery is permitted by this configuration. " if s["background_research_configured"] else "Background discovery is disabled by this deployment profile. ")
       +("I monitor my operational state and maintain evidence-retrieval forecasts in an experimental shared workspace. " if cognition.enabled() else "The experimental operational workspace is paused. ")
