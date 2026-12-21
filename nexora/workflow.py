@@ -4,7 +4,7 @@ from pathlib import Path
 from . import config,engine,image_intent,conversation,store
 LOCK=threading.RLock()
 FORMATS={"pdf":"application/pdf","docx":"application/vnd.openxmlformats-officedocument.wordprocessingml.document","md":"text/markdown","txt":"text/plain"}
-FILE=re.compile(r"^[a-f0-9]{32}\.(?:pdf|docx|md|txt)$")
+FILE=re.compile(r"^[a-f0-9]{32}\.(?:pdf|docx|md|txt|html)$")
 # Split only at recognizable action boundaries; do not split descriptive image phrases.
 SPLIT=re.compile(r"(?:[,;]\s*(?:and\s+)?|\s+and\s+|\s+then\s+)(?=(?:please\s+)?(?:research|explain|describe|summari[sz]e|write|create|generate|make|produce|draw|paint|sketch|design|calculate|compare|save|export)\b)",re.I)
 DOC=re.compile(r"^(?:please\s+)?(?:create|generate|make|write|produce|save|export)\s+(?:me\s+)?(?:an?\s+|the\s+|as\s+)?(?:(?:downloadable|a|an)\s+)?(pdf|docx|word|markdown|text|txt)\b(?:\s+(?:report|document|file))?\s*(.*)$",re.I)
