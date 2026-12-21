@@ -1,4 +1,4 @@
-# Aiden Aether 4.18.1 — Cloud and Portable Edition
+# Aiden Aether 4.19 — Cloud and Portable Edition
 
 **New in 4.18: Directed public-topic learning notebooks, source expansion, scheduled review, and local source-backed study reports for public subjects and languages. The previous language priorities, website studio, parallel learning, and metacognitive features are retained. See DIRECTED_STUDY_4.18.md.**
 
@@ -20,7 +20,7 @@
 
 **Testing on Render first? Follow CLOUD_STAGE_SETUP.md. The same source also runs natively at home.**
 
-**Start with START_HERE.md and the START_WINDOWS.bat / START_MAC.command / START_LINUX.sh launchers.** This is the 4.18.1 native setup; Ollama and Render instructions below describe optional legacy paths.
+**Start with START_HERE.md and the START_WINDOWS.bat / START_MAC.command / START_LINUX.sh launchers.** This is the 4.19 native setup; Ollama and Render instructions below describe optional legacy paths.
 An original, local-first Python personal intelligence system. Inspired by the idea of a fictional autonomous research assistant, not a recreation of Person of Interest or its proprietary assets.
 
 ## Autonomous learning and code evolution
@@ -106,3 +106,5 @@ Portable-drive process locks, model integrity manifests and diagnostics, verifie
 **4.18 directed public-topic study:** See [DIRECTED_STUDY_4.18.md](DIRECTED_STUDY_4.18.md) for the study notebook, review scheduling and provider-independent reports.
 
 **4.18.1 website routing hotfix:** See [WEBSITE_ROUTING_4.18.1.md](WEBSITE_ROUTING_4.18.1.md) for the exact screenshot wording and local HTML preview test.
+
+**4.19 Programming Lab:** See [PROGRAMMING_LAB_4.19.md](PROGRAMMING_LAB_4.19.md) for source proposals, file consent, Safe Python execution, local Docker and installation.

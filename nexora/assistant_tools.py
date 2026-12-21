@@ -4,8 +4,8 @@ from datetime import datetime,timezone
 from . import config,store,conversation,personal_memory,live_tools,calculator,cognition,preferences
 
 def status():
-    from . import autonomy,discovery,image_intent,runtime_mode,languages
-    return {"image_generation":image_intent.provider_status()["provider"],"profile":config.PROFILE,"runtime":runtime_mode.status(),"provider":runtime_mode.status()["provider"],"model":runtime_mode.status()["model"],"web_available":live_tools.allowed(),"storage":config.STORAGE_MODE,"memory":"SQLite explicit notes and conversation recall","memory_count":len(personal_memory.rows()),"calculator":"bounded exact arithmetic and numeric Python subset","headlines":live_tools.allowed(),"general_search_configured":live_tools.allowed() and live_tools.web_search_configured(),"stock_quotes_configured":live_tools.allowed() and live_tools.quote_configured(),"background_research_configured":config.BACKGROUND_RESEARCH,"code_testing":"restricted ranking interpreter or local Docker; no arbitrary Python","self_improvement_enabled":autonomy.enabled(),"self_improvement_available":autonomy.available(),"independent_learning_active":discovery.enabled(),"language_learning_active":languages.enabled(),"external_api":"fixed read-only adapters; no arbitrary API or account actions"}
+    from . import autonomy,discovery,image_intent,runtime_mode,languages,code_lab
+    return {"image_generation":image_intent.provider_status()["provider"],"profile":config.PROFILE,"runtime":runtime_mode.status(),"provider":runtime_mode.status()["provider"],"model":runtime_mode.status()["model"],"web_available":live_tools.allowed(),"storage":config.STORAGE_MODE,"memory":"SQLite explicit notes and conversation recall","memory_count":len(personal_memory.rows()),"calculator":"bounded exact arithmetic and numeric Python subset","headlines":live_tools.allowed(),"general_search_configured":live_tools.allowed() and live_tools.web_search_configured(),"stock_quotes_configured":live_tools.allowed() and live_tools.quote_configured(),"background_research_configured":config.BACKGROUND_RESEARCH,"code_testing":"Python syntax validation, bounded Safe Python and "+("isolated local Docker execution" if code_lab.docker_enabled() else "optional local Docker execution"),"programming_lab":True,"workspace_files":"explicitly uploaded text files; selected-file analysis with consent","application_code_proposals":"selected Python modules; review, approve and export","self_improvement_enabled":autonomy.enabled(),"self_improvement_available":autonomy.available(),"independent_learning_active":discovery.enabled(),"language_learning_active":languages.enabled(),"external_api":"fixed read-only adapters; no arbitrary API or account actions"}
 
 def describe():
     s=status()
@@ -15,18 +15,24 @@ def describe():
       +"I retain conversation history and explicitly saved notes in my database. "
       +("Cloud storage is temporary and can be lost on restart or redeployment; export backups. " if s["storage"]=="ephemeral" else "Memory persists as long as the database is retained. ")
       +("I can generate images using the configured "+s["image_generation"]+" image engine; request a picture directly in chat. " if s["image_generation"]!="none" else "Image generation needs a configured image engine; I can detect image requests and report setup requirements. ")
-      +"I can calculate exact arithmetic, run a restricted numeric Python program, create downloadable static HTML webpages with an isolated preview, and call configured read-only data APIs. "
+      +"I can calculate exact arithmetic, create downloadable Python source and static HTML webpages with an isolated preview, and call configured read-only data APIs. My Programming Lab accepts explicitly uploaded text files, validates Python syntax, and drafts changes to selected parts of my own source for review, approval and export. "
+      +("Isolated local Docker execution is configured; run a selected program only after confirmation. " if s["code_testing"].endswith("isolated local Docker execution") else "This deployment can check Python syntax and execute a bounded Safe Python subset; full Python execution requires local Docker and explicit enablement. ")
       +("Stock quotes are configured but provider availability is not guaranteed; results are dated, not necessarily real-time. " if s["stock_quotes_configured"] else "Stock quotes need an optional Alpha Vantage API key and enabled web access. ")
       +("Background discovery is permitted by this configuration. " if s["background_research_configured"] else "Background discovery is disabled by this deployment profile. ")
       +("I monitor my operational state and maintain evidence-retrieval forecasts in an experimental shared workspace. " if cognition.enabled() else "The experimental operational workspace is paused. ")
       +("Dedicated language study is active. " if s["language_learning_active"] else "Dedicated language study is paused or disabled. ")
       +("I independently choose public subjects and index evidence when discovery is active. " if s["independent_learning_active"] else "Independent learning is currently inactive. ")
       +("My automatic ranking-code improvement is enabled: I can generate, test, deploy and roll back a restricted arithmetic function. " if s["self_improvement_enabled"] else "Automatic ranking-code improvement is currently off; enable it in Admin Lab if available. ")
-      +"Explicitly requested public subjects have a persistent study notebook with dated sources and scheduled reviews. Ask me to learn about a public topic or show my study topics. I learn by retaining public evidence and using weak retrieval-training signals and feedback; background indexing does not retrain model weights. A separately enabled local adapter trainer can update small additional neural-network weights only after fixed regression tests; it cannot train hosted OpenRouter model weights. I cannot modify my core program, run arbitrary programs or access private accounts. I can be wrong, and I simulate an empathetic conversational style rather than experience consciousness or feelings.")
+      +"Explicitly requested public subjects have a persistent study notebook with dated sources and scheduled reviews. Ask me to learn about a public topic or show my study topics. I learn by retaining public evidence and using weak retrieval-training signals and feedback; background indexing does not retrain model weights. A separately enabled local adapter trainer can update small additional neural-network weights only after fixed regression tests; it cannot train hosted OpenRouter model weights. I can propose changes to my application and export the approved replacement; deployment remains an administrator action. I can work with explicitly supplied workspace files, not unrestricted private accounts or the host filesystem. I can be wrong; I use natural empathy without claiming genuine subjective experience.")
 
 def handle(q,allow_web=True):
     t=q.strip();norm=t.rstrip("?! .").lower()
     from . import languages,metacognition,study
+    norm=norm.replace("’","'")
+    if re.fullmatch(r"(?:please (?:tell me )?|tell me )?(?:what (?:are (?:all of )?the (?:things |limits )?(?:that )?you (?:cannot|can't|can not) do|(?:can you not|can't you|cannot you) do|do you (?:lack|have trouble with))|(?:what|which) (?:things|tasks) (?:can you not|can't you|cannot you) do|(?:what (?:are|is) )?(?:your|the) (?:current )?(?:restrictions|limitations|limits|capabilities|abilities)|(?:can|could|are) you (?:write(?: and run)? (?:your own )?code|rewrite yourself|modify your own code|access my (?:files|private files|accounts)|remember (?:things|information) (?:long.term|between sessions)|able to write your own code))",norm) or norm in {"what are your restrictions","what can't you do","what cant you do","what are the things you can't do","what are the limits of what you can't do","what can't you do right now","do you have long-term memory","can you run arbitrary programs","can you write your own code","can you access private files","can you rewrite your own code"}:
+        return describe(),[],"capabilities"
+    if norm in {"write your own code","i want you to write your own code","show programming lab","open programming lab","improve your own code","rewrite your own code"}:
+        return ("I can write Python programs and draft changes to selected parts of my application. Open Admin Lab → Programming Lab, choose an application module, describe the improvement, and confirm the model request. I'll save a proposed replacement and diff for your review. Once approved, download it for testing and deployment. For standalone programs, ask me to write a Python script; Safe Python is available in Admin Lab, and local Docker execution is available when configured. I won't claim a proposal has been installed until your deployment actually changes.",[],"capabilities")
     requested=languages.learning_request(t)
     if requested is not None:return requested,[],"language_learning"
     language_report=languages.study_report(t)
@@ -68,11 +74,19 @@ def handle(q,allow_web=True):
     m=re.match(r"^(?:calculate|compute|run (?:numeric )?python(?: code)?|run calculation)\s*[: ]\s*(.+)$",t,re.I|re.S)
     if m or re.fullmatch(r"[0-9 .+*/%()\-]+[?=]?",t) and re.search(r"[+*/%\-]",t):
         code=(m[1] if m else t.rstrip("?=")).strip()
-        code=re.sub(r"^\x60\x60\x60(?:python)?\s*|\s*\x60\x60\x60$","",code,flags=re.I).replace("×","*").replace("÷","/")
+        raw_code=re.sub(r"^\x60\x60\x60(?:python)?\s*|\s*\x60\x60\x60$","",code,flags=re.I)
+        code=raw_code.replace("×","*").replace("÷","/")
         pct=re.fullmatch(r"([0-9.]+)%\s+of\s+([0-9.]+)",code,re.I)
         if pct:code=f"({pct[1]}/100)*({pct[2]})"
         try:return "Calculated result:\n"+calculator.run(code),[],"calculator"
-        except calculator.CalculationError as e:return str(e),[],"calculator"
+        except calculator.CalculationError as e:
+            if re.match(r"^run python(?: code)?\b",t,re.I):
+                from . import safe_script
+                try:
+                    result=safe_script.run(raw_code)
+                    return "Safe Python output:\n"+(result or "(No printed output.)"),[],"calculator"
+                except safe_script.ScriptError as error:return str(error),[],"calculator"
+            return str(e),[],"calculator"
     if not allow_web or conversation.NO_WEB.search(t):return None
     # Current news requests are explicit, not incidental mentions of news.
     if norm in {"news","headlines","today's headlines","todays headlines","latest headlines","latest news","current headlines","current news","what's happening today","what is happening today"} or re.fullmatch(r"(?:(?:please )?(?:show|give|tell|find|check)(?: me)? (?:the )?)(?:latest |current |today's |todays )?(?:news|headlines)(?: today)?",norm):

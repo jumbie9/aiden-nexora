@@ -75,3 +75,20 @@ preview with sandbox headers, matching HTML download, saved chat artifact
 history, eight-target language batch and directed-study status.
 NOT VERIFIED: real Render deployment, live OpenRouter availability, actual
 Chromium rendering (attempted; Chromium executable missing).
+
+Aiden Aether 4.19 — Programming Lab:
+PASS: 225 Python tests (213 prior + 12 new).
+PASS: 12 simulated JS tests, Python compilation and JS syntax.
+PASS: local capability routing, Python generation and download/history,
+explicit Safe Python execution via chat and admin, workspace uploads,
+authorization/CSRF, explicit selected-file model-share consent, filename/
+size restrictions, source proposal exact-match/hash/stale checks, approved
+export only, no modification to running source, Docker local-only control,
+fixture sandbox flags/output cap, bounded AST interpreter and rejection of
+forbidden or oversized operations.
+PASS: real localhost Uvicorn cloud profile 4.19, no OpenRouter key or public
+web, local capability report, Hello World source and execution (chat and
+Admin Lab), authenticated workspace and file download, database backup,
+workspace persistence after restart, previous eight-target learning status.
+NOT VERIFIED: real local Docker execution, actual Render/Docker deployment,
+real browser rendering, live model/provider availability or model training.

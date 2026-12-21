@@ -3,10 +3,10 @@ from portable_ops import session_lock
 import os, secrets, threading, tempfile, subprocess, sys, uuid, time
 from pathlib import Path
 from fastapi import FastAPI, Depends, HTTPException, Request
-from fastapi.responses import FileResponse, JSONResponse, HTMLResponse
+from fastapi.responses import FileResponse, JSONResponse, HTMLResponse, PlainTextResponse
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from pydantic import BaseModel, Field
-from nexora import config, store, research, engine, evolution, scenario, image_studio, creative_studio, autonomy, crawler, lexicon, weather, discovery, cloud_image, gallery, native, assistant_tools, personal_memory, cognition, preferences, image_intent, runtime_mode, workflow, languages, proficiency, training, metacognition, web_studio
+from nexora import config, store, research, engine, evolution, scenario, image_studio, creative_studio, autonomy, crawler, lexicon, weather, discovery, cloud_image, gallery, native, assistant_tools, personal_memory, cognition, preferences, image_intent, runtime_mode, workflow, languages, proficiency, training, metacognition, web_studio, code_lab
 def learning_lane(name,enabled,run,stop_event):
     """Each learning lane has its own clock; a slow model cannot block indexing."""
     while not stop_event.is_set():
@@ -75,7 +75,7 @@ def health(): return {"status":"ok","version":config.VERSION,"profile":config.PR
 def home(): return FileResponse(config.ROOT/"static/index.html")
 @app.get("/static/{name}",dependencies=[Depends(auth)])
 def static(name:str):
-    if name not in {"app.js","style.css","studio.js","creative_studio.js","autonomy.js","crawler_ui.js","weather_ui.js","discovery_ui.js","gallery.js","mic.js","cognition.js","settings.js","image_viewer.js","languages_ui.js"}: raise HTTPException(404)
+    if name not in {"app.js","style.css","studio.js","creative_studio.js","autonomy.js","crawler_ui.js","weather_ui.js","discovery_ui.js","gallery.js","mic.js","cognition.js","settings.js","image_viewer.js","languages_ui.js","code_lab_ui.js"}: raise HTTPException(404)
     return FileResponse(config.ROOT/"static"/name)
 class Question(BaseModel): question:str=Field(min_length=1,max_length=2000)
 class Topics(BaseModel): topics:list[str]=Field(max_length=20)
@@ -105,6 +105,8 @@ def chat(q:Question):
         if combined is not None:return combined
         site=web_studio.run(q.question)
         if site is not None:return site
+        program=code_lab.chat_request(q.question)
+        if program is not None:return program
         route=image_intent.route(q.question)
         if route is not None:return route
         return engine.chat(q.question)
@@ -116,6 +118,60 @@ def chat(q:Question):
     except Exception as e:
         store.log("inference error",type(e).__name__)
         raise HTTPException(503,"Model response unavailable. Check provider, model, and server settings.") from None
+class LabUpload(BaseModel):
+    name:str=Field(min_length=1,max_length=90)
+    body:str=Field(min_length=1,max_length=65536)
+class LabGenerate(BaseModel):
+    goal:str=Field(min_length=1,max_length=2000)
+    name:str=Field(default="aiden_program.py",max_length=90)
+class LabPropose(BaseModel):
+    target:str=Field(min_length=1,max_length=100)
+    goal:str=Field(min_length=1,max_length=2000)
+    share_confirmed:bool=False
+class LabID(BaseModel):
+    id:str=Field(min_length=32,max_length=32)
+class LabApprove(LabID):
+    sha:str=Field(min_length=64,max_length=64)
+class LabRun(LabID):
+    confirmed:bool=False
+    mode:str=Field(default="safe",pattern="^(safe|docker)$")
+class LabAnalyze(LabID):
+    question:str=Field(min_length=1,max_length=1000)
+    share_confirmed:bool=False
+
+@app.get("/api/code-lab",dependencies=[Depends(auth)])
+def lab_status():return code_lab.status()
+@app.get("/api/code-lab/file/{ident}",dependencies=[Depends(auth)])
+def lab_file(ident:str):return code_lab.get(ident)
+@app.get("/api/code-lab/source",dependencies=[Depends(auth)])
+def lab_source(target:str):return code_lab.source_snapshot(target)
+@app.get("/api/code-lab/download/{ident}",dependencies=[Depends(auth)])
+def lab_download(ident:str):
+    row=code_lab.downloadable(ident)
+    return PlainTextResponse(row["body"],headers={"Content-Disposition":'attachment; filename="'+row["name"]+'"',"X-Content-Type-Options":"nosniff"})
+@app.post("/api/code-lab/upload",dependencies=D)
+def lab_upload(q:LabUpload):return code_lab.save(q.name,q.body)
+@app.post("/api/code-lab/save-program",dependencies=D)
+def lab_save_program(q:LabUpload):return code_lab.save(q.name,q.body,"program")
+@app.post("/api/code-lab/generate",dependencies=D)
+def lab_generate(q:LabGenerate):
+    try:return code_lab.generate(q.goal,q.name)
+    except engine.InferenceError as e:raise HTTPException(503,str(e)) from None
+@app.post("/api/code-lab/propose",dependencies=D)
+def lab_propose(q:LabPropose):
+    try:return code_lab.propose(q.target,q.goal,q.share_confirmed)
+    except engine.InferenceError as e:raise HTTPException(503,str(e)) from None
+@app.post("/api/code-lab/approve",dependencies=D)
+def lab_approve(q:LabApprove):return code_lab.approve(q.id,q.sha)
+@app.post("/api/code-lab/run",dependencies=D)
+def lab_run(q:LabRun):return code_lab.run(q.id,q.confirmed,q.mode)
+@app.post("/api/code-lab/remove",dependencies=D)
+def lab_remove(q:LabID):return code_lab.remove(q.id)
+@app.post("/api/code-lab/analyze",dependencies=D)
+def lab_analyze(q:LabAnalyze):
+    try:return code_lab.analyze(q.id,q.question,q.share_confirmed)
+    except engine.InferenceError as e:raise HTTPException(503,str(e)) from None
+
 class CrawlSwitch(BaseModel): enabled:bool
 class CrawlSeed(BaseModel): url:str=Field(min_length=1,max_length=1800)
 @app.get("/api/crawler",dependencies=[Depends(auth)])
