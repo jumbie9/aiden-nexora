@@ -2,6 +2,7 @@ const assert=require('assert'),vm=require('vm'),fs=require('fs');
 const nodes={};
 const node=()=>({textContent:'',children:[],disabled:false,hidden:false,append(x){this.children.push(x)},replaceChildren(){this.children=[]}});
 const state={enabled:true,running:true,configured:true,online:true,background_configured:true,interval_seconds:300,batch_size:8,parallel_fetches:2,cooldown_seconds:0,
+ requested_targets:[{name:'Guyanese Creole English',state:'queued'}],requested_count:1,
  counts:{human:{indexed:4,queued:7800,retry:0},computer:{indexed:4,queued:110,retry:0}},starter_samples:20,sample_passes:1,model_tests:false,
  active_batch:{targets:[{name:'Spanish'},{name:'JavaScript'},{name:'French'},{name:'Python'}],fetching:[{name:'Spanish'},{name:'JavaScript'}]},
  last_batch:{at:'now',status:'completed',attempted:8,selected:8,indexed:7,retry:1,results:[{name:'English'},{name:'Python'}]},
@@ -18,6 +19,7 @@ vm.runInContext(fs.readFileSync('static/languages_ui.js','utf8'),sandbox);
  assert(nodes.languageActive.textContent.includes('Fetching now: Spanish, JavaScript'));
  assert(nodes.languageLast.textContent.includes('8/8 attempted'));
  assert(nodes.languageRun.disabled);
+ assert(nodes.languageRequested.textContent.includes('Guyanese Creole English · queued'));
  state.running=false;state.active_batch={targets:[],fetching:[]};state.cooldown_seconds=120;
  await sandbox.languagesRefresh();
  assert(nodes.languageStatus.textContent.includes('cooldown: 2 min'));

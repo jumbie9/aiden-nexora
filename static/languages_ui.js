@@ -10,6 +10,8 @@ async function languagesRefresh(){
   if(s.cooldown_seconds>0)$('languageStatus').textContent+=' · Public source cooldown: '+Math.ceil(s.cooldown_seconds/60)+' min remaining';
   const names=rows=>(rows||[]).map(x=>x.name).join(', ');
   $('languageActive').textContent=active.targets?.length?'Current batch: '+names(active.targets)+(active.fetching?.length?' · Fetching now: '+names(active.fetching):' · Processing results'):'Language study, public discovery and diagnostic checks have independent schedules.';
+  const requested=s.requested_targets||[];
+  $('languageRequested').textContent=requested.length?requested.map(x=>x.name+' · '+(x.state==='indexed'?'reference indexed':x.state==='retry'?'retry scheduled':'queued')).join(' | ')+(s.requested_count>requested.length?' · Showing '+requested.length+' of '+s.requested_count:''):'Ask Aiden to learn a specific language in chat.';
   $('languageLast').textContent=batch.at?'Last batch: '+batch.at+' · '+batch.status+' · '+batch.attempted+'/'+batch.selected+' attempted · '+batch.indexed+' sources indexed · '+batch.retry+' to retry'+(batch.results?.length?' · '+names(batch.results):''):s.last.name?'Last study: '+s.last.name+' · '+s.last.status+' · '+s.last.detail:'Waiting for first study batch';
   const a=s.assessment,t=s.training,d=s.discovery_lane;
   if(d)$('languageActive').textContent+=' · Public discovery: '+(d.running?'researching':d.enabled?'scheduled':'paused')+' · Diagnostics: '+(a.running?'checking':a.enabled?'scheduled':'paused');
