@@ -20,6 +20,9 @@ def chat_torch(args):
     dtype=torch.float32 if device=="cpu" else torch.float16
     tokenizer=AutoTokenizer.from_pretrained(str(folder),local_files_only=True,trust_remote_code=False)
     model=AutoModelForCausalLM.from_pretrained(str(folder),local_files_only=True,trust_remote_code=False,use_safetensors=True,torch_dtype=dtype).to(device).eval()
+    if args.get("adapter"):
+        from peft import PeftModel
+        model=PeftModel.from_pretrained(model,args["adapter"],is_trainable=False,local_files_only=True).eval()
     # Keep the current prompt and system instruction together; limit the context for small machines.
     messages=args["messages"]
     text=tokenizer.apply_chat_template(messages,tokenize=False,add_generation_prompt=True)
