@@ -13,3 +13,10 @@ PASS: local cloud-profile server returned distinct authenticated replies for
 self-model, goals, reflections, consciousness, and independent study without
 an OpenRouter key or web access.
 Actual Render deployment of this follow-up remains unverified.
+
+Aiden Aether 4.15 — parallel learning:
+PASS: 188 Python automated tests (179 existing + 9 parallel-learning tests).
+PASS: 9 simulated JS tests, Python compilation, JS static syntax.
+PASS: true overlap of reference fetch workers using a synchronization barrier, 8 mixed targets, subsequent distinct batches, persistent results, no duplicate batch, pause before committing fetched references, rate-limit/maxlag cooldown, shared public source cooldown, configurable bounds and capped optional model calls, independent lane starts, manual API routing.
+PASS: real local Uvicorn using cloud profile, isolated database and dummy credentials with web/background learning disabled; /healthz 4.15, authenticated language status and blocked manual run, prior five direct metacognition questions, clean shutdown.
+NOT VERIFIED: live Docker/Render deployment, live public-source throughput, OpenRouter performance, browser rendering, actual laptop GPU training, language mastery or subjective experience.

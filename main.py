@@ -7,34 +7,45 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from pydantic import BaseModel, Field
 from nexora import config, store, research, engine, evolution, scenario, image_studio, creative_studio, autonomy, crawler, lexicon, weather, discovery, cloud_image, gallery, native, assistant_tools, personal_memory, cognition, preferences, image_intent, runtime_mode, workflow, languages, proficiency, training, metacognition
-stop=threading.Event()
-def worker():
-    while not stop.is_set():
-        tasks={"language":(languages.enabled,languages.cycle),
-               "discovery":(discovery.enabled,discovery.cycle),
-               "assessment":(proficiency.allowed,proficiency.cycle)}
-        try:order=metacognition.worker_order()
-        except Exception:order=list(tasks)
-        for key in order:
-            if stop.is_set():break
-            try:
-                enabled,run=tasks[key]
-                if enabled():run()
-            except Exception as e:store.log(key+" worker error",type(e).__name__)
-        stop.wait(config.INTERVAL)
+def learning_lane(name,enabled,run,stop_event):
+    """Each learning lane has its own clock; a slow model cannot block indexing."""
+    while not stop_event.is_set():
+        try:
+            if enabled() and not stop_event.is_set():run()
+        except Exception as e:store.log(name+" worker error",type(e).__name__)
+        stop_event.wait(config.INTERVAL)
+
+def start_learning_workers(stop_event):
+    tasks={"language":(languages.enabled,lambda:languages.batch_cycle(stop_event)),
+           "discovery":(discovery.enabled,discovery.cycle),
+           "assessment":(proficiency.allowed,proficiency.cycle)}
+    try:order=metacognition.worker_order()
+    except Exception:order=list(tasks)
+    threads=[]
+    # Preserve active-goal start priority, but all eligible lanes run independently.
+    for key in dict.fromkeys([*order,*tasks]):
+        if key not in tasks:continue
+        enabled,run=tasks[key]
+        thread=threading.Thread(target=learning_lane,args=(key,enabled,run,stop_event),
+                                name="learning-"+key,daemon=True)
+        thread.start();threads.append(thread)
+    return threads
 @asynccontextmanager
 async def lifespan(app):
     lock=session_lock(config.ROOT/".aiden-server.lock") if os.getenv("NEXORA_PORTABLE_SESSION")=="1" else nullcontext()
     with lock:
-        store.init(); personal_memory.init(); crawler.init(); discovery.init(); cognition.recover(); stop.clear(); creative_studio.disable()
-        thread=threading.Thread(target=worker,daemon=True); thread.start()
+        store.init(); personal_memory.init(); crawler.init(); discovery.init(); cognition.recover(); creative_studio.disable()
+        stop=threading.Event()
+        learning_threads=start_learning_workers(stop)
         auto_thread=threading.Thread(target=autonomy.worker,args=(stop,),daemon=True); auto_thread.start()
         crawl_thread=threading.Thread(target=crawler.worker,args=(stop,),daemon=True); crawl_thread.start()
         cognitive_thread=threading.Thread(target=cognition.worker,args=(stop,),daemon=True); cognitive_thread.start()
         training_thread=threading.Thread(target=training.worker,args=(stop,),daemon=True); training_thread.start()
         try:yield
         finally:
-            stop.set(); thread.join(timeout=2); auto_thread.join(timeout=2); crawl_thread.join(timeout=2); cognitive_thread.join(timeout=2); training_thread.join(timeout=8)
+            stop.set()
+            for thread in learning_threads:thread.join(timeout=2)
+            auto_thread.join(timeout=2); crawl_thread.join(timeout=2); cognitive_thread.join(timeout=2); training_thread.join(timeout=8)
 app=FastAPI(title="Aiden Aether "+config.VERSION,lifespan=lifespan,docs_url=None,redoc_url=None,openapi_url=None)
 basic=HTTPBasic()
 def auth(c:HTTPBasicCredentials=Depends(basic)):
@@ -113,11 +124,11 @@ def discovery_config(q:DiscoverySwitch):return discovery.configure(q.enabled)
 @app.post("/api/discovery/run",dependencies=D)
 def discovery_run():return discovery.cycle()
 @app.get("/api/languages",dependencies=[Depends(auth)])
-def language_status():return {**languages.status(),"assessment":proficiency.status(),"training":training.status()}
+def language_status():return {**languages.status(),"assessment":proficiency.status(),"training":training.status(),"discovery_lane":{"enabled":discovery.enabled(),"running":discovery.LOCK.locked()}}
 @app.post("/api/languages/configure",dependencies=D)
 def language_config(q:DiscoverySwitch):return languages.configure(q.enabled)
 @app.post("/api/languages/run",dependencies=D)
-def language_run():return languages.cycle()
+def language_run():return languages.batch_cycle()
 @app.post("/api/languages/assessment",dependencies=D)
 def assessment_config(q:DiscoverySwitch):
     store.set_setting("assessment_enabled",q.enabled)

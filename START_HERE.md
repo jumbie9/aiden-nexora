@@ -1,6 +1,6 @@
-# Aiden Aether 4.14 — Cloud and Portable Edition
+# Aiden Aether 4.15 — Cloud and Portable Edition
 
-**New in 4.14: Persistent operational self-model, autonomous goal selection, bounded learning-worker prioritization and measured reflections. See METACOGNITION_4.14.md.**
+**New in 4.15: Parallel language learning, independent public research and diagnostic lanes, progress tracking and shared source cooldowns. See PARALLEL_LEARNING_4.15.md. Metacognitive features from 4.14 are retained.**
 
 **Previous update 4.13: Skill-level language assessments, balanced coverage and adaptive review, with optional local-only FLORES+ evaluation import. Read LANGUAGE_COMPETENCY_4.13.md.**
 

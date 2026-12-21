@@ -17,7 +17,7 @@ DEFAULT_ORDER = ("language", "discovery", "assessment")
 GOALS = {
     "assessment": ("Measure competency", "Complete one additional fixed-answer diagnostic.", "assessed"),
     "discovery": ("Evaluate evidence retrieval", "Resolve one additional public research forecast.", "forecasts"),
-    "language": ("Expand language reference coverage", "Index one additional language reference.", "indexed"),
+    "language": ("Expand language reference coverage", "Index additional human and computer language references in mixed batches; at least one new index meets the review target.", "indexed"),
 }
 
 
@@ -160,7 +160,7 @@ def status():
 
 
 def worker_order():
-    """Change scheduling order only; each existing worker still checks eligibility."""
+    """Prioritize lane startup only; enabled learning lanes then schedule independently."""
     order = list(DEFAULT_ORDER)
     if not cognition.enabled():
         return order
@@ -198,7 +198,7 @@ def describe(section="overview"):
         return (prefix + goal["title"].lower() + ". " + goal["plan"] +
                 f" I started at {goal['baseline']} and am targeting {goal['target']}." + measured +
                 (" The workspace is paused." if not s["enabled"] else
-                 " I will review the recorded outcome and rotate to another eligible goal when appropriate."))
+                 " I will review the recorded outcome and rotate to another eligible goal when appropriate. This is a monitoring target, not a limit; other enabled learning lanes continue independently."))
     if section == "reflections":
         if not s["history"]:
             return ("I have not recorded any completed goal reviews yet. "
@@ -306,6 +306,8 @@ def learning_report():
         parts.append(f"I have indexed {total_indexed:,} of {catalog:,} language reference targets. Recent references: {listed}.")
     else:
         parts.append(f"I have {catalog:,} language reference targets, but no indexed language references yet.")
+    size,parallel=languages.batch_limits()
+    parts.append(f"My language curriculum now studies up to {size} distinct targets per round with up to {parallel} concurrent reference fetches. Public discovery and model diagnostics follow independent schedules.")
     parts.append(f"My selected model has passed {assessment['passed']} of {assessment['completed']} completed "
                  f"diagnostic samples; {assessment['failed']} failed and {assessment['unavailable']} were unavailable.")
     parts.append(f"Automatic retrieval-ranking improvement is {'active' if ranking['enabled'] else 'off'}. "
