@@ -84,4 +84,6 @@
   return frame;
  }
  globalThis.AidenBrowserImages={extract,scene,route,render,attach};
+ const status=typeof document!=="undefined"?document.getElementById?.("browserImageStatus"):null;
+ if(status)status.textContent="Local image tool ready · simple illustrated PNG scenes";
 })();

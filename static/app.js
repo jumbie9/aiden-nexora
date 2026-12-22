@@ -130,7 +130,7 @@ async function send(image=false){
   const ticking=setInterval(()=>$('presence').textContent=label+'… '+Math.floor((Date.now()-started)/1000)+'s',1000);
   try{
     const routed=browser?globalThis.AidenBrowserImages?.route(q,image,state.image_backend):null;
-    if(browser&&image&&!routed)throw Error('Browser image tools are unavailable. Refresh the page.');
+    if(browser&&!globalThis.AidenBrowserImages&&(image||/^(?:(?:please|can you|could you|would you)\s+)?(?:(?:generate|create|make|produce|design|render)\b.*\b(?:image|picture|photo|illustration|artwork|drawing)\b|(?:draw|paint|sketch)\b)/i.test(q)))throw Error('Local image tool did not load. Refresh Aiden and check that the latest release includes static/browser_images.js. No text-model fallback.');
     const r=routed||(image?await api('image/prepare',{question:q}):browser?await globalThis.AidenBrowserChat.reply(q):await api('chat',{question:q},330000));
     if(r.mode==='browser_illustration'){
       const png=globalThis.AidenBrowserImages.render(r.spec,r.prompt);
