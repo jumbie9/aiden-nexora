@@ -1,12 +1,25 @@
 from contextlib import asynccontextmanager, nullcontext
 from portable_ops import session_lock
-import os, secrets, threading, tempfile, subprocess, sys, uuid, time
+import os, secrets, threading, tempfile, subprocess, sys, uuid, time, re
 from pathlib import Path
 from fastapi import FastAPI, Depends, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse, HTMLResponse, PlainTextResponse
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from pydantic import BaseModel, Field
 from nexora import config, store, research, engine, evolution, scenario, image_studio, creative_studio, autonomy, crawler, lexicon, weather, discovery, cloud_image, gallery, native, assistant_tools, personal_memory, cognition, preferences, image_intent, runtime_mode, workflow, languages, proficiency, training, metacognition, web_studio, code_lab, independent_engine
+# Serve only explicitly approved interface assets. Validate every referenced asset
+# before startup/build so incomplete releases cannot silently disable tools.
+STATIC_FILES=frozenset({"app.js","style.css","studio.js","creative_studio.js","autonomy.js","crawler_ui.js","weather_ui.js","discovery_ui.js","gallery.js","mic.js","cognition.js","settings.js","image_viewer.js","languages_ui.js","code_lab_ui.js","browser_chat.js","browser_engine_worker.js","independent_ui.js","browser_images.js"})
+def validate_frontend_assets():
+    base=config.ROOT/"static"
+    required={"browser_images.js","browser_chat.js","app.js","browser_engine_worker.js","image_viewer.js","style.css"}
+    for page in ("index.html","gallery.html"):
+        html=(base/page).read_text(encoding="utf-8")
+        required.update(re.findall(r'(?:src|href)="/static/([A-Za-z0-9_.-]+)(?:\?[^"]*)?"',html))
+    missing=sorted(name for name in required if name not in STATIC_FILES or not (base/name).is_file())
+    if missing:raise RuntimeError("Frontend deployment incomplete: "+", ".join(missing))
+    return True
+
 def learning_lane(name,enabled,run,stop_event):
     """Each learning lane has its own clock; a slow model cannot block indexing."""
     while not stop_event.is_set():
@@ -34,6 +47,7 @@ def start_learning_workers(stop_event):
 async def lifespan(app):
     lock=session_lock(config.ROOT/".aiden-server.lock") if os.getenv("NEXORA_PORTABLE_SESSION")=="1" else nullcontext()
     with lock:
+        validate_frontend_assets()
         store.init(); personal_memory.init(); crawler.init(); discovery.init(); cognition.recover(); creative_studio.disable()
         stop=threading.Event()
         learning_threads=start_learning_workers(stop)
@@ -80,7 +94,7 @@ def health(): return {"status":"ok","version":config.VERSION,"profile":config.PR
 def home(): return FileResponse(config.ROOT/"static/index.html")
 @app.get("/static/{name}",dependencies=[Depends(auth)])
 def static(name:str):
-    if name not in {"app.js","style.css","studio.js","creative_studio.js","autonomy.js","crawler_ui.js","weather_ui.js","discovery_ui.js","gallery.js","mic.js","cognition.js","settings.js","image_viewer.js","languages_ui.js","code_lab_ui.js","browser_chat.js","browser_engine_worker.js","independent_ui.js"}: raise HTTPException(404)
+    if name not in STATIC_FILES: raise HTTPException(404)
     return FileResponse(config.ROOT/"static"/name)
 class Question(BaseModel): question:str=Field(min_length=1,max_length=2000)
 class Topics(BaseModel): topics:list[str]=Field(max_length=20)

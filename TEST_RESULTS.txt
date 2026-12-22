@@ -121,3 +121,8 @@ PASS: 241 Python tests and 15 JavaScript logic regression scripts.
 PASS: actual Canvas raster PNG rendering (native Canvas implementation) for five supported scene prompts; tree output visually inspected; Python compile and JS syntax.
 PASS: local cloud-profile HTTP startup /healthz reported 4.21.1. Owner image route tests reject unconfirmed or changed providers and disallow third-party provider selection.
 NOT VERIFIED: complete browser end-to-end test (Chromium unavailable), Render redeploy, actual independent GPU inference. Local drawing is procedural and not a general text-to-image AI model.
+
+Aiden Aether 4.21.2 — browser image asset delivery repair:
+PASS: 243 Python tests and 15 JavaScript test scripts.
+PASS: real local cloud-profile HTTP server /healthz 4.21.2, 17 versioned main-page assets HTTP 200, executed exact served image JS using Canvas raster implementation, valid 768×512 tree PNG. HTTP regression tests verify authenticated root/gallery assets, missing allowlist detection and 404 for unknown files. JS regression verifies image prompt does not fall through to Qwen if image tool missing.
+NOT VERIFIED: deployment of 4.21.2 to Render; full browser UI on user's machine; GPU image inference. Root cause was missing static allowlist entry in 4.21.1.

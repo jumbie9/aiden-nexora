@@ -1,4 +1,6 @@
-# Aiden Aether 4.21.1 — Cloud and Portable Edition
+# Aiden Aether 4.21.2 — Cloud and Portable Edition
+
+**Browser image delivery repair:** [4.21.2 static asset fix](STATIC_IMAGE_REPAIR_4.21.2.md).
 
 **Browser image repair:** [4.21.1 image routing and offline illustrations](BROWSER_IMAGES_4.21.1.md).
 

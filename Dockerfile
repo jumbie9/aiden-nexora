@@ -14,5 +14,5 @@ ENV AETHER_IMAGES=0 AETHER_BACKGROUND_RESEARCH=1 AETHER_STORAGE_MODE=ephemeral
 # Use isolated dummy configuration; never require real deployment credentials at build time.
 RUN set -eu; test_data="$(mktemp -d)"; trap 'rm -rf "$test_data"' EXIT; \
     AETHER_DATA="$test_data" AETHER_PASSWORD=build-test-only AETHER_WEB=0 \
-    AETHER_BACKGROUND_RESEARCH=0 python -c "from main import app; from nexora import store; store.init(); assert app.title"
+    AETHER_BACKGROUND_RESEARCH=0 python -c "from main import app, validate_frontend_assets; from nexora import store; validate_frontend_assets(); store.init(); assert app.title"
 CMD ["python","main.py"]
