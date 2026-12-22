@@ -3,7 +3,7 @@ import os, secrets
 for _k,_v in list(os.environ.items()):
     if _k.startswith("AETHER_"):
         os.environ["NEXORA_"+_k[7:]]=_v
-VERSION = "4.20"
+VERSION = "4.21"
 PROFILE = os.getenv("NEXORA_PROFILE", "local").lower()
 if PROFILE not in {"local", "cloud"}: raise RuntimeError("AETHER_PROFILE must be local or cloud")
 CLOUD = PROFILE == "cloud"
@@ -28,8 +28,13 @@ def secret():
     return p.read_text().strip()
 PASSWORD = secret()
 PROVIDER = os.getenv("NEXORA_PROVIDER", "openrouter" if CLOUD else "ollama")
-if CLOUD and PROVIDER != "openrouter": raise RuntimeError("Cloud profile requires AETHER_PROVIDER=openrouter")
-MODEL = os.getenv("NEXORA_MODEL", "qwen2.5:7b" if PROVIDER=="ollama" else "qwen-1.5b" if PROVIDER=="native" else "openrouter/free" if PROVIDER=="openrouter" and CLOUD else "")
+AI_POLICY=os.getenv("NEXORA_AI_POLICY","compatible").strip().lower()
+if AI_POLICY not in {"compatible","independent"}:raise RuntimeError("AETHER_AI_POLICY must be compatible or independent")
+if PROVIDER not in {"native","ollama","openrouter","browser","independent"}:raise RuntimeError("Unknown AETHER_PROVIDER")
+if CLOUD and PROVIDER not in {"openrouter","browser","independent"}:raise RuntimeError("Cloud profile requires openrouter, browser or independent inference")
+MODEL = os.getenv("NEXORA_MODEL", "qwen2.5:7b" if PROVIDER=="ollama" else "qwen-1.5b" if PROVIDER=="native" else "aiden-local" if PROVIDER=="independent" else "openrouter/free" if PROVIDER=="openrouter" and CLOUD else "")
+if PROVIDER == "browser": MODEL = "browser-session"
+if PROVIDER == "independent": MODEL = os.getenv("NEXORA_ENGINE_MODEL", "aiden-local")
 OLLAMA = os.getenv("OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/")
 ONLINE = os.getenv("NEXORA_WEB", "1") == "1"
 INTERVAL = max(60, int(os.getenv("NEXORA_RESEARCH_SECONDS", "900")))

@@ -6,7 +6,7 @@ from fastapi import FastAPI, Depends, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse, HTMLResponse, PlainTextResponse
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from pydantic import BaseModel, Field
-from nexora import config, store, research, engine, evolution, scenario, image_studio, creative_studio, autonomy, crawler, lexicon, weather, discovery, cloud_image, gallery, native, assistant_tools, personal_memory, cognition, preferences, image_intent, runtime_mode, workflow, languages, proficiency, training, metacognition, web_studio, code_lab
+from nexora import config, store, research, engine, evolution, scenario, image_studio, creative_studio, autonomy, crawler, lexicon, weather, discovery, cloud_image, gallery, native, assistant_tools, personal_memory, cognition, preferences, image_intent, runtime_mode, workflow, languages, proficiency, training, metacognition, web_studio, code_lab, independent_engine
 def learning_lane(name,enabled,run,stop_event):
     """Each learning lane has its own clock; a slow model cannot block indexing."""
     while not stop_event.is_set():
@@ -80,7 +80,7 @@ def health(): return {"status":"ok","version":config.VERSION,"profile":config.PR
 def home(): return FileResponse(config.ROOT/"static/index.html")
 @app.get("/static/{name}",dependencies=[Depends(auth)])
 def static(name:str):
-    if name not in {"app.js","style.css","studio.js","creative_studio.js","autonomy.js","crawler_ui.js","weather_ui.js","discovery_ui.js","gallery.js","mic.js","cognition.js","settings.js","image_viewer.js","languages_ui.js","code_lab_ui.js","browser_chat.js","browser_engine_worker.js"}: raise HTTPException(404)
+    if name not in {"app.js","style.css","studio.js","creative_studio.js","autonomy.js","crawler_ui.js","weather_ui.js","discovery_ui.js","gallery.js","mic.js","cognition.js","settings.js","image_viewer.js","languages_ui.js","code_lab_ui.js","browser_chat.js","browser_engine_worker.js","independent_ui.js"}: raise HTTPException(404)
     return FileResponse(config.ROOT/"static"/name)
 class Question(BaseModel): question:str=Field(min_length=1,max_length=2000)
 class Topics(BaseModel): topics:list[str]=Field(max_length=20)
@@ -236,9 +236,14 @@ def cognitive_config(q:DiscoverySwitch):return cognition.configure(q.enabled)
 def cognitive_refresh():return cognition.tick()
 @app.get("/api/history",dependencies=[Depends(auth)])
 def history(): return store.history()
+@app.get("/api/independent/status",dependencies=[Depends(auth)])
+def independent_status():
+    return {"policy":config.AI_POLICY,"chat_provider":runtime_mode.status()["provider"],"image_provider":image_intent.provider_status()["provider"],"engine_configured":independent_engine.configured(),"model":independent_engine.model(),"image_model":independent_engine.image_model(),"storage":config.STORAGE_MODE,"browser_available":True,"external_ai_enabled":config.AI_POLICY!="independent","public_data":"Public research, weather and optional market feeds still need real data sources."}
+@app.post("/api/independent/test",dependencies=D)
+def independent_test():return independent_engine.probe()
 @app.get("/api/status",dependencies=[Depends(auth)])
 def status():
-    return {"preferences":preferences.get(),"capabilities":assistant_tools.status(),"deployment":{"version":config.VERSION,"profile":config.PROFILE,"storage":config.STORAGE_MODE,"background_research":config.BACKGROUND_RESEARCH,"provider_configured":bool(os.getenv("OPENROUTER_API_KEY") and config.MODEL) if config.PROVIDER=="openrouter" else None,"code_changes_local_only":config.CLOUD},**store.status(),"provider":runtime_mode.status()["provider"],"model":runtime_mode.status()["model"],"web_enabled":config.ONLINE,"paused":store.setting("paused",False),"topics":store.setting("topics",[]),"images":config.IMAGE_ENABLED,"cloud_images":runtime_mode.cloud_images_allowed() and cloud_image.available() and not image_studio.offline(),"host":gallery.host(),"native":native.status() if config.PROVIDER=="native" else None,"proposal":evolution.get(),"ranking":evolution.tuning.source()}
+    return {"preferences":preferences.get(),"capabilities":assistant_tools.status(),"deployment":{"version":config.VERSION,"profile":config.PROFILE,"storage":config.STORAGE_MODE,"background_research":config.BACKGROUND_RESEARCH,"provider_configured":bool(os.getenv("OPENROUTER_API_KEY") and config.MODEL) if config.PROVIDER=="openrouter" else independent_engine.configured() if config.PROVIDER=="independent" else None,"code_changes_local_only":config.CLOUD},**store.status(),"provider":runtime_mode.status()["provider"],"model":runtime_mode.status()["model"],"web_enabled":config.ONLINE,"paused":store.setting("paused",False),"topics":store.setting("topics",[]),"images":config.IMAGE_ENABLED,"cloud_images":runtime_mode.cloud_images_allowed() and cloud_image.available() and not image_studio.offline(),"host":gallery.host(),"native":native.status() if config.PROVIDER=="native" else None,"proposal":evolution.get(),"ranking":evolution.tuning.source()}
 @app.post("/api/voice/transcribe",dependencies=D)
 async def voice_transcribe(request:Request):
     if config.PROVIDER!="native":raise HTTPException(503,"Local speech recognition requires native mode.")

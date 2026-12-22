@@ -29,6 +29,7 @@ def allowed():
         from . import native
         return native.status()["ready"]
     if p=="ollama":return mode=="1" and runtime_mode.options()["local"]
+    if p=="independent":return mode=="1" and runtime_mode.options()["independent"]
     return config.ONLINE and p=="openrouter" and bool(os.getenv("OPENROUTER_API_KEY")) and (mode=="1" or m=="openrouter/free" or m.endswith(":free"))
 def budget():return min(24,max(1,int(os.getenv("NEXORA_ASSESS_DAILY","6"))))
 def usage():

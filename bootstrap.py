@@ -55,7 +55,7 @@ def run(cmd,**kw):
     subprocess.run([str(x) for x in cmd],check=True,**kw)
 def install(s,env,repair=False,offline=False):
     py=executable(env);marker=env/".installed"
-    desired=json.dumps({"full":s["full"],"backend":s["backend"],"version":"4.20"})
+    desired=json.dumps({"full":s["full"],"backend":s["backend"],"version":"4.21"})
     if repair or not py.is_file() or not marker.is_file() or marker.read_text()!=desired:
         if offline:raise RuntimeError("Native dependencies missing on this host. Connect to the internet and run the installer normally.")
         if shutil.disk_usage(env.parent if env.parent.exists() else ROOT).free<10*1024**3:raise RuntimeError("At least 10 GB free is required for native packages.")
@@ -98,7 +98,7 @@ def doctor(s,deep=False,test=False):
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument("--repair",action="store_true");p.add_argument("--chat-only",action="store_true");p.add_argument("--full",action="store_true");p.add_argument("--host-cache",action="store_true");p.add_argument("--offline",action="store_true");p.add_argument("--hybrid",action="store_true",help="Allow configured cloud inference keys for this launch only");p.add_argument("--model",choices=["qwen-1.5b","qwen-0.5b"]);p.add_argument("--backend",choices=["transformers","gguf"]);p.add_argument("--device",choices=["auto","cpu","cuda","mps"]);p.add_argument("--cpu-images",action="store_true");p.add_argument("--allow-improvement",action="store_true");p.add_argument("--allow-training",action="store_true",help="Opt in to scheduled local CUDA adapter training");p.add_argument("--no-run",action="store_true");p.add_argument("--yes",action="store_true");p.add_argument("--doctor",action="store_true");p.add_argument("--verify-models",action="store_true");p.add_argument("--test-model",action="store_true")
     p.add_argument("--backup",type=Path);p.add_argument("--restore",type=Path);p.add_argument("--restore-to",type=Path);p.add_argument("--include-models",action="store_true")
-    p.add_argument("--port",type=int);p.add_argument("--no-browser",action="store_true");a=p.parse_args()
+    p.add_argument("--engine-api",action="store_true",help="Run the independent local API instead of the web interface");p.add_argument("--port",type=int);p.add_argument("--no-browser",action="store_true");a=p.parse_args()
     if sys.version_info[:2] not in {(3,11),(3,12)}:raise RuntimeError("Use host Python 3.11 or 3.12 (64-bit). See START_HERE.md.")
     if platform.system() not in {"Windows","Darwin","Linux"}:raise RuntimeError("Unsupported operating system.")
     if sys.maxsize<2**32:raise RuntimeError("64-bit Python required.")
@@ -119,6 +119,8 @@ def main():
         s,py=prepared
         if a.no_run:return
         e=child_env({**s,"hybrid":a.hybrid});port=e["PORT"]
+        if a.engine_api:
+            e["AETHER_AI_POLICY"]="independent";run([py,ROOT/"tools/aiden_engine_api.py"],env=e,cwd=ROOT);return
         run([py,"-c","from nexora.config import PASSWORD; print('Login: admin');print('Password:', PASSWORD)"],env=e,cwd=ROOT)
         print("Open http://127.0.0.1:"+port+" or http://127.0.0.1:"+port+"/gallery. To stop, press Ctrl+C.",flush=True)
         if not a.no_browser:
@@ -130,7 +132,7 @@ def prepare(a):
     first=s is None
     if first:
         s={"model":"qwen-1.5b","full":not a.chat_only,"backend":"transformers","device":"auto"}
-        print("Aiden Aether 4.20 portable install — downloads native packages and model weights to your drive. Full install may use tens of GB. No paid inference required.")
+        print("Aiden Aether 4.21 portable install — downloads native packages and model weights to your drive. Full install may use tens of GB. No paid inference required.")
         print("Model terms: https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct ; https://huggingface.co/openai/whisper-tiny ; https://huggingface.co/stabilityai/sdxl-turbo")
         if not a.yes and input("Continue with the downloads and applicable model terms? [y/N] ").strip().lower() not in {"y","yes"}:return
     if a.chat_only:s["full"]=False
@@ -142,7 +144,7 @@ def prepare(a):
         if getattr(a,k):s[k]=True
     # --offline is per-launch, not a permanent setting.
     s["offline"]=a.offline
-    s["port"]=a.port or 8000
+    s["port"]=a.port or (8080 if a.engine_api else 8000)
     save_state(s)
     env=env_path(s.get("host_cache",False))
     py=install(s,env,a.repair,a.offline)

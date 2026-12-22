@@ -4,7 +4,7 @@ from pydantic import BaseModel, ConfigDict, StrictBool
 from . import store
 class Preferences(BaseModel):
     model_config=ConfigDict(extra="forbid")
-    inference_mode:Literal["configured","cloud","local"]="configured"
+    inference_mode:Literal["configured","cloud","local","independent"]="configured"
     search_policy:Literal["auto","always","on_request","offline"]="auto"
     require_current:StrictBool=True
     quote_feed:Literal["latest","delayed","realtime"]="latest"

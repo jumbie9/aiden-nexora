@@ -1,6 +1,6 @@
 import os, json, concurrent.futures, threading, asyncio, re
 import httpx
-from . import config, store, research, weather, conversation, typing, native, assistant_tools, personal_memory, live_tools, cognition, preferences, freshness, runtime_mode, languages, study
+from . import config, store, research, weather, conversation, typing, native, assistant_tools, personal_memory, live_tools, cognition, preferences, freshness, runtime_mode, languages, study, independent_engine
 GPU_LOCK=threading.Lock()
 class InferenceError(RuntimeError):
     """Safe operator-facing message, never raw upstream content."""
@@ -28,6 +28,10 @@ def cloud_status(code):
 def infer(messages):
     try:provider,model=runtime_mode.resolve()
     except ValueError as e:raise InferenceError(str(e)) from None
+    if provider=="browser":raise InferenceError("Server inference is disabled. Select Use browser AI for chat or configure your independent engine. Server tools can still answer supported requests.")
+    if provider=="independent":
+        try:return checked_answer(independent_engine.chat(messages,model))
+        except RuntimeError as e:raise InferenceError(str(e)) from None
     if provider=="native":
         try:
             with GPU_LOCK:return checked_answer(native.run("chat",{"messages":messages}))

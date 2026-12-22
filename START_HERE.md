@@ -1,4 +1,6 @@
-# Aiden Aether 4.20 — Cloud and Portable Edition
+# Aiden Aether 4.21 — Cloud and Portable Edition
+
+**New:** [Independent infrastructure and no-third-party-AI setup](INDEPENDENT_ENGINE_4.21.md).
 
 **New in 4.18: Directed public-topic learning notebooks, source expansion, scheduled review, and local source-backed study reports for public subjects and languages. The previous language priorities, website studio, parallel learning, and metacognitive features are retained. See DIRECTED_STUDY_4.18.md.**
 
@@ -201,4 +203,4 @@ Official references:
 
 **4.19 Programming Lab:** See [PROGRAMMING_LAB_4.19.md](PROGRAMMING_LAB_4.19.md) for source proposals, file consent, Safe Python execution, local Docker and installation.
 
-**4.20 learning-question fix:** See [LEARNING_QUESTIONS_4.20.md](LEARNING_QUESTIONS_4.20.md) for provider-independent learning-process, current status and memory reports.
+**4.20 learning-question fix:** See [LEARNING_QUESTIONS_4.19.1.md](LEARNING_QUESTIONS_4.19.1.md) for provider-independent learning-process, current status and memory reports.

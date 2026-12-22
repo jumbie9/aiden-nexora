@@ -3,20 +3,25 @@ import asyncio,base64,binascii,io,json,os,re,time,uuid
 from datetime import datetime,timezone
 import httpx
 from PIL import Image,UnidentifiedImageError
-from . import config,store
+from . import config,store,independent_engine
 
 ENDPOINT="https://openrouter.ai/api/v1/images"
 MAX_RESPONSE=24*1024*1024
 MAX_IMAGE=16*1024*1024
 CF_MODEL="@cf/black-forest-labs/flux-1-schnell"
 def provider():return os.getenv("NEXORA_IMAGE_PROVIDER","local").strip().lower()
-def model():return os.getenv("NEXORA_IMAGE_MODEL","").strip() or (CF_MODEL if provider()=="cloudflare" else "")
-def configured():return provider() in {"openrouter","cloudflare"}
+def model():return independent_engine.image_model() if provider()=="independent" else os.getenv("NEXORA_IMAGE_MODEL","").strip() or (CF_MODEL if provider()=="cloudflare" else "")
+def configured():
+    return provider()=="independent" or (config.AI_POLICY!="independent" and provider() in {"openrouter","cloudflare"})
 def available():
+    if not configured():return False
+    if provider()=="independent":return independent_engine.configured()
     if provider()=="cloudflare":
         return model()==CF_MODEL and bool(re.fullmatch(r"[a-fA-F0-9]{32}",os.getenv("CLOUDFLARE_ACCOUNT_ID","").strip())) and bool(os.getenv("CLOUDFLARE_API_TOKEN","").strip())
     return provider()=="openrouter" and bool(model()) and bool(os.getenv("OPENROUTER_API_KEY","").strip())
 def setup_message():
+    if config.AI_POLICY=="independent" and provider()!="independent":return "Third-party image inference is disabled. Configure AETHER_IMAGE_PROVIDER=independent or run the local image worker."
+    if provider()=="independent":return "Configure your self-hosted AETHER_ENGINE_URL and AETHER_ENGINE_KEY, and install the image model on that host."
     if provider()=="cloudflare":return "Set CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN and AETHER_IMAGE_MODEL="+CF_MODEL+"."
     return "Configure AETHER_IMAGE_PROVIDER=cloudflare or openrouter, AETHER_IMAGE_MODEL and the corresponding credentials."
 async def cloudflare_request(prompt):
@@ -42,6 +47,8 @@ async def cloudflare_request(prompt):
     except httpx.HTTPError:raise RuntimeError("Could not connect to Cloudflare Workers AI.") from None
     except (ValueError,TypeError,KeyError,AttributeError):raise RuntimeError("Cloudflare returned an invalid image response.") from None
 async def request(prompt):
+    if not available():raise RuntimeError(setup_message())
+    if provider()=="independent":return await independent_engine.images(prompt)
     if provider()=="cloudflare":return await cloudflare_request(prompt)
     key=os.getenv("OPENROUTER_API_KEY","").strip()
     if not key or not model():raise RuntimeError("Set OPENROUTER_API_KEY and AETHER_IMAGE_MODEL in Render.")
@@ -62,7 +69,7 @@ async def request(prompt):
 def generate(prompt):
     if not available():raise RuntimeError(setup_message())
     if not prompt.strip() or len(prompt)>2000:raise RuntimeError("Enter an image prompt of 1–2000 characters.")
-    try:payload=asyncio.run(asyncio.wait_for(request(prompt),timeout=145))
+    try:payload=asyncio.run(asyncio.wait_for(request(prompt),timeout=610 if provider()=="independent" else 145))
     except TimeoutError:raise RuntimeError("Cloud image request exceeded its time limit. Check the configured image provider activity before retrying.") from None
     try:
         item=payload["data"][0];encoded=item["b64_json"]
@@ -81,5 +88,5 @@ def generate(prompt):
         tmp.write_text(json.dumps(meta,ensure_ascii=False),encoding="utf-8");tmp.replace(dest.with_suffix(".json"))
     except Exception:
         tmp.unlink(missing_ok=True);dest.unlink(missing_ok=True);raise
-    store.log("image","Cloud image generated via configured "+provider()+" model")
+    store.log("image","Image generated via configured "+provider()+" model")
     return meta

@@ -79,7 +79,7 @@ def backup_files(data,include_models):
     root=Path(data).resolve()
     for p in sorted(root.rglob("*")):
         rel=p.relative_to(root)
-        if rel.parts[0]=="hf_cache" or (not include_models and rel.parts[0] in CACHES):continue
+        if rel.parts[0] in {"hf_cache","engine_api_key.txt"} or (not include_models and rel.parts[0] in CACHES):continue
         if p.is_symlink():raise ValueError("Backup refuses symbolic links: "+str(rel))
         if p.is_file() and not p.name.endswith(("-wal","-shm","-journal")):yield p,rel.as_posix()
 
