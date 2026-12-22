@@ -32,7 +32,7 @@ def chat_torch(args):
         tokens={k:torch.cat((v[:,:768],v[:,-5376:]),dim=1) for k,v in tokens.items()}
     tokens={k:v.to(device) for k,v in tokens.items()}
     with torch.inference_mode():
-        output=model.generate(**tokens,max_new_tokens=512,do_sample=False,pad_token_id=tokenizer.eos_token_id)
+        output=model.generate(**tokens,max_new_tokens=max(1,min(512,int(args.get("max_tokens",512)))),do_sample=False,pad_token_id=tokenizer.eos_token_id)
     return tokenizer.decode(output[0,tokens["input_ids"].shape[-1]:],skip_special_tokens=True)
 
 def chat_gguf(args):
@@ -41,7 +41,7 @@ def chat_gguf(args):
     if not path.is_file():raise RuntimeError("Missing GGUF model")
     # CPU default for portable wheels; native GPU builds can be selected by the owner.
     model=Llama(model_path=str(path),n_ctx=4096,n_gpu_layers=int(os.getenv("NEXORA_GGUF_GPU_LAYERS","0")),verbose=False)
-    response=model.create_chat_completion(messages=args["messages"],max_tokens=512,temperature=.4)
+    response=model.create_chat_completion(messages=args["messages"],max_tokens=max(1,min(512,int(args.get("max_tokens",512)))),temperature=.4)
     return response["choices"][0]["message"]["content"]
 
 def transcribe(args):
