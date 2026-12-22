@@ -243,6 +243,25 @@ _SECTIONS = {
                     "what was your last reflection"},
     "consciousness": {"are you conscious", "are you self aware", "are you self-aware",
                       "do you have consciousness", "do you have subjective experience"},
+    "learning_method": {"how do you learn", "how do u learn", "how you learn", "how are you learning",
+                        "how does your learning work", "how does your learning system work",
+                        "explain how you learn", "tell me how you learn", "describe how you learn",
+                        "what is your learning process", "what are your learning methods",
+                        "how do you learn new things", "how do you acquire knowledge", "how do you self learn", "how are you able to learn",
+                        "can you learn on your own", "can you learn independently", "do you learn on your own", "how do you lern",
+                        "how do you learn and improve", "how do you learn new languages",
+                        "how do you learn from the internet", "how do you teach yourself",
+                        "how do you train yourself", "how are you training yourself",
+                        "how do you improve yourself"},
+    "learning_now": {"are you learning", "are you learning right now", "are you learning now",
+                     "are you currently learning", "are you still learning", "are you learning independently",
+                     "are you learning automatically", "do you learn automatically", "are you studying right now",
+                     "is your learning system active", "is your learning active", "are you studying anything right now", "are you learning anything right now"},
+    "learning_memory": {"do you learn from conversations","do you learn from our conversations",
+                        "how do you learn from conversations","do you learn from me",
+                        "do you learn from what i tell you","do you learn from your chats",
+                        "do you train on our conversations","do you use my conversations to train yourself",
+                        "how do you remember things","how do you retain knowledge"},
     "learning": {"what have you learned", "what did you learn", "show your learning progress",
                  "show independent learning", "show independent learning progress",
                  "show your independent learning progress", "what have you learned independently",
@@ -259,11 +278,76 @@ def question_section(question):
     for section, variants in _SECTIONS.items():
         if norm in variants:
             return section
+    # Anchored first-person questions about the application's learning mechanisms;
+    # never capture general subject questions such as "How do you learn Python?"
+    if re.fullmatch(r"how (?:do you|do u|are you|can you) (?:learn(?:ing)?|teach yourself)(?: (?:on your own|by yourself|independently|autonomously|automatically|new things|new knowledge|new information|languages|new languages|from the internet|from public sources))?",norm):
+        return "learning_method"
     # Support a few natural qualifiers without capturing "what have you learned about X?"
     if re.fullmatch(r"what (?:have you learned|did you learn) (?:independently|on your own|by yourself|autonomously)(?: so far)?", norm):
         return "learning"
     return None
 
+
+def _lane_state(enabled,running):
+    if running:return "running" if enabled else "stopping (paused)"
+    return "enabled (between rounds)" if enabled else "paused or disabled"
+
+
+def learning_process(section="learning_method"):
+    """Answer operational questions from actual configuration and counters.
+
+    Read-only local status; no model calls, public lookups or private chat text.
+    Differentiate reference indexing, retrieval feedback, diagnostic samples,
+    persistent memory and optional local adapter training.
+    """
+    from . import autonomy,study,training,preferences
+    if section=="learning_memory":
+        recall=preferences.get().get("remember_context",True)
+        return ("I retain conversation history and explicitly saved notes in my SQLite database. "
+                "Relevant stored information can help me answer later questions; conversation recall in my chat context is currently "
+                +("enabled. " if recall else "disabled. ")+
+                "You can ask me to remember a fact or remove a saved note. I also retain dated public references and directed study notes. "
+                "Saving or retrieving information is not the same as training neural-network weights. My local adapter trainer uses curated examples, "
+                "not your private chats as automatic training data. Memory persists while the database is retained."
+                +(" This cloud deployment uses temporary storage, so a restart or redeployment can lose it; export private backups." if config.STORAGE_MODE=="ephemeral" else "")+
+                " This explanation used local configuration only.")
+
+    counts=languages.counts()
+    indexed=sum(x["indexed"] for x in counts.values())
+    catalog=sum(sum(x.values()) for x in counts.values())
+    size,parallel=languages.batch_limits()
+    assessment=proficiency.status()
+    directed=study.status()
+    with store.connect() as db:
+        knowledge=db.execute("SELECT COUNT(*) FROM knowledge").fetchone()[0]
+        learned=db.execute("SELECT COUNT(*) FROM discovered_topics WHERE state='learned'").fetchone()[0]
+        requested=db.execute("SELECT COUNT(*) FROM language_requests").fetchone()[0]
+    language_state=_lane_state(languages.enabled(),languages.LOCK.locked())
+    discovery_state=_lane_state(discovery.enabled(),discovery.LOCK.locked())
+    assessment_state=_lane_state(assessment["enabled"],assessment["running"])
+    ranking_state=_lane_state(autonomy.enabled(),autonomy.RUN_LOCK.locked())
+    training_state=_lane_state(training.enabled(),training.LOCK.locked())
+    if section=="learning_now":
+        parts=["Here is my current learning status, read directly from the running application.",
+               f"Language study: {language_state}. {indexed:,}/{catalog:,} references indexed; batch limit {size}, concurrent fetch limit {parallel}.",
+               f"Independent public research: {discovery_state}. {learned:,} subjects with retrieved evidence; {directed['total']} assigned study subjects.",
+               f"Model diagnostics: {assessment_state}. {assessment['passed']} of {assessment['completed']} completed samples passed.",
+               f"Retrieval-ranking improvement: {ranking_state}. Local adapter training: {training_state}."]
+        cooldown=languages.cooldown_seconds()
+        if cooldown:parts.append(f"Public language-source cooldown: {cooldown} seconds remaining.")
+        parts.append("Enabled does not mean actively fetching at this instant. Each learning lane follows its own schedule; this report starts no new research.")
+        return "\n\n".join(parts)
+    parts=[
+        "I learn in several ways. My background workers retrieve public information, keep dated references, and use saved material when answering later questions.",
+        f"1. Independent research ({discovery_state}): I discover public subjects, collect bounded source excerpts, and revisit assigned study topics. My recorded counts: independently researched subjects with evidence — {learned:,}; assigned public topics — {directed['total']}; saved study source records — {directed['evidence_records']}.",
+        f"2. Parallel language study ({language_state}): I work through human and programming language references in mixed batches of up to {size} targets, with up to {parallel} simultaneous fetches. I have indexed {indexed:,}/{catalog:,} language references; saved language priorities — {requested}. Unavailable sources are retried on a bounded schedule.",
+        f"3. Evaluation and improvement: independent model diagnostics are {assessment_state}. The selected model has passed {assessment['passed']} of {assessment['completed']} completed samples. Controlled retrieval-ranking improvement is {ranking_state}; measured results and source feedback inform this process.",
+        f"4. Persistent memory: my searchable library currently contains {knowledge:,} {'source record' if knowledge==1 else 'source records'}. I keep conversation history and explicit notes in SQLite, and can use relevant saved knowledge without a fresh web search.",
+        ("5. Local model training: "+training_state+". A separately configured local adapter trainer can update additional model weights using curated examples. It cannot retrain a hosted OpenRouter model."),
+        "Indexing a reference is not independent factual verification, language fluency or neural-weight training. This explanation uses actual local counters and configuration, not a new model reply. Ask 'What have you learned?' for recent evidence."
+    ]
+    if config.STORAGE_MODE=="ephemeral":parts[-2]+=" Cloud storage may be lost on restart or redeployment; retain private backups."
+    return "\n\n".join(parts)
 
 def learning_report():
     """Report recent actual indexed subjects and stored references, without new inference."""

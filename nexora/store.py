@@ -37,6 +37,7 @@ def init():
         c.executescript("""
         PRAGMA journal_mode=WAL;
         CREATE TABLE IF NOT EXISTS chat(id INTEGER PRIMARY KEY, at TEXT, question TEXT, answer TEXT, sources TEXT);
+        CREATE TABLE IF NOT EXISTS chat_origins(chat_id INTEGER PRIMARY KEY, origin TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS chat_artifacts(chat_id INTEGER PRIMARY KEY, artifacts TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS knowledge(url TEXT PRIMARY KEY, title TEXT, body TEXT, publisher TEXT, at TEXT, topic TEXT);
         CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY, value TEXT);
@@ -65,11 +66,14 @@ def log(event, details=""):
     with connect() as c:
         c.execute("INSERT INTO activity(at,event,details) VALUES (?,?,?)",(now(),event,str(details)[:1000]))
         c.execute("DELETE FROM activity WHERE id NOT IN (SELECT id FROM activity ORDER BY id DESC LIMIT 500)")
-def remember(q,a,sources):
-    with connect() as c: return c.execute("INSERT INTO chat(at,question,answer,sources) VALUES (?,?,?,?)",(now(),q,a,json.dumps(sources))).lastrowid
+def remember(q,a,sources,origin="server"):
+    with connect() as c:
+        ident=c.execute("INSERT INTO chat(at,question,answer,sources) VALUES (?,?,?,?)",(now(),q,a,json.dumps(sources))).lastrowid
+        if origin=="browser":c.execute("INSERT INTO chat_origins(chat_id,origin) VALUES (?,?)",(ident,origin))
+        return ident
 def history(limit=20):
     with connect() as c:
-        rows=c.execute("SELECT chat.*, COALESCE(chat_artifacts.artifacts,'[]') AS artifacts FROM chat LEFT JOIN chat_artifacts ON chat.id=chat_artifacts.chat_id ORDER BY chat.id DESC LIMIT ?",(limit,)).fetchall()
+        rows=c.execute("SELECT chat.*, COALESCE(chat_artifacts.artifacts,'[]') AS artifacts, COALESCE(chat_origins.origin,'server') AS origin FROM chat LEFT JOIN chat_artifacts ON chat.id=chat_artifacts.chat_id LEFT JOIN chat_origins ON chat.id=chat_origins.chat_id ORDER BY chat.id DESC LIMIT ?",(limit,)).fetchall()
     return [dict(r) for r in reversed(rows)]
 def words(q): return set(re.findall(r"[a-z0-9]{3,}",q.lower()))-{"the","and","for","with","what","how","about","this","from","that","are","can","does","please"}
 def recall(q):

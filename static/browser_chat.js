@@ -1,0 +1,74 @@
+/* Explicit, per-tab browser AI mode. No automatic switch to cloud inference. */
+(function(){
+ const $=id=>document.getElementById(id), load=$("browserModelLoad"), server=$("browserModelServer"), status=$("browserModelStatus"), remember=$("browserModelRemember");
+ if(!load||!server||!status||!remember)return;
+ const models=new Set(["Qwen2.5-0.5B-Instruct-q4f16_1-MLC","Qwen2.5-0.5B-Instruct-q4f32_1-MLC"]);
+ let selected=false,ready=false,worker=null,pending=null,serial=0,model="";
+ function display(text){status.textContent=text;if(selected)$("provider").textContent="browser · "+(ready?"Qwen 0.5B":"not ready");}
+ function syncButtons(loading=false){
+  load.disabled=loading||ready;server.hidden=!selected;server.disabled=loading;
+  load.textContent=loading?"Loading browser AI…":ready?"Browser AI ready":selected?"Retry browser AI":"Use browser AI";
+  remember.disabled=!selected||loading;
+ }
+ function destroy(reason="Browser engine stopped."){
+  const old=worker;worker=null;ready=false;model="";if(old)old.terminate();
+  if(pending){const p=pending;pending=null;clearTimeout(p.timer);p.reject(Error(reason));}
+ }
+ function call(type,payload={},timeout=180000){
+  return new Promise((resolve,reject)=>{
+   if(!worker||pending){reject(Error("Browser engine is not available."));return;}
+   const id=++serial;
+   const timer=setTimeout(()=>{destroy("Browser model timed out.");},timeout);
+   pending={id,resolve,reject,timer,type};
+   try{worker.postMessage({id,type,...payload});}
+   catch(e){destroy("Could not communicate with the browser engine.");}
+  });
+ }
+ function handle(data){
+  if(!pending||data?.id!==pending.id)return;
+  if(data.type==="progress"){display(String(data.message||"Loading…").slice(0,400));return;}
+  const p=pending;pending=null;clearTimeout(p.timer);
+  if(data.type==="error"){p.reject(Error(String(data.message||"Browser engine failed.").slice(0,400)));return;}
+  if(p.type==="load"&&data.type==="ready"&&models.has(data.model)){p.resolve(data);return;}
+  if(p.type==="chat"&&data.type==="answer"&&data.model===model&&typeof data.answer==="string"&&data.answer.trim()&&data.answer.length<=8000){p.resolve(data);return;}
+  p.reject(Error("Invalid response from the browser engine."));
+ }
+ load.onclick=async()=>{
+  if(typeof busy!=="undefined"&&busy)return;
+  if(ready||pending)return;
+  if(!confirm("Load a small AI model on this device? The initial download may be hundreds of MB or more. Continue only if workplace policy permits this. Browser prompts are not sent to a paid AI provider."))return;
+  selected=true;syncButtons(true);display("Checking browser inference…");
+  try{
+   if(!window.isSecureContext||!window.Worker)throw Error("Browser AI needs a secure page and worker support.");
+   destroy();const active=new Worker("/static/browser_engine_worker.js",{type:"module"});worker=active;
+   active.onmessage=e=>{if(worker===active)handle(e.data);};
+   active.onerror=()=>{if(worker===active){destroy("Browser worker stopped or was blocked.");display("Browser engine stopped or was blocked. Retry or explicitly switch to server AI.");syncButtons();}};
+   const result=await call("load",{},900000);
+   ready=true;model=result.model;display("Startup inference passed. Browser chat is ready; server tools are not used in this mode.");
+  }catch(e){destroy();display("Browser AI unavailable: "+e.message+" Retry or explicitly switch to server AI.");}
+  finally{syncButtons();}
+ };
+ server.onclick=()=>{
+  if(typeof busy!=="undefined"&&busy)return;
+  destroy();selected=false;remember.checked=false;syncButtons();display("Server chat selected. Browser conversation context was cleared.");
+  if(typeof refresh==="function")refresh();
+ };
+ async function reply(question){
+  if(!selected||!ready)throw Error("Browser model is not ready. Retry loading or explicitly switch to server AI.");
+  if(question.length>800)throw Error("Browser test prompts are limited to 800 characters.");
+  syncButtons(true);
+  try{
+   const result=await call("chat",{question},180000);
+   const response={answer:result.answer,sources:[],research_errors:[],mode:"browser_chat",freshness:"browser_unverified",tone:"neutral"};
+   if(remember.checked){
+    try{const saved=await api("browser-chat/record",{question,answer:result.answer,model},10000);response.chat_id=saved.chat_id;}
+    catch(e){notice("Browser reply generated, but history was not saved: "+e.message);}
+   }
+   display("Browser AI ready. No cloud inference fallback was used.");
+   return response;
+  }catch(e){destroy();display("Browser engine failed: "+e.message+" Reload the model before chatting again.");throw Error("Browser AI failed: "+e.message+" No cloud fallback was used.");}
+  finally{syncButtons();}
+ }
+ window.AidenBrowserChat={active:()=>selected,label:()=>selected?"browser · "+(ready?"Qwen 0.5B":"not ready"):null,reply};
+ syncButtons();
+})();

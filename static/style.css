@@ -40,3 +40,8 @@
 .web-source button{margin-top:10px}
 .web-source pre{white-space:pre;overflow:auto;max-height:290px;padding:10px;border-radius:7px;background:#0b111b;color:var(--text);font:12px/1.5 ui-monospace,monospace}
 .web-preview>small{display:block;padding:0 14px 12px}
+
+.browser-chat-controls{padding:10px 16px;border-bottom:1px solid var(--line,#30404b)}
+.browser-chat-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.browser-chat-controls small{display:block;margin-top:6px;line-height:1.45;color:var(--muted,#a7bcc8);overflow-wrap:anywhere}
+.browser-chat-actions .inline-check{margin:0;font-size:.78rem}

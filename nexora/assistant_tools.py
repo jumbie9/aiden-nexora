@@ -40,6 +40,8 @@ def handle(q,allow_web=True):
     directed=study.handle(t,allow_web=allow_web)
     if directed is not None:return directed
     section=metacognition.question_section(t)
+    if section in {"learning_method","learning_now","learning_memory"}:
+        return metacognition.learning_process(section),[],"learning"
     if section=="learning":
         answer,sources=metacognition.learning_report()
         return answer,sources,"learning"
