@@ -20,7 +20,7 @@ async function api(path,data,timeout=0){
 }
 function view(id){$('labNav').hidden=id==='chat';for(const v of ['chat','weather','studio','sim','admin']){$(v+'View').hidden=v!==id;$(v+'Tab').classList.toggle('selected',v===id)}if(id==='admin'){refresh();autoRefresh();crawlRefresh();discoveryRefresh();if(typeof languagesRefresh==='function')languagesRefresh();if(typeof cognitiveRefresh==='function')cognitiveRefresh()};if(id==='studio')studioRefresh();if(id==='studio'||id==='admin')creativeRefresh()}
 for(const v of ['chat','weather','studio','sim','admin'])$(v+'Tab').onclick=()=>view(v);
-function bubble(who,text,sources=[],errors=[],image,chatId){document.querySelector('.welcome')?.remove();const b=document.createElement('div');b.className='bubble '+(who==='You'?'user':'assistant');const label=document.createElement('strong');label.textContent=who;const replyText=document.createTextNode(text);b.append(label,replyText);b.replyText=replyText;if(image){const im=document.createElement('img');im.src=image;im.alt='Generated image';b.append(window.AidenImages.attach(im,true))}if(sources.length||errors.length){const s=document.createElement('div');s.className='sources';const t=document.createElement('span');t.textContent='Retrieved evidence (not independently verified)';s.append(t);for(const x of sources){try{const u=new URL(x.url);if(u.protocol!=='https:'||u.username||u.password)continue}catch{continue}const a=document.createElement('a');a.href=x.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=(x.id?'['+x.id+'] ':'')+x.title+' — '+x.publisher+(x.origin?' ('+x.origin+')':'');s.append(a);if(chatId&&x.rank_features){const r=document.createElement("div");r.className="source-rating";for(const useful of [true,false]){const b=document.createElement("button");b.className="quiet";b.textContent=useful?"Useful":"Not useful";b.onclick=async()=>{try{await api("feedback",{chat_id:chatId,source_id:x.id,useful});for(const peer of r.querySelectorAll("button"))peer.classList.remove("rated");b.classList.add("rated");notice("Source feedback saved")}catch(e){notice(e.message)}};r.append(b)}s.append(r)}}if(errors.length){const e=document.createElement('p');e.textContent=errors.join('; ');s.append(e)}b.append(s)}$('messages').append(b);$('messages').scrollTop=$('messages').scrollHeight;return b}
+function bubble(who,text,sources=[],errors=[],image,chatId){document.querySelector('.welcome')?.remove();const b=document.createElement('div');b.className='bubble '+(who==='You'?'user':'assistant');const label=document.createElement('strong');label.textContent=who;const replyText=document.createTextNode(text);b.append(label,replyText);b.replyText=replyText;if(image){const im=document.createElement('img');im.src=image;im.alt='Generated image';b.append(image.startsWith("data:image/png;base64,")&&globalThis.AidenBrowserImages?globalThis.AidenBrowserImages.attach(im,true):window.AidenImages.attach(im,true))}if(sources.length||errors.length){const s=document.createElement('div');s.className='sources';const t=document.createElement('span');t.textContent='Retrieved evidence (not independently verified)';s.append(t);for(const x of sources){try{const u=new URL(x.url);if(u.protocol!=='https:'||u.username||u.password)continue}catch{continue}const a=document.createElement('a');a.href=x.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=(x.id?'['+x.id+'] ':'')+x.title+' — '+x.publisher+(x.origin?' ('+x.origin+')':'');s.append(a);if(chatId&&x.rank_features){const r=document.createElement("div");r.className="source-rating";for(const useful of [true,false]){const b=document.createElement("button");b.className="quiet";b.textContent=useful?"Useful":"Not useful";b.onclick=async()=>{try{await api("feedback",{chat_id:chatId,source_id:x.id,useful});for(const peer of r.querySelectorAll("button"))peer.classList.remove("rated");b.classList.add("rated");notice("Source feedback saved")}catch(e){notice(e.message)}};r.append(b)}s.append(r)}}if(errors.length){const e=document.createElement('p');e.textContent=errors.join('; ');s.append(e)}b.append(s)}$('messages').append(b);$('messages').scrollTop=$('messages').scrollHeight;return b}
 let voiceGeneration=0,lastSpoken='',lastTone='neutral',activeUtterance=null,pendingFinish=null,voiceWatchdog=null;
 const canSpeak=()=>('speechSynthesis'in window)&&('SpeechSynthesisUtterance'in window);
 function stopVoice(){
@@ -117,19 +117,35 @@ function attachWebsite(b,item){
   panel.append(top,frame,details,foot);b.append(panel);
 }
 function attachArtifacts(b,artifacts){if(!b||!artifacts.length)return;const row=document.createElement('div');row.className='sources';for(const item of artifacts){if(typeof item.url!=='string')continue;if(/^\/api\/code-lab\/download\/[a-f0-9]{32}$/.test(item.url)){const a=document.createElement('a');a.href=item.url;a.download='aiden_program.py';a.textContent='Download Python source';row.append(a);continue;}if(/^\/api\/artifacts\/[a-f0-9]{32}\.html$/.test(item.url)){attachWebsite(b,item);continue}if(!/^\/api\/artifacts\/[a-f0-9]{32}\.(pdf|docx|md|txt)$/.test(item.url))continue;const a=document.createElement('a');a.href=item.url;a.download=item.name;a.textContent='Download '+item.name;row.append(a)}if(row.children.length)b.append(row)}
-function attachFreshness(b,value){if(!b)return;const label=document.createElement('small');label.className='freshness-label';label.textContent=({unavailable:'Current data unavailable',retrieved_now_not_verified:'Sources retrieved for this reply · publication freshness not verified',unverified_or_offline:'No live source retrieved',provider_report:'Provider report · check data timestamp',local:'Local calculation or stored information',browser_unverified:'Browser-generated · not independently verified'})[value]||'See source details';b.append(label)}
+function attachFreshness(b,value){if(!b)return;const label=document.createElement('small');label.className='freshness-label';label.textContent=({unavailable:'Current data unavailable',retrieved_now_not_verified:'Sources retrieved for this reply · publication freshness not verified',unverified_or_offline:'No live source retrieved',provider_report:'Provider report · check data timestamp',local:'Local calculation or stored information',browser_unverified:'Browser-generated · not independently verified',browser_illustration:'Procedural illustration · generated on this device · not saved to server'})[value]||'See source details';b.append(label)}
 if(canSpeak()){window.speechSynthesis.getVoices();window.speechSynthesis.addEventListener?.('voiceschanged',()=>window.speechSynthesis.getVoices())}
 $('stopVoice').onclick=stopVoice;
 $('testVoice').onclick=()=>speak('Hello! My voice is ready.',false);
 $('replayVoice').onclick=()=>{if(lastSpoken)speak(lastSpoken,false,lastTone)};
 async function send(image=false){
-  const q=$('question').value.trim();if(!q||busy)return;if(image&&globalThis.AidenBrowserChat?.active()){notice('Browser AI is text-only. Explicitly switch to server AI for images.');return;}
+  const q=$('question').value.trim();if(!q||busy)return;const browser=globalThis.AidenBrowserChat?.active();
   stopVoice();if(canSpeak()){window.speechSynthesis.getVoices();window.speechSynthesis.resume()}
   busy=true;$('send').disabled=$('image').disabled=true;$('question').value='';bubble('You',q);
   const started=Date.now();let label=image?'Generating image':'Thinking';$('presence').textContent=label+'…';
   const ticking=setInterval(()=>$('presence').textContent=label+'… '+Math.floor((Date.now()-started)/1000)+'s',1000);
   try{
-    const r=image?await api('image/prepare',{question:q}):globalThis.AidenBrowserChat?.active()?await globalThis.AidenBrowserChat.reply(q):await api('chat',{question:q},330000);
+    const routed=browser?globalThis.AidenBrowserImages?.route(q,image,state.image_backend):null;
+    if(browser&&image&&!routed)throw Error('Browser image tools are unavailable. Refresh the page.');
+    const r=routed||(image?await api('image/prepare',{question:q}):browser?await globalThis.AidenBrowserChat.reply(q):await api('chat',{question:q},330000));
+    if(r.mode==='browser_illustration'){
+      const png=globalThis.AidenBrowserImages.render(r.spec,r.prompt);
+      spokenReply('Here is your locally drawn illustration.',[],[],png,undefined,'neutral',null,null,'browser_illustration');
+      return;
+    }
+    if(r.mode==='browser_image_message'){spokenReply(r.answer);return;}
+    if(r.mode==='browser_image_engine'){
+      const own=r.provider==='independent';
+      if(!confirm('Generate through '+(own?'your independent image engine':'the server’s local image engine')+'? Your image prompt will be sent to that engine. No external AI fallback.')){spokenReply('Image generation cancelled.');$('question').value=q;return;}
+      label='Generating image';$('presence').textContent=label+'…';
+      const job=await api('browser-image',{question:r.prompt,provider:r.provider,confirmed:true});
+      const result=await waitImageJob(job.id);
+      spokenReply('Your image is ready.',[],[],result.url);return;
+    }
     if(r.mode==='workflow'){
       let imageUrl;const errors=[...(r.research_errors||[]),...(r.workflow_errors||[])];
       if(r.image_prompt!==undefined){

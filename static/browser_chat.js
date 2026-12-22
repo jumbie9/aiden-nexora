@@ -44,7 +44,7 @@
    active.onmessage=e=>{if(worker===active)handle(e.data);};
    active.onerror=()=>{if(worker===active){destroy("Browser worker stopped or was blocked.");display("Browser engine stopped or was blocked. Retry or explicitly switch to server AI.");syncButtons();}};
    const result=await call("load",{},900000);
-   ready=true;model=result.model;display("Startup inference passed. Browser chat is ready; server tools are not used in this mode.");
+   ready=true;model=result.model;display("Startup inference passed. Browser chat and local illustrations are ready. Your own image engine can be used with confirmation.");
   }catch(e){destroy();display("Browser AI unavailable: "+e.message+" Retry or explicitly switch to server AI.");}
   finally{syncButtons();}
  };

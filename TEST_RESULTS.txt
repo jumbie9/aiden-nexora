@@ -115,3 +115,9 @@ PASS: 14 JavaScript logic tests, including the new independent status-panel test
 PASS: Python compilation, static JavaScript syntax.
 PASS: actual cloud-profile application startup with browser provider and independent policy, isolated temporary data, /healthz 4.21 and authenticated status showing external AI disabled and no image provider. Mocked local native text, image and API authentication tests; no external inference requests were made in these tests.
 NOT VERIFIED: live GitHub Actions or Render deployment, actual laptop GPU/model generation through the independent API, remote ingress, model download, full browser visual rendering, or provider-independent live public data. Free GitHub Pages cannot run the Python API or persistent background learning workers.
+
+Aiden Aether 4.21.1 — browser image intent and offline drawing:
+PASS: 241 Python tests and 15 JavaScript logic regression scripts.
+PASS: actual Canvas raster PNG rendering (native Canvas implementation) for five supported scene prompts; tree output visually inspected; Python compile and JS syntax.
+PASS: local cloud-profile HTTP startup /healthz reported 4.21.1. Owner image route tests reject unconfirmed or changed providers and disallow third-party provider selection.
+NOT VERIFIED: complete browser end-to-end test (Chromium unavailable), Render redeploy, actual independent GPU inference. Local drawing is procedural and not a general text-to-image AI model.

@@ -243,7 +243,7 @@ def independent_status():
 def independent_test():return independent_engine.probe()
 @app.get("/api/status",dependencies=[Depends(auth)])
 def status():
-    return {"preferences":preferences.get(),"capabilities":assistant_tools.status(),"deployment":{"version":config.VERSION,"profile":config.PROFILE,"storage":config.STORAGE_MODE,"background_research":config.BACKGROUND_RESEARCH,"provider_configured":bool(os.getenv("OPENROUTER_API_KEY") and config.MODEL) if config.PROVIDER=="openrouter" else independent_engine.configured() if config.PROVIDER=="independent" else None,"code_changes_local_only":config.CLOUD},**store.status(),"provider":runtime_mode.status()["provider"],"model":runtime_mode.status()["model"],"web_enabled":config.ONLINE,"paused":store.setting("paused",False),"topics":store.setting("topics",[]),"images":config.IMAGE_ENABLED,"cloud_images":runtime_mode.cloud_images_allowed() and cloud_image.available() and not image_studio.offline(),"host":gallery.host(),"native":native.status() if config.PROVIDER=="native" else None,"proposal":evolution.get(),"ranking":evolution.tuning.source()}
+    return {"preferences":preferences.get(),"capabilities":assistant_tools.status(),"deployment":{"version":config.VERSION,"profile":config.PROFILE,"storage":config.STORAGE_MODE,"background_research":config.BACKGROUND_RESEARCH,"provider_configured":bool(os.getenv("OPENROUTER_API_KEY") and config.MODEL) if config.PROVIDER=="openrouter" else independent_engine.configured() if config.PROVIDER=="independent" else None,"code_changes_local_only":config.CLOUD},**store.status(),"provider":runtime_mode.status()["provider"],"model":runtime_mode.status()["model"],"web_enabled":config.ONLINE,"paused":store.setting("paused",False),"topics":store.setting("topics",[]),"images":config.IMAGE_ENABLED,"cloud_images":runtime_mode.cloud_images_allowed() and cloud_image.available() and not image_studio.offline(),"image_backend":image_intent.provider_status(),"host":gallery.host(),"native":native.status() if config.PROVIDER=="native" else None,"proposal":evolution.get(),"ranking":evolution.tuning.source()}
 @app.post("/api/voice/transcribe",dependencies=D)
 async def voice_transcribe(request:Request):
     if config.PROVIDER!="native":raise HTTPException(503,"Local speech recognition requires native mode.")
@@ -348,6 +348,23 @@ def studio_cloud(q:CloudImageRequest):
 
 @app.post("/api/image/prepare",dependencies=D)
 def prepare_image(q:Question):return image_intent.route(q.question,force=True)
+
+class BrowserImageRequest(BaseModel):
+    question: str = Field(min_length=1,max_length=2000)
+    provider: str = Field(pattern=r"^(local|independent)$")
+    confirmed: bool = False
+
+@app.post("/api/browser-image",dependencies=D)
+def browser_image(q:BrowserImageRequest):
+    """Browser requests only use the explicitly approved owner-operated image engine."""
+    if not q.confirmed:raise HTTPException(400,"Confirm use of your own image engine.")
+    backend=image_intent.provider_status()
+    if not backend["available"] or backend["provider"]!=q.provider:
+        raise HTTPException(409,"Your selected image engine is no longer available. Refresh settings and try again; no fallback.")
+    if q.provider=="local":
+        return image_operation(lambda:image_studio.start("generate",image_studio.options(image_studio.ImageRequest(prompt=q.question,model=store.setting("chat_image_model","turbo")))))
+    if cloud_image.provider()!="independent":raise HTTPException(409,"Independent image engine is unavailable; no fallback.")
+    return start_cloud_image(CloudImageRequest(question=q.question,confirm_cloud=True))
 
 @app.post("/api/image",dependencies=D)
 def image(q:CloudImageRequest):

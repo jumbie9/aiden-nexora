@@ -1,4 +1,6 @@
-# Aiden Aether 4.21 — Cloud and Portable Edition
+# Aiden Aether 4.21.1 — Cloud and Portable Edition
+
+**Browser image repair:** [4.21.1 image routing and offline illustrations](BROWSER_IMAGES_4.21.1.md).
 
 **New:** [Independent infrastructure and no-third-party-AI setup](INDEPENDENT_ENGINE_4.21.md).
 

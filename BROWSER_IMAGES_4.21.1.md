@@ -1,0 +1,15 @@
+# Aiden Aether 4.21.1 — image routing repair
+In 4.21, a natural-language image request in browser chat went to the text-only Qwen model, which could respond with a generic refusal. This patch intercepts clear image commands before the browser language model is invoked. Both the Send control and Generate image button now work in browser mode.
+
+## Test
+1. Back up private data if needed; upload the contents of this source release to the same repository connected to Render. Deploy and verify /healthz reports 4.21.1. Hard refresh to load all new JavaScript.
+2. Retain the independent configuration from INDEPENDENT_ENGINE_4.21.md: AETHER_PROVIDER=browser, AETHER_AI_POLICY=independent, AETHER_IMAGE_PROVIDER=local (local here does not mean that Render has a configured GPU).
+3. Select Use browser AI. Enter "generate an image of a tree". With no independent image backend configured you should receive a 768×512 locally rendered PNG in the conversation, with a Download PNG link.
+4. Try "draw a forest at night", "generate an image of snowy mountains", and "generate an image of a sunset". The offline illustrator is restricted to a small set of simple nature subjects and supported modifiers; it does not synthesize arbitrary objects or photorealistic pictures. More complex image prompts receive an accurate capability explanation instead of a text-model refusal. Local illustrations are procedural, not diffusion AI outputs.
+5. Try "How do trees grow?" to verify ordinary questions still use browser chat.
+6. When your self-hosted image API is available, the browser path will offer explicit confirmation to send the image prompt to that configured provider (local or independent). Cancel to avoid sending the prompt. The owner-engine route refuses OpenRouter or Cloudflare and fails if the selected provider is no longer available. No automatic fallback or paid requests. Configuration is not a connectivity test.
+
+Browser illustrations use Canvas, work without a model download once browser mode is selected, never make an image-generation API request, and are not included in server history, backups or image gallery. Download any illustration you want to keep before refreshing. They are not a substitute for a diffusion model. The existing server image studio and independently hosted GPU engine still generate full AI images when installed and available. The offline illustrator doesn't need an API key.
+
+## Verification
+241 Python tests and 15 JS regression scripts passed. Python compilation and static JS syntax checks passed. The genuine Canvas rendering operations were executed with a local Canvas implementation, producing valid 768×512 PNGs for tree, forest at night, snowy mountains, sunset and autumn tree; the tree was visually inspected. Local cloud-profile backend health check returned 4.21.1. Real browser end-to-end testing could not run in this environment because the Chromium binary was unavailable. Actual Render deployment and independent GPU inference remain unverified.
