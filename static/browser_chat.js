@@ -7,7 +7,7 @@
  function display(text){status.textContent=text;if(selected)$("provider").textContent="browser · "+(ready?"Qwen 0.5B":"not ready");}
  function syncButtons(loading=false){
   load.disabled=loading||ready;server.hidden=!selected;server.disabled=loading;
-  load.textContent=loading?"Loading browser AI…":ready?"Browser AI ready":selected?"Retry browser AI":"Use browser AI";
+  load.textContent=ready?"Browser AI ready":loading?"Loading browser AI…":selected?"Retry browser AI":"Use browser AI";
   remember.disabled=!selected||loading;
  }
  function destroy(reason="Browser engine stopped."){

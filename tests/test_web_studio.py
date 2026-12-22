@@ -53,6 +53,53 @@ class WebStudioTests(unittest.TestCase):
             self.assertIn("frame-ancestors 'none'",root.headers["Content-Security-Policy"])
             infer.assert_not_called();web.assert_not_called()
 
+    def test_screenshot_site_synonyms_without_provider(self):
+        prompts=(
+            "write me a simple html hello world site and display here",
+            "Make a Hello World site",
+            "Make a site that says Hello World",
+            "Could you please create a basic web site that displays “Hello, World!” and show it in this chat?",
+            "Generate an HTML page that says Hello World, preview it here.",
+            "I want you to build a Hello World website and render the site here",
+            "Please write a basic HTML/CSS Hello World page and display it here",
+        )
+        with TestClient(app) as c,patch.object(engine,"infer",side_effect=AssertionError("Provider called")) as infer,patch.object(research,"get",side_effect=AssertionError("Web called")) as web:
+            for q in prompts:
+                with self.subTest(q=q):
+                    self.assertTrue(web_studio.hello_request(q),q)
+                    resp=c.post("/api/chat",auth=AUTH,headers=HEAD,json={"question":q})
+                    self.assertEqual(resp.status_code,200,resp.text)
+                    result=resp.json()
+                    self.assertEqual(result["freshness"],"local")
+                    item=result["artifacts"][0]
+                    self.assertEqual(item["format"],"html")
+                    preview=c.get("/api/website-preview/"+item["url"].split("/")[-1],auth=AUTH)
+                    self.assertEqual(preview.status_code,200,preview.text)
+                    self.assertIn("<h1>Hello World!</h1>",preview.text)
+                    self.assertIn("sandbox",preview.headers["Content-Security-Policy"])
+                    self.assertEqual(c.get(item["url"],auth=AUTH).text,preview.text)
+            infer.assert_not_called();web.assert_not_called()
+
+    def test_site_variants_do_not_replace_custom_requests(self):
+        for q in (
+            "Build a site for my bakery",
+            "Write an HTML hello world page with a blue background",
+            "Create a website that says Hello World and includes weather data",
+            "Create a Hello World site with a custom gallery",
+            "Make a site that displays Hello World and a contact form",
+        ):
+            with self.subTest(q=q):
+                self.assertTrue(web_studio.site_request(q))
+                self.assertFalse(web_studio.hello_request(q))
+        for q in ("Write Hello World", "Create a site map", "Build a site survey", "Do not create a Hello World site", "Explain how to build a Hello World site"):
+            self.assertFalse(web_studio.site_request(q),q)
+        with TestClient(app) as c,patch.object(engine,"infer",return_value="<h1>Custom fixture page</h1>") as infer:
+            r=c.post("/api/chat",auth=AUTH,headers=HEAD,json={"question":"Build a site for my bakery"})
+            self.assertEqual(r.status_code,200,r.text)
+            self.assertEqual(r.json()["freshness"],"unverified_or_offline")
+            infer.assert_called_once()
+            self.assertIn("Custom fixture page",c.get(r.json()["artifacts"][0]["url"],auth=AUTH).text)
+
     def test_custom_generation_only_selected_backend_and_sanitization(self):
         with TestClient(app) as c,patch.object(engine,"infer",return_value=HOSTILE) as infer:
             r=c.post("/api/chat",auth=AUTH,headers=HEAD,json={"question":"Create a website for a restaurant."})
