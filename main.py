@@ -63,9 +63,14 @@ async def headers(request,call_next):
         r.headers["X-Frame-Options"]="SAMEORIGIN"
         r.headers["Content-Security-Policy"]=web_studio.PREVIEW_CSP
         r.headers["Referrer-Policy"]="no-referrer"
+    elif request.url.path=="/static/browser_engine_worker.js" and r.status_code==200:
+        r.headers["X-Frame-Options"]="DENY"
+        # Unlike the main UI, this worker can fetch public model assets, not /api or credentials.
+        r.headers["Content-Security-Policy"]="default-src 'none'; script-src https://esm.run https://cdn.jsdelivr.net 'wasm-unsafe-eval'; connect-src https://esm.run https://cdn.jsdelivr.net https://raw.githubusercontent.com https://huggingface.co https://*.huggingface.co https://*.hf.co; worker-src 'none'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
+        r.headers["Referrer-Policy"]="no-referrer"
     else:
         r.headers["X-Frame-Options"]="DENY"
-        r.headers["Content-Security-Policy"]="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://tile.openstreetmap.org; connect-src 'self'; frame-src 'self'; frame-ancestors 'none'; base-uri 'none'"
+        r.headers["Content-Security-Policy"]="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://tile.openstreetmap.org; connect-src 'self'; worker-src 'self'; frame-src 'self'; frame-ancestors 'none'; base-uri 'none'"
     return r
 @app.exception_handler(ValueError)
 async def values(request,exc): return JSONResponse({"detail":str(exc)[:500]},status_code=400)
@@ -75,7 +80,7 @@ def health(): return {"status":"ok","version":config.VERSION,"profile":config.PR
 def home(): return FileResponse(config.ROOT/"static/index.html")
 @app.get("/static/{name}",dependencies=[Depends(auth)])
 def static(name:str):
-    if name not in {"app.js","style.css","studio.js","creative_studio.js","autonomy.js","crawler_ui.js","weather_ui.js","discovery_ui.js","gallery.js","mic.js","cognition.js","settings.js","image_viewer.js","languages_ui.js","code_lab_ui.js"}: raise HTTPException(404)
+    if name not in {"app.js","style.css","studio.js","creative_studio.js","autonomy.js","crawler_ui.js","weather_ui.js","discovery_ui.js","gallery.js","mic.js","cognition.js","settings.js","image_viewer.js","languages_ui.js","code_lab_ui.js","browser_chat.js","browser_engine_worker.js"}: raise HTTPException(404)
     return FileResponse(config.ROOT/"static"/name)
 class Question(BaseModel): question:str=Field(min_length=1,max_length=2000)
 class Topics(BaseModel): topics:list[str]=Field(max_length=20)
@@ -118,6 +123,17 @@ def chat(q:Question):
     except Exception as e:
         store.log("inference error",type(e).__name__)
         raise HTTPException(503,"Model response unavailable. Check provider, model, and server settings.") from None
+class BrowserChatRecord(BaseModel):
+    question:str=Field(min_length=1,max_length=800)
+    answer:str=Field(min_length=1,max_length=8000)
+    model:str=Field(pattern=r"^Qwen2\.5-0\.5B-Instruct-q4f(16|32)_1-MLC$")
+@app.post("/api/browser-chat/record",dependencies=D)
+def record_browser_chat(q:BrowserChatRecord):
+    question=q.question.strip();answer=q.answer.strip()
+    if not question or not answer:raise HTTPException(422,"Question and answer cannot be blank.")
+    # Client-generated text is only conversation history, never evidence or training data.
+    return {"chat_id":store.remember(question,answer,[],origin="browser"),"origin":"browser"}
+
 class LabUpload(BaseModel):
     name:str=Field(min_length=1,max_length=90)
     body:str=Field(min_length=1,max_length=65536)

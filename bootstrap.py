@@ -55,7 +55,7 @@ def run(cmd,**kw):
     subprocess.run([str(x) for x in cmd],check=True,**kw)
 def install(s,env,repair=False,offline=False):
     py=executable(env);marker=env/".installed"
-    desired=json.dumps({"full":s["full"],"backend":s["backend"],"version":"4.19"})
+    desired=json.dumps({"full":s["full"],"backend":s["backend"],"version":"4.20"})
     if repair or not py.is_file() or not marker.is_file() or marker.read_text()!=desired:
         if offline:raise RuntimeError("Native dependencies missing on this host. Connect to the internet and run the installer normally.")
         if shutil.disk_usage(env.parent if env.parent.exists() else ROOT).free<10*1024**3:raise RuntimeError("At least 10 GB free is required for native packages.")
@@ -130,7 +130,7 @@ def prepare(a):
     first=s is None
     if first:
         s={"model":"qwen-1.5b","full":not a.chat_only,"backend":"transformers","device":"auto"}
-        print("Aiden Aether 4.19 portable install — downloads native packages and model weights to your drive. Full install may use tens of GB. No paid inference required.")
+        print("Aiden Aether 4.20 portable install — downloads native packages and model weights to your drive. Full install may use tens of GB. No paid inference required.")
         print("Model terms: https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct ; https://huggingface.co/openai/whisper-tiny ; https://huggingface.co/stabilityai/sdxl-turbo")
         if not a.yes and input("Continue with the downloads and applicable model terms? [y/N] ").strip().lower() not in {"y","yes"}:return
     if a.chat_only:s["full"]=False

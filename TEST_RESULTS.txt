@@ -92,3 +92,19 @@ Admin Lab), authenticated workspace and file download, database backup,
 workspace persistence after restart, previous eight-target learning status.
 NOT VERIFIED: real local Docker execution, actual Render/Docker deployment,
 real browser rendering, live model/provider availability or model training.
+
+Aiden Aether 4.19.1 — provider-independent learning questions:
+PASS: 230 Python automated tests (225 prior + five new learning-question
+tests), 12 simulated JS tests, Python compilation and JS syntax.
+PASS: exact screenshot wording and natural variants, real stored counts,
+language batch settings, disabled vs enabled/between-round status, memory
+recall configuration, no private chat text in reports, no model/web calls,
+general subject question routing and separate Guyanese language enrollment.
+PASS: real localhost Uvicorn cloud-profile startup 4.19.1 without OpenRouter
+credentials, public web or background research; exact prompt and local current
+learning/memory reports HTTP 200; prior Programming Lab and eight-target
+language batch status retained.
+NOT VERIFIED: live Render deployment, live provider availability, actual
+browser rendering or neural training.
+
+4.20 browser inference — 232 Python tests passed; 13 JavaScript test scripts passed (mocked browser GPU/SDK). Actual WebGPU device compatibility, CDN retrieval and live Render deployment unverified.
