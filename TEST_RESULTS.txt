@@ -126,3 +126,9 @@ Aiden Aether 4.21.2 — browser image asset delivery repair:
 PASS: 243 Python tests and 15 JavaScript test scripts.
 PASS: real local cloud-profile HTTP server /healthz 4.21.2, 17 versioned main-page assets HTTP 200, executed exact served image JS using Canvas raster implementation, valid 768×512 tree PNG. HTTP regression tests verify authenticated root/gallery assets, missing allowlist detection and 404 for unknown files. JS regression verifies image prompt does not fall through to Qwen if image tool missing.
 NOT VERIFIED: deployment of 4.21.2 to Render; full browser UI on user's machine; GPU image inference. Root cause was missing static allowlist entry in 4.21.1.
+
+Aiden Aether 4.22 — browser workspace and static Pages build:
+PASS: 244 Python tests; 17 JS logic regression scripts; Python and JavaScript syntax checks.
+PASS: cloud/browser/independent profile live local HTTP app version 4.22; 18 referenced assets HTTP 200; actual delivered browser code generated valid Hello World static HTML (hashed CSS verified against server CSP), saved/recalled device notes in synthetic local storage, rendered actual PNG using native Canvas.
+PASS: isolated HTML source/preview mock, explicit note consent, persistence, clear/forget, secrets exclusion, local no-model routing, no text fallback when workspace script missing, standalone Pages source build.
+NOT VERIFIED: real Render or GitHub Pages deployment, full browser rendering, actual WebGPU generation with memory on target device, or independent diffusion model inference. Page composer is template-based static HTML; memory is device notes, not training.

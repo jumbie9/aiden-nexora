@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en" data-aiden-standalone="true">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' '__SITE_HASH__'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Aiden Aether 4.22 — Browser edition</title>
+<link rel="stylesheet" href="./style.css?v=4.22">
+</head>
+<body>
+<header class="top"><div class="brand"><span class="mark" aria-hidden="true">A</span><div><strong>Aiden Aether</strong><small>4.22 · Browser edition</small></div></div><span id="provider">Local tools</span></header>
+<main class="workspace"><aside><h2>Your device is the engine</h2><p>Draw simple scenes, compose static websites and remember notes here without a backend. Load the optional text model for conversation.</p><div class="panel"><h3>Try a command</h3><button type="button" class="example" data-prompt="Generate an image of a tree">Draw a tree</button><button type="button" class="example" data-prompt="Write a simple HTML Hello World website and display it here">Build a Hello World site</button><button type="button" class="example" data-prompt="Build a dark portfolio website for Rohan">Build a portfolio site</button></div><p class="privacy">Device notes are optional and unencrypted. Avoid confidential or workplace information. Model downloads require network access and may be large.</p></aside>
+<section class="conversation" aria-label="Conversation"><div class="heading"><h1>Conversation</h1><button id="newChat" class="quiet" type="button">Clear view</button></div>
+<div class="controls">
+<div class="actions"><button id="browserModelLoad" type="button">Load browser AI</button><button id="browserModelServer" type="button" class="quiet" hidden>Stop browser AI</button><input type="checkbox" id="browserModelRemember" hidden disabled></div>
+<small id="browserModelStatus" role="status">Local tools work without a language model. Optional Qwen downloads to this device.</small>
+<small id="browserImageStatus" role="status">Local image tool not loaded.</small>
+<div class="actions device"><label><input type="checkbox" id="browserDeviceMemory"> Use device memory</label><button id="browserMemoryClear" class="quiet" type="button" disabled>Clear device memory</button></div>
+<small id="browserWorkspaceStatus" role="status">Local workspace not loaded.</small>
+</div>
+<div id="messages" role="log" aria-live="polite"><div class="welcome"><h2>What would you like to create?</h2><p>A website, an illustration, or a conversation.</p></div></div>
+<form id="chatForm"><label for="question" class="visually-hidden">Message</label><textarea id="question" maxlength="800" rows="3" placeholder="Ask Aiden anything…" required></textarea><div class="compose"><span id="presence" role="status">Ready</span><button class="quiet" id="image" type="button">Generate image</button><button id="send" type="submit">Send</button></div></form></section></main>
+<p id="notice" role="status"></p>
+<script src="./browser_images.js?v=4.22"></script><script src="./browser_workspace.js?v=4.22"></script><script src="./browser_chat.js?v=4.22"></script><script src="./page.js?v=4.22"></script>
+</body></html>

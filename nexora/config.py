@@ -3,7 +3,7 @@ import os, secrets
 for _k,_v in list(os.environ.items()):
     if _k.startswith("AETHER_"):
         os.environ["NEXORA_"+_k[7:]]=_v
-VERSION = "4.21.2"
+VERSION = "4.22"
 PROFILE = os.getenv("NEXORA_PROFILE", "local").lower()
 if PROFILE not in {"local", "cloud"}: raise RuntimeError("AETHER_PROFILE must be local or cloud")
 CLOUD = PROFILE == "cloud"

@@ -9,10 +9,10 @@ from pydantic import BaseModel, Field
 from nexora import config, store, research, engine, evolution, scenario, image_studio, creative_studio, autonomy, crawler, lexicon, weather, discovery, cloud_image, gallery, native, assistant_tools, personal_memory, cognition, preferences, image_intent, runtime_mode, workflow, languages, proficiency, training, metacognition, web_studio, code_lab, independent_engine
 # Serve only explicitly approved interface assets. Validate every referenced asset
 # before startup/build so incomplete releases cannot silently disable tools.
-STATIC_FILES=frozenset({"app.js","style.css","studio.js","creative_studio.js","autonomy.js","crawler_ui.js","weather_ui.js","discovery_ui.js","gallery.js","mic.js","cognition.js","settings.js","image_viewer.js","languages_ui.js","code_lab_ui.js","browser_chat.js","browser_engine_worker.js","independent_ui.js","browser_images.js"})
+STATIC_FILES=frozenset({"app.js","style.css","studio.js","creative_studio.js","autonomy.js","crawler_ui.js","weather_ui.js","discovery_ui.js","gallery.js","mic.js","cognition.js","settings.js","image_viewer.js","languages_ui.js","code_lab_ui.js","browser_chat.js","browser_engine_worker.js","independent_ui.js","browser_images.js","browser_workspace.js"})
 def validate_frontend_assets():
     base=config.ROOT/"static"
-    required={"browser_images.js","browser_chat.js","app.js","browser_engine_worker.js","image_viewer.js","style.css"}
+    required={"browser_images.js","browser_workspace.js","browser_chat.js","app.js","browser_engine_worker.js","image_viewer.js","style.css"}
     for page in ("index.html","gallery.html"):
         html=(base/page).read_text(encoding="utf-8")
         required.update(re.findall(r'(?:src|href)="/static/([A-Za-z0-9_.-]+)(?:\?[^"]*)?"',html))
@@ -84,7 +84,7 @@ async def headers(request,call_next):
         r.headers["Referrer-Policy"]="no-referrer"
     else:
         r.headers["X-Frame-Options"]="DENY"
-        r.headers["Content-Security-Policy"]="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://tile.openstreetmap.org; connect-src 'self'; worker-src 'self'; frame-src 'self'; frame-ancestors 'none'; base-uri 'none'"
+        r.headers["Content-Security-Policy"]="default-src 'self'; script-src 'self'; style-src 'self' 'sha256-daeaezVoS9WIM/UcGFy9gvEyUNEAFXy3+x29P5siGVg='; img-src 'self' data: https://tile.openstreetmap.org; connect-src 'self'; worker-src 'self'; frame-src 'self'; frame-ancestors 'none'; base-uri 'none'"
     return r
 @app.exception_handler(ValueError)
 async def values(request,exc): return JSONResponse({"detail":str(exc)[:500]},status_code=400)
