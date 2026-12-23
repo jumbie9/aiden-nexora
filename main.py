@@ -9,10 +9,10 @@ from pydantic import BaseModel, Field
 from nexora import config, store, research, engine, evolution, scenario, image_studio, creative_studio, autonomy, crawler, lexicon, weather, discovery, cloud_image, gallery, native, assistant_tools, personal_memory, cognition, preferences, image_intent, runtime_mode, workflow, languages, proficiency, training, metacognition, web_studio, code_lab, independent_engine
 # Serve only explicitly approved interface assets. Validate every referenced asset
 # before startup/build so incomplete releases cannot silently disable tools.
-STATIC_FILES=frozenset({"app.js","style.css","studio.js","creative_studio.js","autonomy.js","crawler_ui.js","weather_ui.js","discovery_ui.js","gallery.js","mic.js","cognition.js","settings.js","image_viewer.js","languages_ui.js","code_lab_ui.js","browser_chat.js","browser_engine_worker.js","independent_ui.js","browser_images.js","browser_workspace.js"})
+STATIC_FILES=frozenset({"app.js","style.css","studio.js","creative_studio.js","autonomy.js","crawler_ui.js","weather_ui.js","discovery_ui.js","gallery.js","mic.js","cognition.js","settings.js","image_viewer.js","languages_ui.js","code_lab_ui.js","browser_chat.js","browser_engine_worker.js","independent_ui.js","browser_images.js","browser_workspace.js","browser_code.js"})
 def validate_frontend_assets():
     base=config.ROOT/"static"
-    required={"browser_images.js","browser_workspace.js","browser_chat.js","app.js","browser_engine_worker.js","image_viewer.js","style.css"}
+    required={"browser_code.js","browser_images.js","browser_workspace.js","browser_chat.js","app.js","browser_engine_worker.js","image_viewer.js","style.css"}
     for page in ("index.html","gallery.html"):
         html=(base/page).read_text(encoding="utf-8")
         required.update(re.findall(r'(?:src|href)="/static/([A-Za-z0-9_.-]+)(?:\?[^"]*)?"',html))
@@ -140,7 +140,7 @@ def chat(q:Question):
 class BrowserChatRecord(BaseModel):
     question:str=Field(min_length=1,max_length=800)
     answer:str=Field(min_length=1,max_length=8000)
-    model:str=Field(pattern=r"^Qwen2\.5-0\.5B-Instruct-q4f(16|32)_1-MLC$")
+    model:str=Field(pattern=r"^Qwen2\.5-(?:0\.5|1\.5)B-Instruct-q4f(16|32)_1-MLC$")
 @app.post("/api/browser-chat/record",dependencies=D)
 def record_browser_chat(q:BrowserChatRecord):
     question=q.question.strip();answer=q.answer.strip()

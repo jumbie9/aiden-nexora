@@ -16,8 +16,9 @@ async function send(forceImage=false){
   if(image?.mode==="browser_illustration"){const b=bubble("Aiden","Here is your locally drawn illustration.");const img=document.createElement("img");img.src=globalThis.AidenBrowserImages.render(image.spec,image.prompt);b.append(globalThis.AidenBrowserImages.attach(img,true));}
   else if(image){bubble("Aiden",image.answer)}
   else{
-   const work=globalThis.AidenBrowserWorkspace.route(q);
-   if(work){const b=bubble("Aiden",work.answer);for(const a of work.artifacts||[])if(a.kind==="browser_website")globalThis.AidenBrowserWorkspace.attach(b,a);}
+   const local=globalThis.AidenBrowserWorkspace.route(q);
+   const work=await globalThis.AidenBrowserCode?.route(q,local)||local;
+   if(work){const b=bubble("Aiden",work.answer);for(const a of work.artifacts||[])if(a.kind==="browser_website")globalThis.AidenBrowserWorkspace.attach(b,a);else if(a.kind==="browser_code")globalThis.AidenBrowserCode.attach(b,a);}
    else if(window.AidenBrowserChat?.ready()){const r=await window.AidenBrowserChat.reply(q);bubble("Aiden",r.answer);}
    else{bubble("Aiden","Local website, image and memory tools are ready. Load Browser AI above to ask general conversation questions; no cloud fallback is available.")}
   }

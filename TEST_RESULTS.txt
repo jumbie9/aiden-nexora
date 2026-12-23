@@ -1,134 +1,52 @@
-Aiden Aether 4.14 — startup repair verification
-PASS: 175 Python automated tests (including all 6 metacognition tests).
-PASS: 8 simulated JS tests; Python compilation and static JS syntax checks.
-PASS: Isolated cloud-profile import and database initialization.
-PASS: Real local Uvicorn server using cloud profile and disabled web/background research. /healthz HTTP 200 (version 4.14, cloud), authenticated cognitive refresh/status HTTP 200, direct metacognitive chat HTTP 200, SQLite state persisted; clean shutdown.
-The missing metacognition module was reconstructed against the included tests and documentation. Database initialization and a Dockerfile build-time import guard were added.
-NOT VERIFIED: actual Docker build or Render redeploy, exact Render dependency versions, live provider performance, real browser rendering, GPU training, model mastery or subjective experience. Models/weights not bundled.
+Aiden Aether 4.23 regression results
 
-Follow-up cognitive conversation repair:
-PASS: 179 Python tests (10 metacognition tests total), 8 simulated JS tests,
-Python compilation and JS syntax.
-PASS: local cloud-profile server returned distinct authenticated replies for
-self-model, goals, reflections, consciousness, and independent study without
-an OpenRouter key or web access.
-Actual Render deployment of this follow-up remains unverified.
+Python: 245 tests passed (unittest discovery)
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+----------------------------------------------------------------------
+Ran 245 tests in 24.571s
 
-Aiden Aether 4.15 — parallel learning:
-PASS: 188 Python automated tests (179 existing + 9 parallel-learning tests).
-PASS: 9 simulated JS tests, Python compilation, JS static syntax.
-PASS: true overlap of reference fetch workers using a synchronization barrier, 8 mixed targets, subsequent distinct batches, persistent results, no duplicate batch, pause before committing fetched references, rate-limit/maxlag cooldown, shared public source cooldown, configurable bounds and capped optional model calls, independent lane starts, manual API routing.
-PASS: real local Uvicorn using cloud profile, isolated database and dummy credentials with web/background learning disabled; /healthz 4.15, authenticated language status and blocked manual run, prior five direct metacognition questions, clean shutdown.
-NOT VERIFIED: live Docker/Render deployment, live public-source throughput, OpenRouter performance, browser rendering, actual laptop GPU training, language mastery or subjective experience.
+OK
 
-Aiden Aether 4.16 — static website studio:
-PASS: 195 Python automated tests (188 prior + seven website-studio tests).
-PASS: 10 simulated JS tests, Python compilation, JS syntax.
-PASS: authenticated preview/download, allowlist sanitization including restored files,
-CSP/sandbox response policies, chat history and export, exact local request with no
-provider or web call, selected-model custom routing and honest timeout behavior.
-PASS: real localhost Uvicorn cloud profile 4.16 with no OpenRouter key and web disabled;
-exact screenshot prompt generated an HTML artifact, preview/download HTTP 200,
-history persisted, and previous eight-target batch configuration retained.
-NOT VERIFIED: real browser rendering (Chromium executable missing), real Docker/Render
-deployment, provider availability/latency, GPU training. Optional browser test included.
+JavaScript: 19 test scripts passed (Node simulated DOM/model/worker tests)
+tests/test_browser_chat_ui.js
+Browser worker and chat UI mocked tests passed
+tests/test_browser_code_ui.js
+PASS: code routing, draft-only artifacts, missing model, truncation, JSON syntax, catalog-gated larger model, separate code completion.
+tests/test_browser_image_ui.js
+PASS: browser image intent, offline illustration, no text call, unsupported photo, independent confirmation, no cloud fallback.
+tests/test_browser_workspace_routing_ui.js
+PASS: no-model website and memory routing under browser provider, ordinary browser replies, server mode unchanged.
+tests/test_browser_workspace_ui.js
+PASS: opt-in persistent device notes, secret exclusion, recall/forget/clear, context matching, local HTML composition, escaped content and sandboxed source preview.
+tests/test_cloudflare_ui.js
+PASS: Cloudflare chat image routing, single job, inline image, cloud cancellation, missing provider, local image button.
+tests/test_code_lab_ui.js
+PASS: Programming Lab source display, exact-revision approval, download gating, Docker disabled in cloud (simulated DOM).
+tests/test_directed_study_ui.js
+PASS: requested public study status, next phase, due date and empty state (simulated DOM).
+tests/test_hybrid_ui.js
+PASS: combined response shows answer, image and document link; cancellation/failure preserves other results.
+tests/test_image_routing_ui.js
+PASS: natural chat image routing, single job, inline image, cloud cancellation, missing provider, local image button.
+tests/test_image_viewer_ui.js
+PASS: image trigger, authenticated download links, fit/actual toggle, copy/share original file, close/focus restore, external URL rejection (simulated DOM).
+tests/test_independent_ui.js
+PASS: independent policy status and manual model catalog test; no automatic generation (simulated DOM).
+tests/test_metacognition_ui.js
+PASS: self-model observations, goal target, reflection history, workspace pause control (simulated DOM).
+tests/test_pages_code_ui.js
+PASS: standalone page routes natural-language source request into downloadable literal source artifact (simulated DOM and model).
+tests/test_parallel_learning_ui.js
+PASS: batch size, concurrent targets, batch progress, cooldown, run control (simulated DOM).
+tests/test_speech_sync.js
+PASS: completed-word reveal, chunk completion without boundaries, speech error, no speech support, stop voice.
+tests/test_voice_ui.js
+PASS: simulated DOM/speech test — auto speech, replay, test voice, error speech, retry restored.
+tests/test_weather_ui.js
+PASS: simulated weather canvas — geographic projection, temperature/precipitation markers, approved basemap origin.
+tests/test_web_studio_ui.js
+PASS: inline sandbox attributes, strict artifact URLs, lazy text-only HTML source, copy/download, history-compatible preview (simulated DOM).
 
-Aiden Aether 4.17 — requested-language study:
-PASS: 202 Python tests (195 prior + seven targeted-language tests).
-PASS: 10 simulated JavaScript tests, including requested language status;
-Python compileall and static JavaScript syntax checks.
-PASS: exact screenshot chat request without inference or public-source calls,
-Guyanese/Creolese/historical place aliases, distinct Jamaican target,
-ambiguous request clarification, idempotent SQLite requests, requested target
-selection alongside other curriculum slots, source title validation,
-preservation of retry/cooldown, alias-based reference retrieval.
-PASS: real localhost Uvicorn cloud profile 4.17 with no OpenRouter key and
-web disabled; exact prompt and local requested-target report HTTP 200,
-authenticated status retained across process restart, default batch size 8.
-NOT VERIFIED: actual Render/Docker deployment, real browser rendering,
-live public retrieval or provider availability, language proficiency.
-
-Aiden Aether 4.18 — directed public-topic study:
-PASS: 211 Python automated tests (202 previous + nine directed-study tests).
-PASS: 11 simulated JavaScript tests, Python compilation and JS static syntax.
-PASS: explicit offline provider-independent topic enrollment and local status,
-private input rejection, duplicate requests, separate language priorities,
-overview and source expansion with date-bearing evidence, directed/automatic
-discovery alternation, bounded source collection and retrieval relevance,
-saved evidence reuse without new web calls, retry/cooldown preservation,
-discarded paused/removed in-flight results, no-source report, source-backed
-Guyanese Creole study report without inference.
-PASS: real localhost cloud-profile Uvicorn 4.18 without provider key or web;
-authenticated topic and language commands, study reports, persistent queue
-after restart, database export and previous eight-target language batch.
-NOT VERIFIED: live Render/Docker deployment, real browser rendering, public
-source or OpenRouter availability, live learning rate or language proficiency.
-
-Aiden Aether 4.18.1 — HTML website routing hotfix:
-PASS: 213 Python tests (211 prior + two website routing tests, covering
-exact screenshot wording, six additional basic variants, custom and
-unrelated requests). PASS: 11 simulated JS tests, Python compilation and
-JS syntax.
-PASS: real localhost Uvicorn cloud-profile startup 4.18.1 without
-OpenRouter key, exact screenshot prompt, local HTML generation, authenticated
-preview with sandbox headers, matching HTML download, saved chat artifact
-history, eight-target language batch and directed-study status.
-NOT VERIFIED: real Render deployment, live OpenRouter availability, actual
-Chromium rendering (attempted; Chromium executable missing).
-
-Aiden Aether 4.19 — Programming Lab:
-PASS: 225 Python tests (213 prior + 12 new).
-PASS: 12 simulated JS tests, Python compilation and JS syntax.
-PASS: local capability routing, Python generation and download/history,
-explicit Safe Python execution via chat and admin, workspace uploads,
-authorization/CSRF, explicit selected-file model-share consent, filename/
-size restrictions, source proposal exact-match/hash/stale checks, approved
-export only, no modification to running source, Docker local-only control,
-fixture sandbox flags/output cap, bounded AST interpreter and rejection of
-forbidden or oversized operations.
-PASS: real localhost Uvicorn cloud profile 4.19, no OpenRouter key or public
-web, local capability report, Hello World source and execution (chat and
-Admin Lab), authenticated workspace and file download, database backup,
-workspace persistence after restart, previous eight-target learning status.
-NOT VERIFIED: real local Docker execution, actual Render/Docker deployment,
-real browser rendering, live model/provider availability or model training.
-
-Aiden Aether 4.19.1 — provider-independent learning questions:
-PASS: 230 Python automated tests (225 prior + five new learning-question
-tests), 12 simulated JS tests, Python compilation and JS syntax.
-PASS: exact screenshot wording and natural variants, real stored counts,
-language batch settings, disabled vs enabled/between-round status, memory
-recall configuration, no private chat text in reports, no model/web calls,
-general subject question routing and separate Guyanese language enrollment.
-PASS: real localhost Uvicorn cloud-profile startup 4.19.1 without OpenRouter
-credentials, public web or background research; exact prompt and local current
-learning/memory reports HTTP 200; prior Programming Lab and eight-target
-language batch status retained.
-NOT VERIFIED: live Render deployment, live provider availability, actual
-browser rendering or neural training.
-
-4.20 browser inference — 232 Python tests passed; 13 JavaScript test scripts passed (mocked browser GPU/SDK). Actual WebGPU device compatibility, CDN retrieval and live Render deployment unverified.
-
-Aiden Aether 4.21 — independent infrastructure
-PASS: 238 Python automated tests, including 6 new independent-engine tests.
-PASS: 14 JavaScript logic tests, including the new independent status-panel test.
-PASS: Python compilation, static JavaScript syntax.
-PASS: actual cloud-profile application startup with browser provider and independent policy, isolated temporary data, /healthz 4.21 and authenticated status showing external AI disabled and no image provider. Mocked local native text, image and API authentication tests; no external inference requests were made in these tests.
-NOT VERIFIED: live GitHub Actions or Render deployment, actual laptop GPU/model generation through the independent API, remote ingress, model download, full browser visual rendering, or provider-independent live public data. Free GitHub Pages cannot run the Python API or persistent background learning workers.
-
-Aiden Aether 4.21.1 — browser image intent and offline drawing:
-PASS: 241 Python tests and 15 JavaScript logic regression scripts.
-PASS: actual Canvas raster PNG rendering (native Canvas implementation) for five supported scene prompts; tree output visually inspected; Python compile and JS syntax.
-PASS: local cloud-profile HTTP startup /healthz reported 4.21.1. Owner image route tests reject unconfirmed or changed providers and disallow third-party provider selection.
-NOT VERIFIED: complete browser end-to-end test (Chromium unavailable), Render redeploy, actual independent GPU inference. Local drawing is procedural and not a general text-to-image AI model.
-
-Aiden Aether 4.21.2 — browser image asset delivery repair:
-PASS: 243 Python tests and 15 JavaScript test scripts.
-PASS: real local cloud-profile HTTP server /healthz 4.21.2, 17 versioned main-page assets HTTP 200, executed exact served image JS using Canvas raster implementation, valid 768×512 tree PNG. HTTP regression tests verify authenticated root/gallery assets, missing allowlist detection and 404 for unknown files. JS regression verifies image prompt does not fall through to Qwen if image tool missing.
-NOT VERIFIED: deployment of 4.21.2 to Render; full browser UI on user's machine; GPU image inference. Root cause was missing static allowlist entry in 4.21.1.
-
-Aiden Aether 4.22 — browser workspace and static Pages build:
-PASS: 244 Python tests; 17 JS logic regression scripts; Python and JavaScript syntax checks.
-PASS: cloud/browser/independent profile live local HTTP app version 4.22; 18 referenced assets HTTP 200; actual delivered browser code generated valid Hello World static HTML (hashed CSS verified against server CSP), saved/recalled device notes in synthetic local storage, rendered actual PNG using native Canvas.
-PASS: isolated HTML source/preview mock, explicit note consent, persistence, clear/forget, secrets exclusion, local no-model routing, no text fallback when workspace script missing, standalone Pages source build.
-NOT VERIFIED: real Render or GitHub Pages deployment, full browser rendering, actual WebGPU generation with memory on target device, or independent diffusion model inference. Page composer is template-based static HTML; memory is device notes, not training.
+Live local HTTP: cloud profile /healthz returned status ok/version 4.23/profile cloud; 19 authenticated main-page assets served with no-store.
+Real browser rendering was not verified: headless Chromium binary unavailable in this workspace. Real WebGPU/model download, GPU image inference and remote GitHub/Render deployments not tested.

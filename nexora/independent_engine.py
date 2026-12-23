@@ -54,8 +54,26 @@ def chat(messages,chosen_model):
     except TimeoutError:raise RuntimeError("Independent engine timed out. No fallback.") from None
     except (ValueError,KeyError,IndexError,TypeError):raise RuntimeError("Independent engine returned no usable chat response.") from None
 
+def image_options():
+    """Owner-defined defaults, not arbitrary destinations or automatic model downloads."""
+    size=os.getenv("NEXORA_ENGINE_IMAGE_SIZE","512x512").strip()
+    try:
+        if not re.fullmatch(r"[0-9]{3,4}x[0-9]{3,4}",size):raise ValueError()
+        w,h=map(int,size.split("x"))
+        if not all(512<=x<=1024 and x%64==0 for x in (w,h)):raise ValueError()
+        result={"size":size}
+        for field,convert,low,high in (("steps",int,1,40),("guidance",float,0,12),("seed",int,0,4294967295)):
+            raw=os.getenv("NEXORA_ENGINE_IMAGE_"+field.upper(),"").strip()
+            if raw:
+                value=convert(raw)
+                if not low<=value<=high:raise ValueError()
+                result[field]=value
+        if image_model()=="turbo" and (size!="512x512" or result.get("steps",4)>8 or result.get("guidance",0)!=0):raise ValueError()
+        return result
+    except (ValueError,OverflowError):raise RuntimeError("Invalid independent image defaults. Turbo is 512x512, 1–8 steps, guidance 0; SDXL supports 64-pixel increments up to 1024, 1–40 steps and guidance 0–12.") from None
+
 async def images(prompt):
-    return await request("images/generations",{"model":image_model(),"prompt":prompt,"n":1,"size":"512x512","response_format":"b64_json"},limit=24*1024*1024,timeout=600)
+    return await request("images/generations",{"model":image_model(),"prompt":prompt,"n":1,**image_options(),"response_format":"b64_json"},limit=24*1024*1024,timeout=600)
 
 def probe():
     """No generation, model download, or provider fallback. Do not expose URLs or secrets."""
@@ -63,6 +81,6 @@ def probe():
     try:
         data=asyncio.run(asyncio.wait_for(request("models",timeout=12),timeout=16))
         ids=[v["id"][:200] for v in data.get("data",[])[:40] if isinstance(v,dict) and isinstance(v.get("id"),str)]
-        return {"configured":True,"reachable":True,"models":ids,"selected_available":model() in ids,"message":"Model catalog retrieved; inference not yet verified."}
+        return {"configured":True,"reachable":True,"models":ids,"selected_available":model() in ids,"image_available":image_model() in ids,"message":"Model catalog retrieved; inference not yet verified."}
     except (RuntimeError,ValueError,TimeoutError,TypeError):
         return {"configured":True,"reachable":False,"models":[],"message":"Cannot retrieve model catalog. Check your API host, key and network."}

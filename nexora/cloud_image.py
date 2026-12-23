@@ -83,6 +83,10 @@ def generate(prompt):
     except (KeyError,IndexError,TypeError,ValueError,binascii.Error,OSError,Image.DecompressionBombError):raise RuntimeError("The image provider did not return a supported image. Check model and provider availability.") from None
     ident=uuid.uuid4().hex;dest=config.IMAGES/(ident+".png");tmp=dest.with_suffix(".tmp")
     meta={"id":ident,"prompt":prompt,"model":model(),"created":datetime.now(timezone.utc).isoformat(),"url":"/api/images/"+dest.name,"width":width,"height":height,"provider":provider()}
+    if provider()=="independent":
+        for key,maximum in (("seed",4294967295),("steps",40)):
+            value=item.get(key)
+            if type(value) is int and 0<=value<=maximum:meta[key]=value
     try:
         png.save(tmp,format="PNG");tmp.replace(dest)
         tmp.write_text(json.dumps(meta,ensure_ascii=False),encoding="utf-8");tmp.replace(dest.with_suffix(".json"))
