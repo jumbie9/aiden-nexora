@@ -1,6 +1,8 @@
-# Aiden Aether 4.23 — Cloud and Portable Edition
+# Aiden Aether 4.24 — Cloud and Portable Edition
 
-**New in 4.23:** [Browser programming and independent image controls](BROWSER_PROGRAMMING_4.23.md).
+**New in 4.24:** [Vision Mini — original trained CPU image generation](VISION_MINI_4.24.md).
+
+**Previous update 4.23:** [Browser programming and independent image controls](BROWSER_PROGRAMMING_4.23.md).
 
 **Previous update 4.22:** [Browser workspace and independent GitHub Pages test edition](BROWSER_WORKSPACE_4.22.md).
 

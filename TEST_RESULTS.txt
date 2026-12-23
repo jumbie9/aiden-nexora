@@ -1,14 +1,14 @@
-Aiden Aether 4.23 regression results
+Aiden Aether 4.24 / Vision Mini regression results
 
-Python: 245 tests passed (unittest discovery)
+Python: 248 tests passed (unittest discovery), including real CPU neural PNG inference and authenticated API generation without GPU.
 /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
   from starlette.testclient import TestClient as TestClient  # noqa
 ----------------------------------------------------------------------
-Ran 245 tests in 24.571s
+Ran 248 tests in 25.701s
 
 OK
 
-JavaScript: 19 test scripts passed (Node simulated DOM/model/worker tests)
+JavaScript: 20 scripts passed (simulated DOM/model-worker and actual Vision Mini neural tensor inference).
 tests/test_browser_chat_ui.js
 Browser worker and chat UI mocked tests passed
 tests/test_browser_code_ui.js
@@ -41,6 +41,12 @@ tests/test_parallel_learning_ui.js
 PASS: batch size, concurrent targets, batch progress, cooldown, run control (simulated DOM).
 tests/test_speech_sync.js
 PASS: completed-word reveal, chunk completion without boundaries, speech error, no speech support, stop voice.
+tests/test_vision_mini.js
+aiden-vision-tree-v1 actual JS pixel hash: eb742bab69ba1245f9b9a3e1bf4cb69b992067d057b84781d5a0a8c4b12fa31c
+aiden-vision-forest-v1 actual JS pixel hash: 5819f610c13110e212e4d92256640713bcb44a04d8a35d98dfd70a50e21b4744
+aiden-vision-mountains-v1 actual JS pixel hash: af958f9b817906c0cd9fda963f1c5cdcd485ecc2616e6a285b1fcdcac119d149
+aiden-vision-sunset-v1 actual JS pixel hash: 6b2fb960e126cc6e613f41ca79984b28a74594a51d5216747ceb4a47a74b7725
+PASS: four actual quantized models decoded, inferred, deterministic seeds, distinct scenes, palette controls, SHA-256 corruption rejection.
 tests/test_voice_ui.js
 PASS: simulated DOM/speech test — auto speech, replay, test voice, error speech, retry restored.
 tests/test_weather_ui.js
@@ -48,5 +54,5 @@ PASS: simulated weather canvas — geographic projection, temperature/precipitat
 tests/test_web_studio_ui.js
 PASS: inline sandbox attributes, strict artifact URLs, lazy text-only HTML source, copy/download, history-compatible preview (simulated DOM).
 
-Live local HTTP: cloud profile /healthz returned status ok/version 4.23/profile cloud; 19 authenticated main-page assets served with no-store.
-Real browser rendering was not verified: headless Chromium binary unavailable in this workspace. Real WebGPU/model download, GPU image inference and remote GitHub/Render deployments not tested.
+Live local HTTP: cloud profile /healthz version 4.24 and all 20 main-page assets, catalog and 4 weight files verified against SHA-256.
+Limitations: Live remote deployment, real browser display and SDXL GPU inference not tested in this release. Browser UI simulated; actual CPU/JS model inference performed.

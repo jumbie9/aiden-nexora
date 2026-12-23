@@ -12,6 +12,12 @@ async function send(forceImage=false){
  const q=$("question").value.trim();if(!q||busy)return;busy=true;$("send").disabled=$("image").disabled=true;$("presence").textContent="Working…";$("question").value="";bubble("You",q);scroll();
  try{
   if(!globalThis.AidenBrowserImages||!globalThis.AidenBrowserWorkspace)throw Error("Local tools did not load. Refresh the page and verify all files were uploaded.");
+  const neural=globalThis.AidenVisionMini?.request(q,forceImage);
+  if(neural!==null&&neural!==undefined){
+   if(!neural)throw Error("Specify a tree, forest, mountains or sunset.");
+   const generated=await AidenVisionMini.generate(neural),b=bubble("Aiden","Vision Mini neural illustration · native 96 × 64, upscaled to 768 × 512 · seed "+generated.seed);
+   const img=document.createElement("img");img.src=generated.png;b.append(AidenBrowserImages.attach(img,true));return;
+  }
   const image=globalThis.AidenBrowserImages.route(q,forceImage,{available:false,provider:"none"});
   if(image?.mode==="browser_illustration"){const b=bubble("Aiden","Here is your locally drawn illustration.");const img=document.createElement("img");img.src=globalThis.AidenBrowserImages.render(image.spec,image.prompt);b.append(globalThis.AidenBrowserImages.attach(img,true));}
   else if(image){bubble("Aiden",image.answer)}

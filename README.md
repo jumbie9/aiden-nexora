@@ -1,6 +1,8 @@
-# Aiden Aether 4.23 — Cloud and Portable Edition
+# Aiden Aether 4.24 — Cloud and Portable Edition
 
-**New in 4.23:** [Browser programming and independent image controls](BROWSER_PROGRAMMING_4.23.md).
+**New in 4.24:** [Vision Mini — original trained CPU image generation](VISION_MINI_4.24.md).
+
+**Previous update 4.23:** [Browser programming and independent image controls](BROWSER_PROGRAMMING_4.23.md).
 
 **Previous update 4.22:** [Browser workspace and independent GitHub Pages test edition](BROWSER_WORKSPACE_4.22.md).
 
@@ -30,7 +32,7 @@
 
 **Testing on Render first? Follow CLOUD_STAGE_SETUP.md. The same source also runs natively at home.**
 
-**Start with START_HERE.md and the START_WINDOWS.bat / START_MAC.command / START_LINUX.sh launchers.** This is the 4.23 native setup; Ollama and Render instructions below describe optional legacy paths.
+**Start with START_HERE.md and the START_WINDOWS.bat / START_MAC.command / START_LINUX.sh launchers.** This is the 4.24 native setup; Ollama and Render instructions below describe optional legacy paths.
 An original, local-first Python personal intelligence system. Inspired by the idea of a fictional autonomous research assistant, not a recreation of Person of Interest or its proprietary assets.
 
 ## Autonomous learning and code evolution

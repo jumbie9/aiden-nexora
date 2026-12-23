@@ -56,7 +56,7 @@ def chat(messages,chosen_model):
 
 def image_options():
     """Owner-defined defaults, not arbitrary destinations or automatic model downloads."""
-    size=os.getenv("NEXORA_ENGINE_IMAGE_SIZE","512x512").strip()
+    size=os.getenv("NEXORA_ENGINE_IMAGE_SIZE","768x512" if image_model()=="vision-mini" else "512x512").strip()
     try:
         if not re.fullmatch(r"[0-9]{3,4}x[0-9]{3,4}",size):raise ValueError()
         w,h=map(int,size.split("x"))
@@ -68,9 +68,10 @@ def image_options():
                 value=convert(raw)
                 if not low<=value<=high:raise ValueError()
                 result[field]=value
+        if image_model()=="vision-mini" and (size!="768x512" or "steps" in result or "guidance" in result):raise ValueError()
         if image_model()=="turbo" and (size!="512x512" or result.get("steps",4)>8 or result.get("guidance",0)!=0):raise ValueError()
         return result
-    except (ValueError,OverflowError):raise RuntimeError("Invalid independent image defaults. Turbo is 512x512, 1–8 steps, guidance 0; SDXL supports 64-pixel increments up to 1024, 1–40 steps and guidance 0–12.") from None
+    except (ValueError,OverflowError):raise RuntimeError("Invalid independent image defaults. Vision Mini is 768x512 with seed only; Turbo is 512x512, 1–8 steps, guidance 0; SDXL supports 64-pixel increments up to 1024, 1–40 steps and guidance 0–12.") from None
 
 async def images(prompt):
     return await request("images/generations",{"model":image_model(),"prompt":prompt,"n":1,**image_options(),"response_format":"b64_json"},limit=24*1024*1024,timeout=600)

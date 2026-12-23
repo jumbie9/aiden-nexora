@@ -1,6 +1,8 @@
-# Aiden Aether 4.23 — cloud testing now, self-hosting later
+# Aiden Aether 4.24 — cloud testing now, self-hosting later
 
-**New in 4.23:** [Browser programming and independent image controls](BROWSER_PROGRAMMING_4.23.md).
+**New in 4.24:** [Vision Mini — original trained CPU image generation](VISION_MINI_4.24.md).
+
+**Previous update 4.23:** [Browser programming and independent image controls](BROWSER_PROGRAMMING_4.23.md).
 
 **Previous update 4.22:** [Browser workspace and independent GitHub Pages test edition](BROWSER_WORKSPACE_4.22.md).
 
@@ -39,7 +41,7 @@ Open Dashboard > existing Aiden service > Environment. Keep the existing OpenRou
 | AETHER_IMAGE_OFFLINE | 0 |
 | AETHER_STORAGE_MODE | ephemeral |
 
-AETHER_ variables override equivalent NEXORA_ legacy variables. Remove conflicting old settings when possible. Do not set PORT yourself unless needed; Render supplies the port. Set runtime Docker, repository branch main (or your branch), root directory blank for source at root, health check path /healthz. Save and manually deploy the latest commit. If cache causes a mismatch use Clear build cache & deploy. Docker installer includes Pillow. Wait for the service to report Live. Visit https://YOUR-SERVICE.onrender.com/healthz; expected status ok, version 4.23, profile cloud. This verifies server startup only, not remote inference.
+AETHER_ variables override equivalent NEXORA_ legacy variables. Remove conflicting old settings when possible. Do not set PORT yourself unless needed; Render supplies the port. Set runtime Docker, repository branch main (or your branch), root directory blank for source at root, health check path /healthz. Save and manually deploy the latest commit. If cache causes a mismatch use Clear build cache & deploy. Docker installer includes Pillow. Wait for the service to report Live. Visit https://YOUR-SERVICE.onrender.com/healthz; expected status ok, version 4.24, profile cloud. This verifies server startup only, not remote inference.
 
 For a new service instead, choose Web Service with Docker or optionally use render.yaml as a Blueprint (creates a separate test service). The blueprint requests the free plan; no disk or paid service is requested. Enter secrets in Render, never GitHub.
 
