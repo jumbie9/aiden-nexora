@@ -12,7 +12,7 @@ class PagesBuild(unittest.TestCase):
             self.assertTrue((out/'.nojekyll').is_file())
             for name in re.findall(r'(?:href|src)="\./([A-Za-z0-9_.-]+)(?:\?[^"]*)?"',html):
                 self.assertTrue((out/name).is_file(),name)
-            for name in ('browser_images.js','browser_workspace.js','browser_chat.js','browser_engine_worker.js'):
+            for name in ('browser_images.js','browser_workspace.js','browser_code.js','browser_chat.js','browser_engine_worker.js'):
                 self.assertEqual((out/name).read_bytes(),(ROOT/'static'/name).read_bytes())
             self.assertNotIn('openrouter.ai',(out/'page.js').read_text())
             self.assertNotIn('cloudflare.com',(out/'page.js').read_text())

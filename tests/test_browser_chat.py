@@ -28,6 +28,7 @@ class BrowserChatTests(unittest.TestCase):
             self.assertEqual(c.post(path,json={**data,"answer":"   "},auth=AUTH,headers=HEAD).status_code,422)
             r=c.post(path,json=data,auth=AUTH,headers=HEAD)
             self.assertEqual(r.status_code,200,r.text)
+            self.assertEqual(c.post(path,json={**data,"model":"Qwen2.5-1.5B-Instruct-q4f16_1-MLC"},auth=AUTH,headers=HEAD).status_code,200)
             rec=next(x for x in store.history() if x["id"]==r.json()["chat_id"])
             self.assertEqual(rec["origin"],"browser")
             self.assertEqual(rec["sources"],"[]")

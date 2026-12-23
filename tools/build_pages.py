@@ -14,9 +14,9 @@ def build(destination):
     page=(ROOT/"pages_source/index.html").read_text(encoding="utf-8").replace("__SITE_HASH__",css_hash)
     (target/"index.html").write_text(page,encoding="utf-8")
     for name in ("style.css","page.js"):shutil.copyfile(ROOT/"pages_source"/name,target/name)
-    for name in ("browser_chat.js","browser_engine_worker.js","browser_images.js","browser_workspace.js"):shutil.copyfile(ROOT/"static"/name,target/name)
+    for name in ("browser_chat.js","browser_engine_worker.js","browser_images.js","browser_workspace.js","browser_code.js"):shutil.copyfile(ROOT/"static"/name,target/name)
     (target/".nojekyll").touch()
-    (target/"README.md").write_text("# Aiden Aether 4.22 — GitHub Pages browser edition\n\nUpload these files to your existing Pages repository root; set Pages source to that branch and / (root). Local illustrations, website templates, and opt-in device memory need no server or model. Optional browser chat downloads public WebLLM/model assets and requires WebGPU. Browser notes are not encrypted and stay in that origin/browser profile. Do not commit private notes or credentials. This is a static test edition, not the Python backend or GPU image engine.\n",encoding="utf-8")
+    (target/"README.md").write_text("# Aiden Aether 4.23 — GitHub Pages browser edition\n\nUpload these files to your existing Pages repository root; set Pages source to that branch and / (root). Local illustrations, website templates, and opt-in device memory need no server or model. Optional browser chat and model-generated code drafts download public WebLLM/model assets and requires WebGPU. Browser notes are not encrypted and stay in that origin/browser profile. Do not commit private notes or credentials. This is a static test edition, not the Python backend or GPU image engine.\n",encoding="utf-8")
     return target
 if __name__=="__main__":
     p=argparse.ArgumentParser();p.add_argument("destination");a=p.parse_args();print(build(a.destination))

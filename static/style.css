@@ -47,3 +47,5 @@
 .browser-chat-actions .inline-check{margin:0;font-size:.78rem}
 
 .browser-device-controls{margin-top:7px}.browser-device-controls .quiet{font-size:12px;padding:5px 9px}
+
+.code-draft-source{white-space:pre;overflow:auto;max-height:450px;padding:14px;border-radius:8px;background:#0c1620;color:#d8e8f3;font:13px/1.55 ui-monospace,monospace}#browserModelChoice{max-width:100%;padding:.45rem;border:1px solid #536779;border-radius:6px;background:#14232e;color:#e7f1f7}

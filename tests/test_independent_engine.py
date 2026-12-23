@@ -66,3 +66,26 @@ class IndependentTests(unittest.TestCase):
                 r=c.post("/v1/images/generations",headers={"Authorization":"Bearer "+KEY},json={"prompt":"tree"})
                 self.assertEqual(r.status_code,200,r.text)
                 self.assertEqual(base64.b64decode(r.json()["data"][0]["b64_json"]),p.read_bytes())
+
+    def test_advanced_image_options(self):
+        with patch.dict(os.environ,{"NEXORA_ENGINE_IMAGE_MODEL":"sdxl","NEXORA_ENGINE_IMAGE_SIZE":"768x1024","NEXORA_ENGINE_IMAGE_STEPS":"30","NEXORA_ENGINE_IMAGE_GUIDANCE":"6.5","NEXORA_ENGINE_IMAGE_SEED":"123"}),patch.object(own,"request",AsyncMock(return_value={})) as request:
+            import asyncio
+            asyncio.run(own.images("a tree"))
+            payload=request.call_args.args[1]
+            self.assertEqual((payload["size"],payload["steps"],payload["guidance"],payload["seed"]),("768x1024",30,6.5,123))
+            with patch.dict(os.environ,{"NEXORA_ENGINE_IMAGE_MODEL":"turbo"}):
+                with self.assertRaises(RuntimeError):own.image_options()
+        with patch.object(config,"IMAGE_ENABLED",True),patch.object(aiden_engine_api.image_studio,"cached",return_value=True),patch.object(aiden_engine_api.image_studio,"generate",return_value={"id":"a"*32}) as generate:
+            Image.new("RGB",(768,1024)).save(config.IMAGES/("a"*32+".png"))
+            with TestClient(aiden_engine_api.create_app(KEY)) as c:
+                headers={"Authorization":"Bearer "+KEY}
+                args={"prompt":"tree","model":"sdxl","size":"768x1024","steps":30,"guidance":6.5,"seed":123,"negative":"blur"}
+                r=c.post("/v1/images/generations",headers=headers,json=args)
+                self.assertEqual(r.status_code,200,r.text)
+                actual=generate.call_args.args[0]
+                self.assertEqual((actual["width"],actual["height"],actual["steps"],actual["seed"],actual["negative"]), (768,1024,30,123,"blur"))
+                self.assertTrue(actual["offline"])
+                self.assertEqual(r.json()["data"][0]["seed"],123)
+                for bad in ({"size":"768x999"},{"model":"turbo"},{"steps":41},{"size":"2048x2048"}):
+                    self.assertEqual(c.post("/v1/images/generations",headers=headers,json={**args,**bad}).status_code,422)
+                self.assertEqual(generate.call_count,1)

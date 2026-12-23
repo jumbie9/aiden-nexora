@@ -103,7 +103,7 @@
   const memory=memoryRoute(question);if(memory!==null){update();return {mode:"browser_tool",answer:memory,freshness:"browser_memory"}}
   const website=spec(question);if(!website)return null;
   if(website.kind==="clarify")return {mode:"browser_tool",answer:"What should your website be called or about? For example: Build a portfolio website for Rohan."};
-  if(website.kind==="unsupported")return {mode:"browser_tool",answer:"The offline website composer creates static HTML/CSS pages, not interactive JavaScript apps, login systems, or databases. Ask browser AI to write code as text, or use your independent server's programming lab for a custom project."};
+  if(website.kind==="unsupported")return {mode:"browser_tool",code_language:"html",answer:"This project requires custom model-generated source instead of the local website template. Load Browser AI to draft code."};
   return {mode:"browser_tool",answer:website.kind==="hello"?"I created a local Hello World website. You can preview, copy or download its HTML.":"I assembled a static website starter for "+website.title+". It has downloadable HTML source and placeholder sections for your own content.",artifacts:[{kind:"browser_website",spec:website}],freshness:"browser_website"};
  }
  function attach(b,item){

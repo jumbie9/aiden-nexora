@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Literal
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from fastapi import FastAPI,Depends,HTTPException,Header
-from pydantic import BaseModel,Field,ConfigDict
+from pydantic import BaseModel,Field,ConfigDict,model_validator
 from nexora import config,store,native,image_studio,engine
 from portable_ops import session_lock
 
@@ -27,8 +27,19 @@ class Image(BaseModel):
     model:Literal["turbo","sdxl"]="turbo"
     prompt:str=Field(min_length=1,max_length=2000)
     n:Literal[1]=1
-    size:Literal["512x512"]="512x512"
+    size:str=Field(default="512x512",pattern=r"^\d{3,4}x\d{3,4}$")
+    steps:int|None=Field(default=None,ge=1,le=40)
+    guidance:float|None=Field(default=None,ge=0,le=12,allow_inf_nan=False)
+    seed:int|None=Field(default=None,ge=0,le=4294967295)
+    negative:str=Field(default="",max_length=1000)
     response_format:Literal["b64_json"]="b64_json"
+    def studio_request(self):
+        width,height=map(int,self.size.split("x"))
+        return image_studio.ImageRequest(prompt=self.prompt,model=self.model,width=width,height=height,steps=self.steps,guidance=self.guidance,seed=self.seed,negative=self.negative)
+    @model_validator(mode="after")
+    def check_options(self):
+        self.studio_request()
+        return self
 
 def create_app(key):
     if not isinstance(key,str) or len(key)<24:raise ValueError("Set a private engine key of at least 24 characters.")
@@ -65,13 +76,13 @@ def create_app(key):
         if not config.IMAGE_ENABLED or not image_studio.cached(req.model):raise HTTPException(503,"Install and cache the selected local image model first; no automatic model download.")
         if engine.GPU_LOCK.locked():raise HTTPException(409,"Local engine busy.")
         try:
-            args=image_studio.options(image_studio.ImageRequest(prompt=req.prompt,model=req.model))
+            args=image_studio.options(req.studio_request())
             args["offline"]=True
             meta=image_studio.generate(args)
             path=config.IMAGES/(meta["id"]+".png")
             if path.is_symlink() or not path.is_file() or path.stat().st_size>16*1024*1024:raise RuntimeError()
             raw=path.read_bytes()
-            return {"created":int(time.time()),"data":[{"b64_json":base64.b64encode(raw).decode()}]}
+            return {"created":int(time.time()),"data":[{"b64_json":base64.b64encode(raw).decode(),"seed":args["seed"],"width":args["width"],"height":args["height"],"steps":args["steps"]}]}
         except (RuntimeError,ValueError,OSError):raise HTTPException(503,"Local image generation failed; check GPU and cached model.") from None
     return api
 
