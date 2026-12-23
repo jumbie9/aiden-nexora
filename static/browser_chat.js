@@ -5,7 +5,7 @@
  const choice=$("browserModelChoice");
  const standalone=document.documentElement?.dataset?.aidenStandalone==="true";
  const scriptUrl=document.currentScript?.src;
- const workerURL=scriptUrl?new URL('browser_engine_worker.js?v=4.23',scriptUrl).href:'/static/browser_engine_worker.js';
+ const workerURL=scriptUrl?new URL('browser_engine_worker.js?v=4.24',scriptUrl).href:'/static/browser_engine_worker.js';
  const models={compact:new Set(["Qwen2.5-0.5B-Instruct-q4f16_1-MLC","Qwen2.5-0.5B-Instruct-q4f32_1-MLC"]),balanced:new Set(["Qwen2.5-1.5B-Instruct-q4f16_1-MLC","Qwen2.5-1.5B-Instruct-q4f32_1-MLC"])};
  let selected=false,ready=false,worker=null,pending=null,serial=0,model="",tier="compact";
  const modelLabel=()=>tier==="balanced"?"Qwen 1.5B":"Qwen 0.5B";

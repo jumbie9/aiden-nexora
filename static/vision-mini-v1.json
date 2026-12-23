@@ -1,0 +1,149 @@
+{
+  "schema": 1,
+  "id": "aiden-vision-mini-v1",
+  "description": "Four conditional neural landscape generators trained on original synthetic scenes",
+  "width": 96,
+  "height": 64,
+  "subjects": [
+    "tree",
+    "forest",
+    "mountains",
+    "sunset"
+  ],
+  "times": [
+    "day",
+    "dusk",
+    "night"
+  ],
+  "encoding": "int16-le-per-tensor-scale",
+  "models": [
+    {
+      "id": "aiden-vision-tree-v1",
+      "subject": "tree",
+      "dims": [
+        9,
+        96,
+        96,
+        32
+      ],
+      "weight_file": "vision-mini-tree-v1.i16",
+      "sha256": "6cb09c22576e86abba0f9bb600dedfcde233798f5331bb4d65cbdc443f3b89e8",
+      "bytes": 1243264,
+      "scales": [
+        7.726547191140125e-05,
+        1.2966451918540275e-05,
+        4.803413509303688e-05,
+        8.618910779883137e-06,
+        4.210430259960766e-05,
+        8.253571241912097e-06,
+        1.8852146772237923e-05,
+        8.528554068380224e-06
+      ],
+      "training": {
+        "samples": 336,
+        "held_out_samples": 36,
+        "steps": 2400,
+        "held_out_rgb_rmse": 0.03346,
+        "mean_image_baseline_rmse": 0.17178
+      }
+    },
+    {
+      "id": "aiden-vision-forest-v1",
+      "subject": "forest",
+      "dims": [
+        9,
+        96,
+        96,
+        32
+      ],
+      "weight_file": "vision-mini-forest-v1.i16",
+      "sha256": "c0fcde84d55786248356c2d5b3ba2942ab7ff719db90b2716feecfaaadc15def",
+      "bytes": 1243264,
+      "scales": [
+        6.433013594630874e-05,
+        9.765266753523923e-06,
+        4.749222043378595e-05,
+        7.901297056631292e-06,
+        3.4354195926652286e-05,
+        6.010065876375042e-06,
+        1.868099993110722e-05,
+        8.593233113469367e-06
+      ],
+      "training": {
+        "samples": 336,
+        "held_out_samples": 36,
+        "steps": 2400,
+        "held_out_rgb_rmse": 0.04097,
+        "mean_image_baseline_rmse": 0.17234
+      }
+    },
+    {
+      "id": "aiden-vision-mountains-v1",
+      "subject": "mountains",
+      "dims": [
+        9,
+        96,
+        96,
+        32
+      ],
+      "weight_file": "vision-mini-mountains-v1.i16",
+      "sha256": "a0f5bf36ac0b0c3e866f7da112cf0280db67ffd0c702111ebf4272aaa0d8116a",
+      "bytes": 1243264,
+      "scales": [
+        7.095227020272987e-05,
+        1.1316957054557381e-05,
+        5.025742109296377e-05,
+        8.337664553242871e-06,
+        3.6332407859364416e-05,
+        7.027318480541709e-06,
+        2.312826513516306e-05,
+        8.666117804099933e-06
+      ],
+      "training": {
+        "samples": 336,
+        "held_out_samples": 36,
+        "steps": 2400,
+        "held_out_rgb_rmse": 0.0439,
+        "mean_image_baseline_rmse": 0.16659
+      }
+    },
+    {
+      "id": "aiden-vision-sunset-v1",
+      "subject": "sunset",
+      "dims": [
+        9,
+        96,
+        96,
+        32
+      ],
+      "weight_file": "vision-mini-sunset-v1.i16",
+      "sha256": "be41eea35ba807c9efc06c568f904ab82511f128228bbe45fe347097630750a0",
+      "bytes": 1243264,
+      "scales": [
+        7.647500078902285e-05,
+        9.315222574532105e-06,
+        5.132653483249911e-05,
+        8.847315196443681e-06,
+        3.563576128893283e-05,
+        7.557841211157113e-06,
+        2.280444780112186e-05,
+        8.511894424610814e-06
+      ],
+      "training": {
+        "samples": 336,
+        "held_out_samples": 36,
+        "steps": 2400,
+        "held_out_rgb_rmse": 0.02679,
+        "mean_image_baseline_rmse": 0.18286
+      }
+    }
+  ],
+  "training": {
+    "seed": 42124,
+    "samples": 1344,
+    "held_out_samples": 144,
+    "steps_per_model": 2400,
+    "held_out_rgb_rmse": 0.03689,
+    "source": "Original synthetic procedural training scenes; no external training images"
+  }
+}

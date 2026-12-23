@@ -19,6 +19,8 @@ vm.runInContext(source,sandbox);
  const old=sandbox.AidenBrowserWorkspace;sandbox.AidenBrowserWorkspace=undefined;$("question").value="Create a website for a bakery";await sandbox.send();assert.match(bubbles.at(-1)[0],/tools did not load/);assert.equal(chat,0);sandbox.AidenBrowserWorkspace=old;
  active=true;$("question").value="How do computers work?";await sandbox.send();assert.equal(chat,1);assert.equal(calls,0);
  $("question").value="Write a Python program that adds two numbers";await sandbox.send();assert.equal(codeCalls,1);assert.equal(chat,1);assert.equal(calls,0);assert.equal(bubbles.at(-1)[9][0].kind,"browser_code");
+ sandbox.AidenVisionMini={request:q=>q.startsWith("Generate a neural image")?"tree at dusk":null,generate:async p=>({png:"data:image/png;base64,TEST",seed:42})};
+ $("question").value="Generate a neural image of a tree at dusk";await sandbox.send();assert.match(bubbles.at(-1)[0],/Vision Mini neural illustration/);assert.equal(bubbles.at(-1)[3],"data:image/png;base64,TEST");assert.equal(bubbles.at(-1)[8],"browser_neural_image");assert.equal(calls,0);
  active=false;sandbox.state.provider="openrouter";$("question").value="Create a website for a bakery";await sandbox.send();assert.equal(calls,1);
  console.log("PASS: no-model website and memory routing under browser provider, ordinary browser replies, server mode unchanged.");
 })().catch(e=>{console.error(e);process.exitCode=1});

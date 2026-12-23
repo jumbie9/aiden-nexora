@@ -25,6 +25,16 @@ class FrontendAssets(unittest.TestCase):
             self.assertIn('AidenBrowserWorkspace',work.text)
             self.assertIn('browserDeviceMemory',c.get('/',auth=AUTH).text)
             self.assertEqual(c.get('/static/unknown.js',auth=AUTH).status_code,404)
+            import hashlib
+            manifest=c.get('/static/vision-mini-v1.json',auth=AUTH)
+            self.assertEqual(manifest.status_code,200)
+            for r in manifest.json()['models']:
+                path='/static/'+r['weight_file']
+                self.assertEqual(c.get(path).status_code,401)
+                response=c.get(path,auth=AUTH)
+                self.assertEqual(response.status_code,200)
+                self.assertEqual(len(response.content),r['bytes'])
+                self.assertEqual(hashlib.sha256(response.content).hexdigest(),r['sha256'])
     def test_deployment_validation_blocks_omission(self):
         self.assertTrue(main.validate_frontend_assets())
         with patch.object(main,'STATIC_FILES',main.STATIC_FILES-{'browser_images.js'}):
