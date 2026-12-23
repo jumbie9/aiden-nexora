@@ -2,15 +2,17 @@
 Run via the prepared portable runtime, not on Render's free web instance.
 The server listens only on loopback; private HTTPS ingress is a separate owner decision.
 """
-import base64,hmac,os,secrets,sys,time,uuid
+import base64,hmac,os,secrets,sys,time,uuid,threading
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Literal
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from fastapi import FastAPI,Depends,HTTPException,Header
 from pydantic import BaseModel,Field,ConfigDict,model_validator
-from nexora import config,store,native,image_studio,engine
+from nexora import config,store,native,image_studio,engine,vision_mini
 from portable_ops import session_lock
+
+VISION_LOCK=threading.Lock()
 
 class Message(BaseModel):
     model_config=ConfigDict(extra="forbid")
@@ -24,7 +26,7 @@ class Chat(BaseModel):
     max_tokens:int=Field(default=512,ge=1,le=512)
 class Image(BaseModel):
     model_config=ConfigDict(extra="forbid")
-    model:Literal["turbo","sdxl"]="turbo"
+    model:Literal["turbo","sdxl","vision-mini"]="turbo"
     prompt:str=Field(min_length=1,max_length=2000)
     n:Literal[1]=1
     size:str=Field(default="512x512",pattern=r"^\d{3,4}x\d{3,4}$")
@@ -38,7 +40,11 @@ class Image(BaseModel):
         return image_studio.ImageRequest(prompt=self.prompt,model=self.model,width=width,height=height,steps=self.steps,guidance=self.guidance,seed=self.seed,negative=self.negative)
     @model_validator(mode="after")
     def check_options(self):
-        self.studio_request()
+        if self.model=="vision-mini":
+            if self.size!="768x512" or self.steps is not None or self.guidance is not None or self.negative.strip():
+                raise ValueError("Vision Mini requires 768x512, optional seed and no diffusion controls.")
+            if not vision_mini.parse(self.prompt):raise ValueError("Vision Mini supports tree, forest, mountains or sunset; day, dusk or night.")
+        else:self.studio_request()
         return self
 
 def create_app(key):
@@ -59,6 +65,7 @@ def create_app(key):
     def models():
         ids=[]
         if native.status()["ready"]:ids=list(dict.fromkeys(["aiden-local",config.MODEL]))
+        if vision_mini.available():ids.append("vision-mini")
         if config.IMAGE_ENABLED:ids += [m for m in image_studio.MODELS if image_studio.cached(m)]
         return {"object":"list","data":[{"id":m,"object":"model","owned_by":"aiden-local"} for m in ids]}
     @api.post("/v1/chat/completions",dependencies=auth)
@@ -73,6 +80,14 @@ def create_app(key):
         return {"id":"chatcmpl-"+uuid.uuid4().hex,"object":"chat.completion","created":int(time.time()),"model":req.model,"choices":[{"index":0,"message":{"role":"assistant","content":answer},"finish_reason":"stop"}]}
     @api.post("/v1/images/generations",dependencies=auth)
     def image(req:Image):
+        if req.model=="vision-mini":
+            if not vision_mini.available():raise HTTPException(503,"Vision Mini files are not installed.")
+            if not VISION_LOCK.acquire(blocking=False):raise HTTPException(409,"Vision Mini engine busy.")
+            try:
+                out=vision_mini.generate(req.prompt,req.seed)
+                return {"created":int(time.time()),"data":[{"b64_json":base64.b64encode(out["png"]).decode(),"seed":out["seed"],"width":out["width"],"height":out["height"],"model":out["model"]}]}
+            except (OSError,ValueError,RuntimeError):raise HTTPException(503,"Vision Mini generation failed; verify the model files.") from None
+            finally:VISION_LOCK.release()
         if not config.IMAGE_ENABLED or not image_studio.cached(req.model):raise HTTPException(503,"Install and cache the selected local image model first; no automatic model download.")
         if engine.GPU_LOCK.locked():raise HTTPException(409,"Local engine busy.")
         try:
